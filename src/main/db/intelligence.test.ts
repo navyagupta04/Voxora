@@ -13,14 +13,14 @@ import { notesText } from '../../shared/notes-format'
 
 const stores:MeetingStore[] = [], folders:string[] = []
 function fixture() {
-  const folder=mkdtempSync(join(tmpdir(),'vinxa-intelligence-')); folders.push(folder)
+  const folder=mkdtempSync(join(tmpdir(),'voxora-intelligence-')); folders.push(folder)
   const store=new MeetingStore(folder); stores.push(store)
   const id=randomUUID()
   store.create(id,{title:'Planning',microphoneEnabled:true,systemAudioEnabled:true,microphoneDeviceId:null},1000)
-  store.saveFinal({id:'first',meetingId:id,source:'mic',speakerId:'you',text:'Navya will send the Vinxa plan on Monday.',startMs:100,endMs:1100,isFinal:true})
-  store.saveFinal({id:'second',meetingId:id,source:'system',speakerId:'remote',text:'We decided to ship Vinxa.',startMs:1200,endMs:2000,isFinal:true})
+  store.saveFinal({id:'first',meetingId:id,source:'mic',speakerId:'you',text:'Navya will send the Voxora plan on Monday.',startMs:100,endMs:1100,isFinal:true})
+  store.saveFinal({id:'second',meetingId:id,source:'system',speakerId:'remote',text:'We decided to ship Voxora.',startMs:1200,endMs:2000,isFinal:true})
   store.recording(id,'completed',4000)
-  const insights={summary:'Vinxa release planning.',notes:[{title:'Release',bullets:[{text:'Navya will send the plan.',sourceIds:['first','second']}]}],decisions:[{text:'Ship Vinxa',atMs:1200}],actionItems:[{task:'Send the plan',owner:'Navya',due:null,status:'pending' as const}]}
+  const insights={summary:'Voxora release planning.',notes:[{title:'Release',bullets:[{text:'Navya will send the plan.',sourceIds:['first','second']}]}],decisions:[{text:'Ship Voxora',atMs:1200}],actionItems:[{task:'Send the plan',owner:'Navya',due:null,status:'pending' as const}]}
   const sources={summary:'first',decisions:['second'],actions:['first']}
   store.replaceInsights(id,insights,'mock','mock',sources)
   return {store,id,folder,insights,sources}

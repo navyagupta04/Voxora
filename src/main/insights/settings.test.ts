@@ -7,7 +7,7 @@ import { NotesSettingsStore } from './settings'
 import { notesSettingsSchema } from '../../shared/meetings'
 const stores: MeetingStore[] = []
 function setup() {
-  const store = new MeetingStore(mkdtempSync(join(tmpdir(), 'vinxa-keys-')))
+  const store = new MeetingStore(mkdtempSync(join(tmpdir(), 'voxora-keys-')))
   stores.push(store)
   // Reversible fake encryption only for testing the storage boundary, not Windows DPAPI.
   const encryption = { isEncryptionAvailable: () => true,

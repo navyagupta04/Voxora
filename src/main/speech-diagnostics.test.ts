@@ -5,7 +5,7 @@ import { expect, it } from 'vitest'
 import { SpeechDiagnostics } from './speech-diagnostics'
 
 it('keeps per-source totals when bounded diagnostic detail overflows', async () => {
-  const directory = await mkdtemp(join(tmpdir(), 'vinxa-diagnostics-'))
+  const directory = await mkdtemp(join(tmpdir(), 'voxora-diagnostics-'))
   try {
     const diagnostics = new SpeechDiagnostics(directory, 1)
     diagnostics.record('received', 'mic', 1600, { sequence: 0 })

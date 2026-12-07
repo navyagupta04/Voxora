@@ -14,4 +14,4 @@ const catalogue:[RegExp,FailureHelp][]=[
   [/interrupted|recover.*meeting|previous session.*unexpected/i,{id:'INTERRUPTED',title:'A meeting needs recovery',recovery:'Open Library and recover committed data',view:'library'}],
   [/export.*(?:fail|could not)|file could not be saved|writable destination|EACCES/i,{id:'EXPORT_FAILED',title:'The export could not be saved',recovery:'Choose another writable export location',view:'library'}]
 ]
-export function failureHelp(message:string):FailureHelp{return catalogue.find(([pattern])=>pattern.test(message))?.[1]??{id:'OTHER',title:'Vinxa needs attention',recovery:'Open troubleshooting and diagnostics guidance',view:'help'}}
+export function failureHelp(message:string):FailureHelp{return catalogue.find(([pattern])=>pattern.test(message))?.[1]??{id:'OTHER',title:'Voxora needs attention',recovery:'Open troubleshooting and diagnostics guidance',view:'help'}}

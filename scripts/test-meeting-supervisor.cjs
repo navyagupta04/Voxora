@@ -8,12 +8,12 @@ const root = resolve(__dirname, '..')
 
 if (!process.versions.electron) {
   const Database = require('better-sqlite3')
-  const db = new Database(join(process.env.APPDATA, 'vinxa-desktop', 'meetings.sqlite3'), { readonly: true, fileMustExist: true })
+  const db = new Database(join(process.env.APPDATA, 'voxora-desktop', 'meetings.sqlite3'), { readonly: true, fileMustExist: true })
   const active = db.prepare("SELECT COUNT(*) AS count FROM meetings WHERE recordingStatus IN ('recording','paused','stopping','processing')").get().count
   db.close()
-  if (active) throw new Error('Stop the active Vinxa recording before running the synthetic audio test.')
+  if (active) throw new Error('Stop the active Voxora recording before running the synthetic audio test.')
   const env = { ...process.env }
-  for (const key of Object.keys(env)) if (key.startsWith('VINXA_') || ['ELECTRON_RUN_AS_NODE', 'ELECTRON_RENDERER_URL'].includes(key)) delete env[key]
+  for (const key of Object.keys(env)) if (key.startsWith('VOXORA_') || ['ELECTRON_RUN_AS_NODE', 'ELECTRON_RENDERER_URL'].includes(key)) delete env[key]
   const child = spawn(require('electron'), [__filename], { env, windowsHide: true, stdio: 'inherit' })
   child.once('error', error => { console.error(error); process.exitCode = 1 })
   child.once('exit', code => { process.exitCode = code ?? 1 })

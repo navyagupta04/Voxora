@@ -29,7 +29,7 @@ export function Phase5Tools({ embedded = false, demo = false, snapshot }: {
     const sequence = ++request.current
     setLoading(true)
     try {
-      const value = await window.vinxaMeetings.list()
+      const value = await window.voxoraMeetings.list()
       if (sequence === request.current) { setMeetings(value.meetings); setError('') }
     } catch { if (sequence === request.current) setError('Saved meetings could not be loaded. Refresh to try again.') }
     finally { if (sequence === request.current) setLoading(false) }
@@ -37,14 +37,14 @@ export function Phase5Tools({ embedded = false, demo = false, snapshot }: {
   useEffect(() => {
     if (demo) return
     void refresh()
-    const off = window.vinxaMeetings.onChange(() => void refresh())
+    const off = window.voxoraMeetings.onChange(() => void refresh())
     return () => { request.current++; off() }
   }, [demo, refresh])
   function selectTab(next: ToolTab) {
     setTab(next); setVisited(previous => new Set([...previous, next]))
   }
   if (demo) return <section className="panel empty-state"><h2>Tools need a local recording</h2>
-    <p>Demo mode uses written sample text. Run Vinxa with the local backend to use saved bookmarks, Ask Vinxa and integrations.</p></section>
+    <p>Demo mode uses written sample text. Run Voxora with the local backend to use saved bookmarks, Ask Voxora and integrations.</p></section>
   return <section className={embedded ? 'tools-content' : 'workspace tools-content'} aria-label="Meeting tools">
     {!embedded && <div className="page-heading"><div><h1>Meeting tools</h1><p className="muted">Work with your meeting audio, bookmarks, and integrations.</p></div></div>}
     <div className="tools-tabs" role="tablist" aria-label="Meeting tools sections">

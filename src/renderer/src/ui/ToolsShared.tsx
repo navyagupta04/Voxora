@@ -32,14 +32,14 @@ export function useToolMeeting(id: string) {
     if (!id) { setDetail(null); setError(''); setLoading(false); return }
     setLoading(true)
     try {
-      const result = await window.vinxaPhase5.request({ type: 'detail', id })
+      const result = await window.voxoraPhase5.request({ type: 'detail', id })
       if (request.current === sequence) { setDetail(result); setError('') }
     } catch { if (request.current === sequence) { setDetail(null); setError('Meeting details could not be loaded. Refresh or choose another meeting.') } }
     finally { if (request.current === sequence) setLoading(false) }
   }, [id])
   useEffect(() => {
     setDetail(null); void refresh()
-    const off = window.vinxaMeetings.onChange(() => void refresh())
+    const off = window.voxoraMeetings.onChange(() => void refresh())
     return () => { request.current++; off() }
   }, [refresh])
   return { detail, loading, error, refresh }

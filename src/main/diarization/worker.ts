@@ -14,20 +14,20 @@ export interface Runtime {command:string;args:string[];cwd:string;env:NodeJS.Pro
 export function diarizationRuntime(root:string,resourcesPath?:string):Runtime {
   if(resourcesPath){
     const bundled=join(resourcesPath,'diarization')
-    const command=join(bundled,process.platform==='win32'?'vinxa-diarization.exe':'vinxa-diarization')
+    const command=join(bundled,process.platform==='win32'?'voxora-diarization.exe':'voxora-diarization')
     const model=join(bundled,'speaker.onnx'),vad=join(bundled,'vad.onnx')
     if(existsSync(command)&&existsSync(model)&&existsSync(vad))return {
-      command,args:[],cwd:bundled,env:{...process.env,VINXA_LIVE_DIARIZATION_MODEL:model,VINXA_LIVE_DIARIZATION_VAD:vad,
+      command,args:[],cwd:bundled,env:{...process.env,VOXORA_LIVE_DIARIZATION_MODEL:model,VOXORA_LIVE_DIARIZATION_VAD:vad,
         OMP_NUM_THREADS:'1',MKL_NUM_THREADS:'1',OPENBLAS_NUM_THREADS:'1',HF_HUB_OFFLINE:'1',TRANSFORMERS_OFFLINE:'1'}
     }
   }
-  const home=join(process.env.LOCALAPPDATA??root,'Vinxa','diarization')
+  const home=join(process.env.LOCALAPPDATA??root,'Voxora','diarization')
   const config=z.object({python:z.string(),pythonPath:z.string(),model:z.string(),sourceRoot:z.string().optional(),vad:z.string().optional()}).parse(JSON.parse(readFileSync(join(home,'runtime.json'),'utf8')))
   root=config.sourceRoot??root
-  const model=process.env.VINXA_LIVE_DIARIZATION_MODEL??config.model
+  const model=process.env.VOXORA_LIVE_DIARIZATION_MODEL??config.model
   if(!existsSync(config.python)||!existsSync(config.pythonPath)||!existsSync(model)||(config.vad&&!existsSync(config.vad))||!existsSync(join(root,'sidecar/live_diarization.py')))throw new Error('Diarization runtime, speaker model, VAD or packages missing')
   return {command:config.python,args:['-u','-m','sidecar.live_diarization'],cwd:root,
-    env:{...process.env,PYTHONPATH:config.pythonPath,PYTHONNOUSERSITE:'1',VINXA_LIVE_DIARIZATION_MODEL:model,...(config.vad?{VINXA_LIVE_DIARIZATION_VAD:config.vad}:{}),OMP_NUM_THREADS:'1',MKL_NUM_THREADS:'1',OPENBLAS_NUM_THREADS:'1',HF_HUB_OFFLINE:'1',TRANSFORMERS_OFFLINE:'1'}}
+    env:{...process.env,PYTHONPATH:config.pythonPath,PYTHONNOUSERSITE:'1',VOXORA_LIVE_DIARIZATION_MODEL:model,...(config.vad?{VOXORA_LIVE_DIARIZATION_VAD:config.vad}:{}),OMP_NUM_THREADS:'1',MKL_NUM_THREADS:'1',OPENBLAS_NUM_THREADS:'1',HF_HUB_OFFLINE:'1',TRANSFORMERS_OFFLINE:'1'}}
 }
 
 /** At most one in-flight window and two queued copies. Capture never waits. */

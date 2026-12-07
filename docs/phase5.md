@@ -3,7 +3,7 @@
 Speech settings update, 2 December: Tools now persists optional Hotwords (up to
 200 characters) alongside model, language and VAD settings. Old files load with
 empty hints. The startup environment applies saved hints unless an explicit
-`VINXA_SPEECH_HOTWORDS` override exists; an empty override intentionally disables
+`VOXORA_SPEECH_HOTWORDS` override exists; an empty override intentionally disables
 them. Save, Quit from the tray, and reopen to apply changes. Hotwords are hints,
 not guaranteed corrections or a latency optimization.
 
@@ -30,11 +30,11 @@ honest tools empty state without calling unavailable persistence APIs.
 | --- | --- |
 | First run / keyboard / tray | One-time native usage explanation, existing consent flow retained, saved meeting tabs support arrows/Home/End, bookmark shortcut and tray fallback. |
 | FR22 bookmarks | Ctrl+Alt+B or tray action during active recording. Monotonic session timestamps include pause gaps. Persisted, listed per session in tools, clickable to the nearest finalized passage, removable and exported. |
-| FR21 mock CRM | Configurable local port at `http://127.0.0.1:<port>/vinxa/decisions`, chosen record ID, confirmation, decisions/actions only, redirect refusal, timeout, idempotency hash, acknowledged sent/failed state per session. |
+| FR21 mock CRM | Configurable local port at `http://127.0.0.1:<port>/voxora/decisions`, chosen record ID, confirmation, decisions/actions only, redirect refusal, timeout, idempotency hash, acknowledged sent/failed state per session. |
 | FR19 meeting hints | Opt-in Zoom/Teams process/window-title polling every ten seconds. Native notification opens consent. Approximate detection, not a conferencing SDK integration. Browser meetings stay manual. |
 | FR20 encryption | Optional Windows EFS conversion of the profile before opening files on next launch, inherited encryption for new files, actual attribute verification. Supported Windows edition and NTFS required. No SQLCipher or password-based encryption. |
 | FR18 remote clustering | Optional local Sherpa ONNX worker over completed system WAVs, up to one hour. Derived segment labels use dominant overlap; ambiguous passages retain Remote. Search, notes input and exports use the labels; original text remains immutable. |
-| FR23 Ask Vinxa | FTS transcript retrieval across one/all saved meetings, generated answers through the configured notes provider, last-three-turn context, validated meeting/speaker/time citations and explicit not-found. Unavailable providers show labelled exact excerpts. See [section 3.4 implementation](meeting-intelligence.md) for Markdown safety, cloud consent and validation. |
+| FR23 Ask Voxora | FTS transcript retrieval across one/all saved meetings, generated answers through the configured notes provider, last-three-turn context, validated meeting/speaker/time citations and explicit not-found. Unavailable providers show labelled exact excerpts. See [section 3.4 implementation](meeting-intelligence.md) for Markdown safety, cloud consent and validation. |
 | Speech configuration | Validated local model/language/VAD controls, applied after restart. Hindi/mixed speech requires multilingual `base` or `small`. Existing defaults stay base.en / English / VAD 0.5 onset and 0.35 release until changed. |
 
 The architecture and privacy handoff are [architecture.md](architecture.md) and
@@ -45,7 +45,7 @@ showcasing stretch features. Do not describe an unavailable feature as demo-read
 
 ## Commands to run
 
-Quit the running app first. From `D:\Python Workspace\Vinxa`:
+Quit the running app first. From `D:\Python Workspace\Voxora`:
 
 ```powershell
 pnpm typecheck
@@ -69,7 +69,7 @@ For CRM, run in a separate PowerShell window:
 pnpm mock:crm
 ```
 
-To use a different local port, set `$env:VINXA_MOCK_CRM_PORT = '4320'` before
+To use a different local port, set `$env:VOXORA_MOCK_CRM_PORT = '4320'` before
 starting the mock server and use the same port in tools. Stop the server with
 Ctrl+C. It does not persist customer data. Test receiver-off failure, retry,
 matching acknowledgement and rejected external/redirect destinations.
@@ -91,8 +91,8 @@ Pyannote segmentation 3.0 ONNX model and a compatible 16 kHz 3D-Speaker embeddin
 model. Models stay outside Git. Supply actual paths before launching:
 
 ```powershell
-$env:VINXA_DIARIZATION_SEGMENTATION = 'D:\Models\diarization\segmentation\model.onnx'
-$env:VINXA_DIARIZATION_EMBEDDING = 'D:\Models\diarization\embedding.onnx'
+$env:VOXORA_DIARIZATION_SEGMENTATION = 'D:\Models\diarization\segmentation\model.onnx'
+$env:VOXORA_DIARIZATION_EMBEDDING = 'D:\Models\diarization\embedding.onnx'
 pnpm dev
 ```
 
@@ -102,7 +102,7 @@ Remote 1/2 where supported, fallback for mixed speech, microphone unchanged,
 search/export labels, restart persistence, and deletion. This is diarization,
 not verified identity recognition. No claim of Hindi/English clustering accuracy
 is made without testing. To include the installed library in a release build,
-set `$env:VINXA_PACKAGE_DIARIZATION = '1'` before `pnpm package:win`; the two model
+set `$env:VOXORA_PACKAGE_DIARIZATION = '1'` before `pnpm package:win`; the two model
 paths must also be deployed/configured on the target machine. Packaging does not
 silently download or bundle model weights.
 
@@ -134,7 +134,7 @@ unrestricted. Auto uses a null wire language and per-segment detection; streamin
 redundant initial detection with a tokenizer seed that detection replaces before
 decoding. The task remains transcribe. It does not guarantee script selection or correct
 spelling of names. Quit and
-reopen after saving. Explicit `VINXA_*` environment settings override saved
+reopen after saving. Explicit `VOXORA_*` environment settings override saved
 startup tuning, while the existing saved speech-model selection selects the
 actual model. Do not change model and language independently to an incompatible
 combination. Benchmark the existing harness on real English and Hindi-English

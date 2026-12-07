@@ -56,7 +56,7 @@ export class SalesforceConnector {
     const external=createHash('sha256').update(JSON.stringify([origin,config.objectName,id,recordId])).digest('hex')
     const body:Record<string,string>={[config.parentField]:recordId,[config.contentField]:content}
     const name=checked.value.fields.find(field=>field.name==='Name')
-    if(name?.createable&&!name.autoNumber)body.Name=('Vinxa meeting '+detail.meeting.title).slice(0,name.length??80)
+    if(name?.createable&&!name.autoNumber)body.Name=('Voxora meeting '+detail.meeting.title).slice(0,name.length??80)
     this.store.db.prepare("INSERT INTO crm_deliveries VALUES (?,?,?,'sending',NULL) ON CONFLICT(meetingId,recordId,endpoint) DO UPDATE SET status='sending',sentAt=NULL").run(id,recordId,endpoint)
     try{
       const response=await this.call(config,token,`/services/data/${config.apiVersion}/sobjects/${config.objectName}/${config.externalIdField}/${external}`,{method:'PATCH',body:JSON.stringify(body)})

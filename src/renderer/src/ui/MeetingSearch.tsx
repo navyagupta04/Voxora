@@ -12,12 +12,12 @@ export function MeetingSearch({open, toolbar, onQueryChange, meetingIds}:{open:(
    let active=true
    const load=async()=>{
      setLoading(true)
-     try {const rows=await window.vinxaMeetings.search(query);if(active){setResults(rows);setError('')}}
+     try {const rows=await window.voxoraMeetings.search(query);if(active){setResults(rows);setError('')}}
      catch {if(active)setError('Search could not be completed.')}
      finally {if(active)setLoading(false)}
    }
    const timer=setTimeout(()=>void load(),200)
-   const off=window.vinxaMeetings.onChange(()=>void load())
+   const off=window.voxoraMeetings.onChange(()=>void load())
    return()=>{active=false;clearTimeout(timer);off()}
  },[query])
  const visible = meetingIds ? results.filter(result=>meetingIds.has(result.meetingId)) : results

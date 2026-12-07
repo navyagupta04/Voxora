@@ -10,7 +10,7 @@ was performed during this integration. User-run verification remains required.
 
 - Normal startup warms Developer B's existing SpeechService and shows engine
   readiness. Start is disabled until the service is ready. Warm-up opens no audio
-  devices. VINXA_BACKEND=demo explicitly selects fixtures and skips Python startup.
+  devices. VOXORA_BACKEND=demo explicitly selects fixtures and skips Python startup.
 - The existing SessionController saves consent before authorizing speech and
   capture. The selected microphone and default Windows output use separate hidden
   sandboxed windows, with permission and IPC checks bound to the exact source.
@@ -37,7 +37,7 @@ was performed during this integration. User-run verification remains required.
   are cleared. Existing bounded recovery buffers and dropped-sample notices remain
   visible. Capture remains in the already-consented recording session during a
   recoverable restart. Permanent failure, capture-device loss, or output-monitor
-  failure stops capture and displays an error. Restart Vinxa after fixing a
+  failure stops capture and displays an error. Restart Voxora after fixing a
   permanent runtime/model failure.
 - Dragging from overlay text/background, resize, collapse, opacity, copy controls,
   tray, hotkeys, consent receipts, and standalone WAV diagnostics are retained.
@@ -68,17 +68,17 @@ have not been run for this integration.
 
 ## Commands for the user
 
-Quit existing Vinxa instances through the tray and stop old dev terminals first.
+Quit existing Voxora instances through the tray and stop old dev terminals first.
 Run the following commands one at a time, stopping to resolve any error.
 
 ```powershell
-cd "D:\Python Workspace\Vinxa"
+cd "D:\Python Workspace\Voxora"
 if (!(Test-Path .venv\Scripts\python.exe)) { py -3.11 -m venv .venv }
 .\.venv\Scripts\python.exe -m pip install -r sidecar/requirements-phase2.txt
 ```
 
 If base.en is not already cached, prepare it once while online. The default cache
-is outside Git at %LOCALAPPDATA%\Vinxa\models. Runtime streaming uses cached files.
+is outside Git at %LOCALAPPDATA%\Voxora\models. Runtime streaming uses cached files.
 
 ```powershell
 .\.venv\Scripts\python.exe -c "from sidecar.engine import SpeechEngine; SpeechEngine('base.en').load()"
@@ -88,20 +88,20 @@ Node dependencies did not change. If absent, run pnpm install --frozen-lockfile.
 Then run the checks and launch:
 
 ```powershell
-Remove-Item Env:VINXA_CAPTURE_TEST -ErrorAction SilentlyContinue
-$env:VINXA_BACKEND = 'local'
-$env:VINXA_SPEECH_MODEL = 'base.en'
-$env:VINXA_SPEECH_LANGUAGE = 'en'
+Remove-Item Env:VOXORA_CAPTURE_TEST -ErrorAction SilentlyContinue
+$env:VOXORA_BACKEND = 'local'
+$env:VOXORA_SPEECH_MODEL = 'base.en'
+$env:VOXORA_SPEECH_LANGUAGE = 'en'
 pnpm typecheck
 pnpm test
 .\.venv\Scripts\python.exe -m pytest sidecar harness -q
 pnpm dev
 ```
 
-The repo's .venv is discovered automatically. VINXA_SIDECAR_PYTHON and
-VINXA_SIDECAR_SOURCE select an external interpreter and repository source root.
+The repo's .venv is discovered automatically. VOXORA_SIDECAR_PYTHON and
+VOXORA_SIDECAR_SOURCE select an external interpreter and repository source root.
 Set options in the launching shell; .env.example is not automatically loaded.
-For UI-only checks use VINXA_BACKEND=demo. A bundle-only check after quitting is
+For UI-only checks use VOXORA_BACKEND=demo. A bundle-only check after quitting is
 pnpm build. Windows runtime/model packaging is now wired through
 pnpm package:win; install sidecar/requirements-package.txt first. This build has
 not been run. See [completion checks](phase2-completion-checklist.md) for the
@@ -121,7 +121,7 @@ remain supported for development.
 4. Use headphones and a real call with both sources. Route the meeting to Windows
    default output. Alternate local and remote speech; verify You/Remote labels,
    timestamps, final replacement and usable latency. Meeting-app mute does not
-   mute Vinxa's mic; disable Vinxa's mic source for remote-only transcription.
+   mute Voxora's mic; disable Voxora's mic source for remote-only transcription.
 5. Focus another app and test all three global shortcuts, plus tray controls,
    overlay drag, resize, collapse, opacity, and copying finalized lines.
 6. Change output or disconnect the selected mic. Capture should stop with an
@@ -191,15 +191,15 @@ at native/fallback sample rates, preserved microphone level totals, bounded
 transport, timed IPC positions, source-gap ordering and post-gap speech results.
 These tests have been written but have not been run by Codex.
 
-Quit all running Vinxa instances, then run these in the repository:
+Quit all running Voxora instances, then run these in the repository:
 
 ```powershell
 pnpm typecheck
 pnpm test
 .\.venv\Scripts\python.exe -m pytest sidecar harness -q
 pnpm build
-Remove-Item Env:VINXA_CAPTURE_TEST -ErrorAction SilentlyContinue
-$env:VINXA_BACKEND = 'local'
+Remove-Item Env:VOXORA_CAPTURE_TEST -ErrorAction SilentlyContinue
+$env:VOXORA_BACKEND = 'local'
 pnpm dev
 ```
 
@@ -214,7 +214,7 @@ For a latency trace, quit and relaunch after setting this optional launch-shell
 variable (use a folder outside the repo):
 
 ```powershell
-$env:VINXA_DIAGNOSTICS_DIR = Join-Path $env:TEMP 'vinxa-latency'
+$env:VOXORA_DIAGNOSTICS_DIR = Join-Path $env:TEMP 'voxora-latency'
 pnpm dev
 ```
 

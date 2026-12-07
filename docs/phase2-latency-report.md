@@ -54,40 +54,40 @@ The inventory includes earlier experiments and all Stage 1 and Stage 3 repeats. 
 
 | Report | Model | Source | Partial median ms | Partial p95 ms | Final p95 ms | Reported drops across sources |
 | --- | --- | --- | --- | --- | --- | --- |
-| D:\vinxa\Vinxa\tmp\phase2-latency-base-final.json | base.en | mic | 2125.0 | 2125.0 | 3625.0 | 0 |
-| D:\vinxa\Vinxa\tmp\phase2-latency-base-final.json | base.en | system | 1562.5 | 2624.6 | 5023.8 | 0 |
-| D:\vinxa\Vinxa\tmp\phase2-latency-final.json | base.en | mic | unavailable | unavailable | 10016.0 | 161088 |
-| D:\vinxa\Vinxa\tmp\phase2-latency-final.json | base.en | system | 2422.0 | 4019.0 | 18504.0 | 161088 |
-| D:\vinxa\Vinxa\tmp\phase2-latency-initial.json | base.en | mic | 3344.0 | 3344.0 | 10375.0 | 114112 |
-| D:\vinxa\Vinxa\tmp\phase2-latency-initial.json | base.en | system | 6968.0 | 8305.9 | 14800.8 | 114112 |
-| D:\vinxa\Vinxa\tmp\phase2-latency-short-encoder.json | base.en | mic | unavailable | unavailable | unavailable | 114112 |
-| D:\vinxa\Vinxa\tmp\phase2-latency-short-encoder.json | base.en | system | 6359.0 | 6823.4 | 5844.0 | 114112 |
-| D:\vinxa\Vinxa\tmp\phase2-latency-tiny.json | tiny.en | mic | unavailable | unavailable | unavailable | 111808 |
-| D:\vinxa\Vinxa\tmp\phase2-latency-tiny.json | tiny.en | system | 3031.0 | 4562.4 | 9086.5 | 111808 |
-| D:\vinxa\Vinxa\tmp\phase2-latency-window12-threads8.json | base.en | mic | 6735.0 | 6735.0 | 17360.0 | 695808 |
-| D:\vinxa\Vinxa\tmp\phase2-latency-window12-threads8.json | base.en | system | 7789.5 | 10892.7 | 21865.7 | 695808 |
-| C:\Users\Navya gupta\AppData\Local\Temp\vinxa-phase2-review-d594c38d04c04766b86f0faac8a48824.json | base.en | mic | unavailable | unavailable | 11937.0 | 161088 |
-| C:\Users\Navya gupta\AppData\Local\Temp\vinxa-phase2-review-d594c38d04c04766b86f0faac8a48824.json | base.en | system | 4695.5 | 6161.9 | 20206.8 | 161088 |
-| D:\vinxa\Vinxa\tmp\phase2-stage1-20261126-235905\run-1.json | base.en | mic | 2687.0 | 2687.0 | 4547.0 | 0 |
-| D:\vinxa\Vinxa\tmp\phase2-stage1-20261126-235905\run-1.json | base.en | system | 1406.0 | 2206.4 | 6407.7 | 0 |
-| D:\vinxa\Vinxa\tmp\phase2-stage1-20261126-235905\run-2.json | base.en | mic | 1687.0 | 1687.0 | 3468.0 | 11840 |
-| D:\vinxa\Vinxa\tmp\phase2-stage1-20261126-235905\run-2.json | base.en | system | 1804.5 | 3380.6 | 5595.1 | 11840 |
-| D:\vinxa\Vinxa\tmp\phase2-stage1-20261126-235905\run-3.json | base.en | mic | 2406.0 | 2406.0 | 4141.0 | 11840 |
-| D:\vinxa\Vinxa\tmp\phase2-stage1-20261126-235905\run-3.json | base.en | system | 1985.0 | 3312.6 | 5498.6 | 11840 |
-| D:\vinxa\Vinxa\tmp\phase2-stage3-20261127-001703\run-1.json | base.en | mic | 2531.0 | 2531.0 | 4484.0 | 0 |
-| D:\vinxa\Vinxa\tmp\phase2-stage3-20261127-001703\run-1.json | base.en | system | 1452.5 | 2503.8 | 5165.1 | 0 |
-| D:\vinxa\Vinxa\tmp\phase2-stage3-20261127-001703\run-2.json | base.en | mic | 2609.0 | 2609.0 | 4422.0 | 0 |
-| D:\vinxa\Vinxa\tmp\phase2-stage3-20261127-001703\run-2.json | base.en | system | 1468.5 | 2566.8 | 5182.8 | 0 |
-| D:\vinxa\Vinxa\tmp\phase2-stage3-20261127-001703\run-3.json | base.en | mic | 2719.0 | 2719.0 | 4531.0 | 0 |
-| D:\vinxa\Vinxa\tmp\phase2-stage3-20261127-001703\run-3.json | base.en | system | 1500.0 | 2531.0 | 5206.2 | 0 |
-| D:\vinxa\Vinxa\tmp\phase2-stage3-20261127-001703\run-4.json | base.en | mic | 2672.0 | 2672.0 | 4438.0 | 0 |
-| D:\vinxa\Vinxa\tmp\phase2-stage3-20261127-001703\run-4.json | base.en | system | 1445.5 | 2437.8 | 5175.2 | 0 |
+| D:\voxora\Voxora\tmp\phase2-latency-base-final.json | base.en | mic | 2125.0 | 2125.0 | 3625.0 | 0 |
+| D:\voxora\Voxora\tmp\phase2-latency-base-final.json | base.en | system | 1562.5 | 2624.6 | 5023.8 | 0 |
+| D:\voxora\Voxora\tmp\phase2-latency-final.json | base.en | mic | unavailable | unavailable | 10016.0 | 161088 |
+| D:\voxora\Voxora\tmp\phase2-latency-final.json | base.en | system | 2422.0 | 4019.0 | 18504.0 | 161088 |
+| D:\voxora\Voxora\tmp\phase2-latency-initial.json | base.en | mic | 3344.0 | 3344.0 | 10375.0 | 114112 |
+| D:\voxora\Voxora\tmp\phase2-latency-initial.json | base.en | system | 6968.0 | 8305.9 | 14800.8 | 114112 |
+| D:\voxora\Voxora\tmp\phase2-latency-short-encoder.json | base.en | mic | unavailable | unavailable | unavailable | 114112 |
+| D:\voxora\Voxora\tmp\phase2-latency-short-encoder.json | base.en | system | 6359.0 | 6823.4 | 5844.0 | 114112 |
+| D:\voxora\Voxora\tmp\phase2-latency-tiny.json | tiny.en | mic | unavailable | unavailable | unavailable | 111808 |
+| D:\voxora\Voxora\tmp\phase2-latency-tiny.json | tiny.en | system | 3031.0 | 4562.4 | 9086.5 | 111808 |
+| D:\voxora\Voxora\tmp\phase2-latency-window12-threads8.json | base.en | mic | 6735.0 | 6735.0 | 17360.0 | 695808 |
+| D:\voxora\Voxora\tmp\phase2-latency-window12-threads8.json | base.en | system | 7789.5 | 10892.7 | 21865.7 | 695808 |
+| C:\Users\Navya gupta\AppData\Local\Temp\voxora-phase2-review-d594c38d04c04766b86f0faac8a48824.json | base.en | mic | unavailable | unavailable | 11937.0 | 161088 |
+| C:\Users\Navya gupta\AppData\Local\Temp\voxora-phase2-review-d594c38d04c04766b86f0faac8a48824.json | base.en | system | 4695.5 | 6161.9 | 20206.8 | 161088 |
+| D:\voxora\Voxora\tmp\phase2-stage1-20261126-235905\run-1.json | base.en | mic | 2687.0 | 2687.0 | 4547.0 | 0 |
+| D:\voxora\Voxora\tmp\phase2-stage1-20261126-235905\run-1.json | base.en | system | 1406.0 | 2206.4 | 6407.7 | 0 |
+| D:\voxora\Voxora\tmp\phase2-stage1-20261126-235905\run-2.json | base.en | mic | 1687.0 | 1687.0 | 3468.0 | 11840 |
+| D:\voxora\Voxora\tmp\phase2-stage1-20261126-235905\run-2.json | base.en | system | 1804.5 | 3380.6 | 5595.1 | 11840 |
+| D:\voxora\Voxora\tmp\phase2-stage1-20261126-235905\run-3.json | base.en | mic | 2406.0 | 2406.0 | 4141.0 | 11840 |
+| D:\voxora\Voxora\tmp\phase2-stage1-20261126-235905\run-3.json | base.en | system | 1985.0 | 3312.6 | 5498.6 | 11840 |
+| D:\voxora\Voxora\tmp\phase2-stage3-20261127-001703\run-1.json | base.en | mic | 2531.0 | 2531.0 | 4484.0 | 0 |
+| D:\voxora\Voxora\tmp\phase2-stage3-20261127-001703\run-1.json | base.en | system | 1452.5 | 2503.8 | 5165.1 | 0 |
+| D:\voxora\Voxora\tmp\phase2-stage3-20261127-001703\run-2.json | base.en | mic | 2609.0 | 2609.0 | 4422.0 | 0 |
+| D:\voxora\Voxora\tmp\phase2-stage3-20261127-001703\run-2.json | base.en | system | 1468.5 | 2566.8 | 5182.8 | 0 |
+| D:\voxora\Voxora\tmp\phase2-stage3-20261127-001703\run-3.json | base.en | mic | 2719.0 | 2719.0 | 4531.0 | 0 |
+| D:\voxora\Voxora\tmp\phase2-stage3-20261127-001703\run-3.json | base.en | system | 1500.0 | 2531.0 | 5206.2 | 0 |
+| D:\voxora\Voxora\tmp\phase2-stage3-20261127-001703\run-4.json | base.en | mic | 2672.0 | 2672.0 | 4438.0 | 0 |
+| D:\voxora\Voxora\tmp\phase2-stage3-20261127-001703\run-4.json | base.en | system | 1445.5 | 2437.8 | 5175.2 | 0 |
 
 ## Artifacts
 
-- D:/vinxa/Vinxa/tmp/phase2-final-base-20261127-203828/run-1.json
-- D:/vinxa/Vinxa/tmp/phase2-final-base-20261127-203828/run-2.json
-- D:/vinxa/Vinxa/tmp/phase2-final-base-20261127-203828/run-3.json
-- D:/vinxa/Vinxa/tmp/phase2-final-base-20261127-203828/aggregate.json
+- D:/voxora/Voxora/tmp/phase2-final-base-20261127-203828/run-1.json
+- D:/voxora/Voxora/tmp/phase2-final-base-20261127-203828/run-2.json
+- D:/voxora/Voxora/tmp/phase2-final-base-20261127-203828/run-3.json
+- D:/voxora/Voxora/tmp/phase2-final-base-20261127-203828/aggregate.json
 
 Each report contains hardware and package versions, exact input hashes, model/configuration, clock translation, frame counts, numeric sidecar traces, event logs and source-specific distributions. The aggregate retains each run and pooled event-level timing distributions.

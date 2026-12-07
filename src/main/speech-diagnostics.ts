@@ -8,10 +8,10 @@ export class SpeechDiagnostics {
   private rows: Record<string, unknown>[] = []
   private counts: Record<string, number> = {}
   private omitted = 0
-  constructor(private readonly directory = process.env.VINXA_DIAGNOSTICS_DIR, private readonly limit = 50000) {}
+  constructor(private readonly directory = process.env.VOXORA_DIAGNOSTICS_DIR, private readonly limit = 50000) {}
 
   record(stage: string, source: AudioSourceName, samples = 0, values: Record<string, number> = {}): void {
-    if (!this.directory && !process.env.VINXA_SOAK_MINUTES) return
+    if (!this.directory && !process.env.VOXORA_SOAK_MINUTES) return
     if (!Object.values(values).every(Number.isFinite)) throw new Error('Invalid numeric diagnostics')
     const prefix = `${source}.${stage}`
     this.counts[`${prefix}.frames`] = (this.counts[`${prefix}.frames`] ?? 0) + 1

@@ -6,7 +6,7 @@ const path = require('node:path')
 const root = path.resolve(__dirname, '..')
 const { MeetingPcmBridge, NativePacketDecoder } = require('../src/main/audio/meeting-pcm.ts')
 async function main() {
-  const helper = process.argv[2] ? path.resolve(process.argv[2]) : path.join(root, 'build/meeting-audio/vinxa-meeting-audio.exe')
+  const helper = process.argv[2] ? path.resolve(process.argv[2]) : path.join(root, 'build/meeting-audio/voxora-meeting-audio.exe')
   const target = spawn(path.join(root, 'build/meeting-audio/test-tone.exe'), ['440'], { windowsHide: true, stdio: 'ignore' })
   const other = spawn(path.join(root, 'build/meeting-audio/test-tone.exe'), ['880'], { windowsHide: true, stdio: 'ignore' })
   const child = spawn(helper, ['--pid', String(target.pid)], { windowsHide: true, stdio: ['pipe', 'pipe', 'pipe'] })

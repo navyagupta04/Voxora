@@ -78,7 +78,7 @@ if (!directory) {
       omittedWorkerDiagnosticRows: workerReports.reduce((sum, report) => sum + (report.omitted_diagnostic_rows ?? 0), 0),
       strictThreeSecondTarget: 'NOT VERIFIED',
       measurement: 'Main-process receipt, model-aligned segment timestamps; not first appearance of each word or screen paint. Corrections can revisit old text. Missing/filtered words are not measured.',
-      next: incomplete ? 'Stop recording and Quit Vinxa from the tray, then retry. If files remain incomplete, keep them and collect a new run in a fresh diagnostics directory. Shown statistics exclude unreadable files.' :
+      next: incomplete ? 'Stop recording and Quit Voxora from the tray, then retry. If files remain incomplete, keep them and collect a new run in a fresh diagnostics directory. Shown statistics exclude unreadable files.' :
         previewCount ? 'Check every source and screen-record a timed real call. These proxies do not certify a strict deadline.' :
         'No provisional samples. Record with diagnostics enabled, Stop, then Quit from the tray before reporting.'
     }, null, 2))

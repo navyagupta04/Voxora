@@ -10,42 +10,42 @@ const {MeetingStore}=require('../src/main/db/repository.ts')
 const {notesSettingsSchema}=require('../src/shared/meetings.ts')
 
 async function main(){
-  const profile=mkdtempSync(join(tmpdir(),'vinxa-intelligence-ui-')),artifacts=resolve('release/intelligence-ui')
+  const profile=mkdtempSync(join(tmpdir(),'voxora-intelligence-ui-')),artifacts=resolve('release/intelligence-ui')
   mkdirSync(artifacts,{recursive:true})
   const report={passed:false,profile,checks:[],errors:[],requests:[],notes:'Real Electron/SQLite/PDF, synthetic transcripts and mock Ollama responses. No live-model quality claim.'}
   const store=new MeetingStore(profile),id=randomUUID(),other=randomUUID()
   for(const [i,meetingId] of [id,other].entries()){
-    store.create(meetingId,{title:i ? 'Other Vinxa review' : 'Vinxa intelligence fixture',microphoneEnabled:true,systemAudioEnabled:false,microphoneDeviceId:null},Date.now()-60000+i)
-    store.saveFinal({id:'source-'+i,meetingId,source:'mic',speakerId:'you',text:i ? 'Vinxa beta review is Monday.' : 'The API compatibility risk needs review before release. Navya will send the Vinxa plan on Friday. We agreed to ship the beta.',startMs:1000,endMs:5000,isFinal:true})
+    store.create(meetingId,{title:i ? 'Other Voxora review' : 'Voxora intelligence fixture',microphoneEnabled:true,systemAudioEnabled:false,microphoneDeviceId:null},Date.now()-60000+i)
+    store.saveFinal({id:'source-'+i,meetingId,source:'mic',speakerId:'you',text:i ? 'Voxora beta review is Monday.' : 'The API compatibility risk needs review before release. Navya will send the Voxora plan on Friday. We agreed to ship the beta.',startMs:1000,endMs:5000,isFinal:true})
     store.recording(meetingId,'completed',Date.now())
-    store.replaceInsights(meetingId,{summary:'Initial Vinxa summary',notes:[{title:'Release planning',bullets:[{text:'The API compatibility risk needs review before release.',sourceIds:['source-'+i]}]}],decisions:[{text:'Ship beta',atMs:1000}],actionItems:[{task:'Send plan',owner:'Navya',due:'Friday',status:'pending'}]},'fixture','mock',{summary:'source-'+i,decisions:['source-'+i],actions:['source-'+i]})
+    store.replaceInsights(meetingId,{summary:'Initial Voxora summary',notes:[{title:'Release planning',bullets:[{text:'The API compatibility risk needs review before release.',sourceIds:['source-'+i]}]}],decisions:[{text:'Ship beta',atMs:1000}],actionItems:[{task:'Send plan',owner:'Navya',due:'Friday',status:'pending'}]},'fixture','mock',{summary:'source-'+i,decisions:['source-'+i],actions:['source-'+i]})
   }
-  store.setSetting('notes',JSON.stringify(notesSettingsSchema.parse({ollamaModel:'vinxa-intelligence-mock'})))
+  store.setSetting('notes',JSON.stringify(notesSettingsSchema.parse({ollamaModel:'voxora-intelligence-mock'})))
   store.close()
   writeFileSync(join(profile,'phase2-hotkeys.json'),JSON.stringify({start:'Ctrl+Alt+7',pause:'Ctrl+Alt+8',stop:'Ctrl+Alt+9'}))
   let requests=[]
   const server=createServer(async(req,res)=>{
     res.setHeader('Content-Type','application/json')
-    if(req.url==='/api/tags'){res.end(JSON.stringify({models:[{name:'vinxa-intelligence-mock'}]}));return}
+    if(req.url==='/api/tags'){res.end(JSON.stringify({models:[{name:'voxora-intelligence-mock'}]}));return}
     let raw='';for await(const chunk of req)raw+=chunk
     const body=JSON.parse(raw);requests.push(body)
     const prompt=body.messages.at(-1).content
     let content
     if(body.format.properties.citationIds){
       content=prompt.includes('unanswerablebudget') ? {status:'not-found',markdown:'Not found in saved transcript evidence.',citationIds:[]} :
-        {status:'answered',markdown:'# Vinxa plan\n\n- Navya will send the plan.\n\n| Task | Owner |\n| --- | --- |\n| Send plan | Navya |\n\n```text\nVinxa\n```\n\n<script>alert(1)</script>\n\n![leak](https://evil.example/leak)\n\n[Review link](https://example.com)',citationIds:['1']}
+        {status:'answered',markdown:'# Voxora plan\n\n- Navya will send the plan.\n\n| Task | Owner |\n| --- | --- |\n| Send plan | Navya |\n\n```text\nVoxora\n```\n\n<script>alert(1)</script>\n\n![leak](https://evil.example/leak)\n\n[Review link](https://example.com)',citationIds:['1']}
     }else{
       const source=body.format.properties.summarySourceId.enum[0]
-      content={summary:'Regenerated Vinxa summary',summarySourceId:source,notes:[{title:'Generated topic',bullets:[{text:'Generated note bullet',sourceIds:[source]}]}],decisions:[{text:'Ship beta',sourceId:source}],actionItems:[{task:'Send plan',owner:'Navya',due:null,status:'pending',sourceId:source}]}
+      content={summary:'Regenerated Voxora summary',summarySourceId:source,notes:[{title:'Generated topic',bullets:[{text:'Generated note bullet',sourceIds:[source]}]}],decisions:[{text:'Ship beta',sourceId:source}],actionItems:[{task:'Send plan',owner:'Navya',due:null,status:'pending',sourceId:source}]}
     }
     res.end(JSON.stringify({message:{content:JSON.stringify(content)},done:true}))
   })
-  const isolatedHTTP=process.env.VINXA_SMOKE_IN_PROCESS_HTTP==='1'
+  const isolatedHTTP=process.env.VOXORA_SMOKE_IN_PROCESS_HTTP==='1'
   await new Promise((resolveListen,reject)=>{server.once('error',reject);server.listen(isolatedHTTP?0:11434,'127.0.0.1',resolveListen)})
   let desktop
   try{
-    const env={...process.env,VINXA_BACKEND:'local',VINXA_SMOKE_USER_DATA:profile,VINXA_SIDECAR_SOURCE:resolve('.'),HF_HUB_OFFLINE:'1'}
-    for(const key of ['ELECTRON_RUN_AS_NODE','ELECTRON_RENDERER_URL','VINXA_CAPTURE_TEST'])delete env[key]
+    const env={...process.env,VOXORA_BACKEND:'local',VOXORA_SMOKE_USER_DATA:profile,VOXORA_SIDECAR_SOURCE:resolve('.'),HF_HUB_OFFLINE:'1'}
+    for(const key of ['ELECTRON_RUN_AS_NODE','ELECTRON_RENDERER_URL','VOXORA_CAPTURE_TEST'])delete env[key]
     desktop=await _electron.launch({executablePath:require('electron'),args:[resolve('.')],env,timeout:30000})
     if(isolatedHTTP)await desktop.evaluate((_electron,port)=>{
       const original=globalThis.fetch
@@ -58,7 +58,7 @@ async function main(){
     page.on('pageerror',e=>report.errors.push(e.message));page.on('request',req=>{if(/^https?:/.test(req.url()))report.requests.push(req.url())})
     const pass=text=>{report.checks.push(text);console.log('PASS:',text)}
     await page.getByRole('button',{name:'Meetings',exact:true}).click()
-    await page.locator('.saved-meeting-list article').filter({hasText:'Vinxa intelligence fixture'}).getByRole('button',{name:'Open meeting'}).click()
+    await page.locator('.saved-meeting-list article').filter({hasText:'Voxora intelligence fixture'}).getByRole('button',{name:'Open meeting'}).click()
     assert.equal(await page.getByRole('tab').count(),5)
     await page.getByRole('button',{name:'Edit summary',exact:true}).click()
     await page.getByRole('textbox',{name:'Summary',exact:true}).fill('Edited summary retained')
@@ -66,9 +66,9 @@ async function main(){
     await page.getByText('Edited summary retained',{exact:true}).waitFor()
     await page.getByRole('tab',{name:'Notes',exact:true}).click()
     await page.getByRole('button',{name:'Edit notes',exact:true}).click()
-    await page.getByRole('textbox',{name:'Note bullet',exact:true}).fill('Edited roadmapneedle for Vinxa')
+    await page.getByRole('textbox',{name:'Note bullet',exact:true}).fill('Edited roadmapneedle for Voxora')
     await page.getByRole('button',{name:'Save edits',exact:true}).click()
-    await page.getByText('Edited roadmapneedle for Vinxa',{exact:true}).waitFor()
+    await page.getByText('Edited roadmapneedle for Voxora',{exact:true}).waitFor()
     assert.equal(await page.locator('.topic-notes .note-citations, .topic-notes time').count(),0)
     assert.equal(await page.getByRole('complementary',{name:'Meeting transcript',exact:true}).isVisible(),true)
     await page.locator('#passage-source-0 time').getByText('00:01').waitFor()
@@ -90,10 +90,10 @@ async function main(){
     pass('Editable owners/dates and persisted review filter')
     await page.getByText('Generation options',{exact:true}).click()
     await page.getByRole('button',{name:'Regenerate all notes',exact:true}).click()
-    await page.waitForFunction(async id=>(await window.vinxaMeetings.get(id)).meeting.notesStatus==='completed',id)
-    let saved=await page.evaluate(id=>window.vinxaMeetings.get(id),id)
+    await page.waitForFunction(async id=>(await window.voxoraMeetings.get(id)).meeting.notesStatus==='completed',id)
+    let saved=await page.evaluate(id=>window.voxoraMeetings.get(id),id)
     assert.equal(saved.insights.summary,'Edited summary retained')
-    assert.equal(saved.insights.notes[0].bullets[0].text,'Edited roadmapneedle for Vinxa')
+    assert.equal(saved.insights.notes[0].bullets[0].text,'Edited roadmapneedle for Voxora')
     assert.equal(saved.actions[0].owner,'Aarav')
     await page.getByRole('tab',{name:'Summary',exact:true}).click()
     await page.getByRole('checkbox',{name:/Replace edited text on regeneration/}).check()
@@ -102,10 +102,10 @@ async function main(){
     for(let attempt=0;attempt<100 && await desktop.evaluate(()=>globalThis.confirmations)===0;attempt++) await new Promise(resolveWait=>setTimeout(resolveWait,25))
     assert.equal(await desktop.evaluate(()=>globalThis.confirmations),1)
     await page.waitForFunction(()=>[...document.querySelectorAll('button')].some(button=>button.textContent==='Regenerate summary'&&!button.disabled))
-    assert.equal((await page.evaluate(id=>window.vinxaMeetings.get(id),id)).insights.summary,'Edited summary retained')
+    assert.equal((await page.evaluate(id=>window.voxoraMeetings.get(id),id)).insights.summary,'Edited summary retained')
     await desktop.evaluate(({dialog})=>{dialog.showMessageBox=async()=>{globalThis.confirmations++;return {response:1}}})
     await page.getByRole('button',{name:'Regenerate summary',exact:true}).click()
-    await page.getByText('Regenerated Vinxa summary',{exact:true}).waitFor()
+    await page.getByText('Regenerated Voxora summary',{exact:true}).waitFor()
     assert.equal(await desktop.evaluate(()=>globalThis.confirmations),2)
     await page.locator('.meeting-header summary').filter({hasText:/^Meeting options/}).click()
     await page.getByRole('button',{name:'Meeting tools and review',exact:true}).click()
@@ -113,7 +113,7 @@ async function main(){
     await page.getByText('Edited summary retained',{exact:true}).waitFor()
     pass('Regeneration keeps edits by default; native cancel/confirm and persisted undo work')
     await page.bringToFront()
-    await desktop.evaluate(({BrowserWindow})=>{const main=BrowserWindow.getAllWindows().find(window=>window.getTitle()!=='Vinxa Transcript'&&window.isVisible());main?.focus()})
+    await desktop.evaluate(({BrowserWindow})=>{const main=BrowserWindow.getAllWindows().find(window=>window.getTitle()!=='Voxora Transcript'&&window.isVisible());main?.focus()})
     await page.locator('summary').filter({hasText:/^Copy/}).click()
     await page.getByRole('button',{name:'Copy notes',exact:true}).click()
     await page.getByText('Notes copied as plain text.',{exact:true}).waitFor()
@@ -135,11 +135,11 @@ async function main(){
     await page.getByRole('tab',{name:'Notes',exact:true}).click()
     await page.screenshot({path:join(artifacts,'topic-notes.png'),fullPage:true})
     pass('Clipboard matches Markdown export; real PDF saved with topic notes')
-    await page.getByRole('navigation',{name:'Main navigation'}).getByRole('button',{name:'Ask Vinxa',exact:true}).click()
-    const ask=page.getByRole('region',{name:'Ask Vinxa',exact:true})
-    await ask.getByRole('textbox',{name:'Ask question'}).fill('What is the Vinxa plan?')
-    await ask.getByRole('button',{name:'Ask Vinxa',exact:true}).click()
-    await ask.getByRole('heading',{name:'Vinxa plan',exact:true}).waitFor()
+    await page.getByRole('navigation',{name:'Main navigation'}).getByRole('button',{name:'Ask Voxora',exact:true}).click()
+    const ask=page.getByRole('region',{name:'Ask Voxora',exact:true})
+    await ask.getByRole('textbox',{name:'Ask question'}).fill('What is the Voxora plan?')
+    await ask.getByRole('button',{name:'Ask Voxora',exact:true}).click()
+    await ask.getByRole('heading',{name:'Voxora plan',exact:true}).waitFor()
     assert.equal(await ask.locator('table').count(),1)
     assert.equal(await ask.locator('img,script,iframe').count(),0)
     const citationWidth=await ask.locator('.segment > div').first().evaluate(node=>node.getBoundingClientRect().width)
@@ -149,23 +149,23 @@ async function main(){
     await ask.getByText('Link opening cancelled.',{exact:true}).waitFor()
     assert.equal(await desktop.evaluate(()=>globalThis.openedLinks),0)
     await ask.getByRole('textbox',{name:'Ask question'}).fill('When is it due?')
-    await ask.getByRole('button',{name:'Ask Vinxa',exact:true}).click()
+    await ask.getByRole('button',{name:'Ask Voxora',exact:true}).click()
     await page.waitForFunction(()=>document.querySelectorAll('.ask-turn').length===2)
     const askRequests=requests.filter(r=>r.format.properties.citationIds)
-    assert.match(askRequests.at(-1).messages.at(-1).content,/What is the Vinxa plan/)
+    assert.match(askRequests.at(-1).messages.at(-1).content,/What is the Voxora plan/)
     await ask.screenshot({path:join(artifacts,'ask-answer.png')})
     await ask.locator('.ask-turn').last().locator('.segment button').first().click()
     await page.locator('.saved-transcript .search-match').waitFor()
-    await page.getByRole('navigation',{name:'Main navigation'}).getByRole('button',{name:'Ask Vinxa',exact:true}).click()
+    await page.getByRole('navigation',{name:'Main navigation'}).getByRole('button',{name:'Ask Voxora',exact:true}).click()
     await ask.getByLabel('Ask meeting scope').waitFor()
     await ask.getByLabel('Ask meeting scope').selectOption(id)
-    await ask.getByRole('textbox',{name:'Ask question'}).fill('Vinxa unanswerablebudget')
-    await ask.getByRole('button',{name:'Ask Vinxa',exact:true}).click()
+    await ask.getByRole('textbox',{name:'Ask question'}).fill('Voxora unanswerablebudget')
+    await ask.getByRole('button',{name:'Ask Voxora',exact:true}).click()
     await ask.getByText('Not found in saved transcript evidence.',{exact:true}).waitFor()
     const scoped=requests.filter(r=>r.format.properties.citationIds).at(-1).messages.at(-1).content
     assert.ok(scoped.includes(id));assert.ok(!scoped.includes(other))
     assert.deepEqual(report.requests,[]);assert.deepEqual(report.errors,[])
-    await page.screenshot({path:join(artifacts,'ask-vinxa.png'),fullPage:true})
+    await page.screenshot({path:join(artifacts,'ask-voxora.png'),fullPage:true})
     pass('Safe GFM, no remote media requests, confirmed links, follow-ups, exact citation navigation, scope and not-found')
     await desktop.close();desktop=undefined
     const reopened=new MeetingStore(profile)

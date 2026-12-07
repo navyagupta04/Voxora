@@ -110,7 +110,7 @@ export function MeetingDetailView({detail, command, busy, target, onBack, manage
           <button disabled={busy} onClick={refresh}>Refresh meeting</button>
           {['interrupted','error'].includes(meeting.recordingStatus)&&<button disabled={busy} onClick={()=>void manage?.('recover')}>Recover meeting</button>}
           {meeting.recordingStatus==='completed'&&(meeting.microphoneAudioPath||meeting.systemAudioPath)&&<button className="danger-text" disabled={locked} onClick={()=>{
-            void window.vinxaPhase5.request({type:'workspace',request:{action:'delete-audio',id:meeting.id}}).then(result=>setCopyMessage(result.message)).catch(()=>setCopyMessage('Audio was not fully removed. Check active processing and file permissions, then retry.'))
+            void window.voxoraPhase5.request({type:'workspace',request:{action:'delete-audio',id:meeting.id}}).then(result=>setCopyMessage(result.message)).catch(()=>setCopyMessage('Audio was not fully removed. Check active processing and file permissions, then retry.'))
           }}>Delete audio only</button>}
           <button className="danger-text" disabled={busy} onClick={()=>void manage?.('delete')}>Delete meeting</button>
         </ActionMenu>
@@ -148,7 +148,7 @@ export function MeetingDetailView({detail, command, busy, target, onBack, manage
     {generationFailed && detail.insights && <p className="muted">Previously saved notes are preserved below.</p>}
     {processing && detail.refinement?.status!=='running' && <button disabled={busy} onClick={()=>void command({type:'cancel-notes',id:meeting.id})}>Cancel generation</button>}
     {detail.refinement?.status==='running' && meeting.notesStatus!=='processing' && <button disabled={busy} onClick={()=>{
-      void window.vinxaPhase5.request({type:'workspace',request:{action:'cancel-notes',id:meeting.id}}).then(result=>setCopyMessage(result.message)).catch(()=>setCopyMessage('Could not cancel processing. Retry after the current operation settles.'))
+      void window.voxoraPhase5.request({type:'workspace',request:{action:'cancel-notes',id:meeting.id}}).then(result=>setCopyMessage(result.message)).catch(()=>setCopyMessage('Could not cancel processing. Retry after the current operation settles.'))
     }}>Cancel processing</button>}
     {meeting.error && meeting.error!==detail.progress?.message && meeting.error!==meeting.notesMessage && <p role="alert" className="error">{meeting.error}</p>}
     {meeting.notesMessage && !detail.progress && meeting.notesStatus!=='pending' && <p className={meeting.notesStatus==='failed'?'error':'notes-feedback'} role="status">{meeting.notesMessage}</p>}

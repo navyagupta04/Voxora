@@ -13,8 +13,8 @@ import type {EnhancementRunner} from './enhancement-worker'
 vi.mock('electron',()=>({app:{isPackaged:false,getAppPath:()=>'.'}}))
 
 async function fixture(){
-  const folder=mkdtempSync(join(tmpdir(),'vinxa-enhancement-')),store=new MeetingStore(folder),id=randomUUID()
-  const models=join(folder,'models');vi.stubEnv('VINXA_MODEL_DIR',models)
+  const folder=mkdtempSync(join(tmpdir(),'voxora-enhancement-')),store=new MeetingStore(folder),id=randomUUID()
+  const models=join(folder,'models');vi.stubEnv('VOXORA_MODEL_DIR',models)
   for(const name of ['small','small.en','large-v3']){
     const root=join(models,'models--Systran--faster-whisper-'+name),revision='a'.repeat(40),snapshot=join(root,'snapshots',revision)
     mkdirSync(snapshot,{recursive:true});mkdirSync(join(root,'refs'),{recursive:true});writeFileSync(join(root,'refs','main'),revision)
@@ -68,7 +68,7 @@ it('cancels a running worker without completing/selecting a candidate and report
     service.start(id,'small');await ready;await service.cancel(id)
     expect(store.get(id).enhancement!.versions.find(v=>v.kind==='enhanced')?.status).toBe('cancelled')
     expect(store.transcript(id)).toEqual(before)
-    vi.stubEnv('VINXA_MODEL_DIR',join(folder,'missing-models'))
+    vi.stubEnv('VOXORA_MODEL_DIR',join(folder,'missing-models'))
     expect(enhancementState(store,id).reason).toContain('not installed')
     unlinkSync(store.meeting(id).microphoneAudioPath!)
     expect(enhancementState(store,id).reason).toBe('audio file not found')

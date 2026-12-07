@@ -27,7 +27,7 @@ def distribution(values):
 def read_pcm(path):
     with wave.open(str(path), 'rb') as file:
         if (file.getframerate(), file.getnchannels(), file.getsampwidth(), file.getcomptype()) != (16000, 1, 2, 'NONE'):
-            raise ValueError('Use a saved Vinxa 16 kHz mono PCM WAV')
+            raise ValueError('Use a saved Voxora 16 kHz mono PCM WAV')
         pcm = file.readframes(file.getnframes())
         if len(pcm) != file.getnframes() * 2 or not pcm:
             raise ValueError('Empty or truncated WAV')
@@ -126,11 +126,11 @@ async def replay(args, lanes, engine, inputs):
 
 
 async def main(args):
-    os.environ['VINXA_POST_RECORDING_REFINEMENT'] = '1'
-    os.environ['VINXA_LIVE_TEXT_ONLY'] = '1' if args.mode == 'text-only' else '0'
-    os.environ['VINXA_CPU_THREADS'] = str(args.threads)
-    os.environ['VINXA_PERFORMANCE_DIR'] = str(args.output.parent / 'performance')
-    os.environ['VINXA_INFERENCE_SPOOL_ROOT'] = str(args.output.parent / 'spool')
+    os.environ['VOXORA_POST_RECORDING_REFINEMENT'] = '1'
+    os.environ['VOXORA_LIVE_TEXT_ONLY'] = '1' if args.mode == 'text-only' else '0'
+    os.environ['VOXORA_CPU_THREADS'] = str(args.threads)
+    os.environ['VOXORA_PERFORMANCE_DIR'] = str(args.output.parent / 'performance')
+    os.environ['VOXORA_INFERENCE_SPOOL_ROOT'] = str(args.output.parent / 'spool')
     from sidecar.engine import SpeechEngine
     from sidecar.network_policy import install
     install()

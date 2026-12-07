@@ -1,6 +1,6 @@
 # Release and update policy
 
-Vinxa has no automatic updater. Install a new release manually after quitting
+Voxora has no automatic updater. Install a new release manually after quitting
 from the tray. An ordinary uninstall retains the default profile. Use Settings
 for a typed profile reset, or the installed `Uninstall-and-delete-data.cmd`
 launcher to explicitly request default-profile removal with Electron Builder's

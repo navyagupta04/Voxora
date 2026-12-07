@@ -3,9 +3,9 @@ import { PassThrough } from 'node:stream'
 import { afterEach, expect, it, vi } from 'vitest'
 const fake = vi.hoisted(() => ({ spawn: vi.fn(), model: 'D:/models/small' as string | undefined }))
 vi.mock('node:child_process', () => ({ spawn: fake.spawn }))
-vi.mock('electron', () => ({ app: { getAppPath: () => 'D:/Vinxa', isPackaged: false } }))
+vi.mock('electron', () => ({ app: { getAppPath: () => 'D:/Voxora', isPackaged: false } }))
 vi.mock('./sidecar-manager', () => ({ installedSpeechModel: () => fake.model,
-  resolveSidecarRuntime: () => ({ command: 'python', args: ['-m', 'sidecar.server'], cwd: 'D:/Vinxa' }) }))
+  resolveSidecarRuntime: () => ({ command: 'python', args: ['-m', 'sidecar.server'], cwd: 'D:/Voxora' }) }))
 import { runRefinementWorker } from './refinement-worker'
 
 class Child extends EventEmitter {
@@ -58,7 +58,7 @@ it('sends private configuration via a lifetime pipe and waits for complete UTF-8
   const [command, args, options] = fake.spawn.mock.calls[0]
   expect(command).toBe('python')
   expect(args).toEqual(['-m', 'sidecar.entrypoint', '--refine'])
-  expect(options.env).toMatchObject({ HF_HUB_OFFLINE: '1', TRANSFORMERS_OFFLINE: '1', VINXA_ENCODER_CONTEXT_SECONDS: '6' })
+  expect(options.env).toMatchObject({ HF_HUB_OFFLINE: '1', TRANSFORMERS_OFFLINE: '1', VOXORA_ENCODER_CONTEXT_SECONDS: '6' })
   expect(JSON.parse(child.stdin.read().toString())).toEqual({ ...request, modelPath: 'D:/models/small' })
   expect(child.stdin.writableEnded).toBe(false)
   const bytes = Buffer.from(JSON.stringify({ text: 'नव्या' }))

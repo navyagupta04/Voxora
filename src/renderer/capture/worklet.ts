@@ -161,4 +161,4 @@ class CaptureProcessor extends AudioWorkletProcessor {
   }
 }
 
-registerProcessor('vinxa-capture', CaptureProcessor)
+registerProcessor('voxora-capture', CaptureProcessor)

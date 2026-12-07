@@ -13,7 +13,7 @@ async function main() {
   const tone = createServer((req,res)=>res.end(`<button onclick="const c=new AudioContext();const o=c.createOscillator();o.frequency.value=${req.url==='/other'?880:440};o.connect(c.destination);o.start()">Play synthetic tone</button>`))
   await new Promise(r=>tone.listen(0,'127.0.0.1',r))
   const extension = resolve('browser-extension')
-  const context = await chromium.launchPersistentContext(mkdtempSync(join(tmpdir(),'vinxa-tab-smoke-')), {
+  const context = await chromium.launchPersistentContext(mkdtempSync(join(tmpdir(),'voxora-tab-smoke-')), {
     executablePath:'C:/Program Files/BraveSoftware/Brave-Browser/Application/brave.exe', headless:false,
     args:[`--disable-extensions-except=${extension}`,`--load-extension=${extension}`,'--no-first-run']
   })
@@ -23,9 +23,9 @@ async function main() {
     const other=await context.newPage();await other.goto(`http://127.0.0.1:${tone.address().port}/other`);await other.getByRole('button').click()
     await page.bringToFront()
     await page.title()
-    await page.evaluate(()=>{document.title='Vinxa selected-tab capture test'})
+    await page.evaluate(()=>{document.title='Voxora selected-tab capture test'})
     mkdirSync('tmp/tab-smoke',{recursive:true});writeFileSync('tmp/tab-smoke/connection.txt',connection)
-    console.log('READY: open extension in the Vinxa selected-tab capture test browser; synthetic fixture only')
+    console.log('READY: open extension in the Voxora selected-tab capture test browser; synthetic fixture only')
     const deadline=Date.now()+60000
     let started=false,lastError=''
     const tabId=await worker.evaluate(async()=>{const tabs=await chrome.tabs.query({active:true,currentWindow:true});return tabs[0].id})

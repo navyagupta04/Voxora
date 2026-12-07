@@ -16,9 +16,9 @@ function option(name, fallback) {
 
 async function run() {
   const { app, safeStorage } = require('electron')
-  const profile = path.resolve(option('--profile', path.join(app.getPath('appData'), 'vinxa-desktop')))
+  const profile = path.resolve(option('--profile', path.join(app.getPath('appData'), 'voxora-desktop')))
   // This must precede ready: safeStorage reads the key from Electron's Local State.
-  if (process.env.VINXA_CLOUD_REPLAY_CRYPTO_PROFILE) app.setPath('userData', process.env.VINXA_CLOUD_REPLAY_CRYPTO_PROFILE)
+  if (process.env.VOXORA_CLOUD_REPLAY_CRYPTO_PROFILE) app.setPath('userData', process.env.VOXORA_CLOUD_REPLAY_CRYPTO_PROFILE)
   await app.whenReady()
   step = 'read-saved-recording'
   const Database = require('better-sqlite3')
@@ -43,7 +43,7 @@ async function run() {
   if (audio.length < 44 || audio.toString('ascii', 0, 4) !== 'RIFF' || audio.toString('ascii', 8, 12) !== 'WAVE' ||
       audio.toString('ascii', 12, 16) !== 'fmt ' || audio.readUInt32LE(16) !== 16 || audio.readUInt16LE(20) !== 1 ||
       audio.readUInt16LE(22) !== 1 || audio.readUInt32LE(24) !== 16000 || audio.readUInt16LE(34) !== 16 ||
-      audio.toString('ascii', 36, 40) !== 'data') throw Error('Expected a saved Vinxa mono 16 kHz PCM WAV.')
+      audio.toString('ascii', 36, 40) !== 'data') throw Error('Expected a saved Voxora mono 16 kHz PCM WAV.')
   const bytes = audio.readUInt32LE(40)
   if (!bytes || bytes % 2 || bytes > 32000 * 3600 || audio.length !== bytes + 44) throw Error('Saved WAV is empty, incomplete or exceeds one hour.')
   const tuning = JSON.parse(fs.readFileSync(path.join(profile, 'phase5-speech.json'), 'utf8'))
@@ -130,11 +130,11 @@ if (!process.versions.electron) {
     const profiles = require('./cloud-replay-profile.cjs')
     if (args.includes('--send-audio') || args.includes('--check-key')) {
       try {
-        const profile = path.resolve(option('--profile', path.join(process.env.APPDATA || path.join(require('node:os').homedir(), 'AppData/Roaming'), 'vinxa-desktop')))
+        const profile = path.resolve(option('--profile', path.join(process.env.APPDATA || path.join(require('node:os').homedir(), 'AppData/Roaming'), 'voxora-desktop')))
         cryptoProfile = profiles.prepareCryptoProfile(directory, profile)
-        env.VINXA_CLOUD_REPLAY_CRYPTO_PROFILE = cryptoProfile
+        env.VOXORA_CLOUD_REPLAY_CRYPTO_PROFILE = cryptoProfile
       } catch {
-        console.error('Replay failed at prepare-encryption-profile. The selected Vinxa profile needs its Local State encryption file; do not re-enter or expose the key.')
+        console.error('Replay failed at prepare-encryption-profile. The selected Voxora profile needs its Local State encryption file; do not re-enter or expose the key.')
         process.exitCode = 1
         return
       }

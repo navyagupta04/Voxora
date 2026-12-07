@@ -15,14 +15,14 @@ export const runRefinementWorker: RefinementRunner = async (request, signal, pro
   if (!modelPath) throw new Error('The local small model is missing. Install it before retrying.')
   const input = JSON.stringify({ ...request, modelPath }) + '\n'
   if (Buffer.byteLength(input) > 32 * 1024 * 1024) throw new Error('Refinement checkpoints exceeded the request limit.')
-  const runtime = resolveSidecarRuntime({ appPath: process.env.VINXA_SIDECAR_SOURCE || app.getAppPath(),
-    resourcesPath: process.resourcesPath, packaged: app.isPackaged && !process.env.VINXA_SIDECAR_SOURCE },
-  process.env.VINXA_SIDECAR_PYTHON, 'small')
+  const runtime = resolveSidecarRuntime({ appPath: process.env.VOXORA_SIDECAR_SOURCE || app.getAppPath(),
+    resourcesPath: process.resourcesPath, packaged: app.isPackaged && !process.env.VOXORA_SIDECAR_SOURCE },
+  process.env.VOXORA_SIDECAR_PYTHON, 'small')
   return new Promise((resolve, reject) => {
     const child = spawn(runtime.command, runtime.args.map(a => a === 'sidecar.server' ? 'sidecar.entrypoint' : a).concat('--refine'), {
       cwd: runtime.cwd, windowsHide: true, stdio: ['pipe', 'pipe', 'pipe'],
       env: { ...process.env, ...runtime.env, HF_HUB_OFFLINE: '1', TRANSFORMERS_OFFLINE: '1',
-        VINXA_ENCODER_CONTEXT_SECONDS: '6', PYTHONIOENCODING: 'utf-8' }
+        VOXORA_ENCODER_CONTEXT_SECONDS: '6', PYTHONIOENCODING: 'utf-8' }
     })
     const decoder = new StringDecoder('utf8')
     let buffer = '', result: unknown, gotResult = false

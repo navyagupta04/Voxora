@@ -13,10 +13,10 @@ export function SpeechConnectionSettings({onModeChange}: {onModeChange?(mode:'on
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
   useModuleLoading(!connection && !error, 'Loading transcription mode…')
-  useAppliedSetting('speech-connection', async () => { const value=(await window.vinxaPhase5.request({ type: 'overview' })).speechConnection;setConnection(value);if(value)onModeChange?.(value.mode) })
+  useAppliedSetting('speech-connection', async () => { const value=(await window.voxoraPhase5.request({ type: 'overview' })).speechConnection;setConnection(value);if(value)onModeChange?.(value.mode) })
   useEffect(() => {
     let mounted = true
-    void window.vinxaPhase5.request({ type: 'overview' }).then(result => {
+    void window.voxoraPhase5.request({ type: 'overview' }).then(result => {
       if (mounted) {setConnection(result.speechConnection);if(result.speechConnection)onModeChange?.(result.speechConnection.mode)}
     }).catch(reason => { if (mounted) setError(String(reason)) })
     return () => { mounted = false }
@@ -26,7 +26,7 @@ export function SpeechConnectionSettings({onModeChange}: {onModeChange?(mode:'on
     setBusy(true)
     setError('')
     try {
-      const result = await window.vinxaPhase5.request({ type: 'deepgram-key-page' })
+      const result = await window.voxoraPhase5.request({ type: 'deepgram-key-page' })
       setMessage(result.message)
     } catch {
       setError('Could not open Deepgram. Visit console.deepgram.com in your browser.')
@@ -42,7 +42,7 @@ export function SpeechConnectionSettings({onModeChange}: {onModeChange?(mode:'on
       event.preventDefault(); if (!connection || busy) return
       setBusy(true); setError(''); setMessage('')
       try {
-        const result = await window.vinxaPhase5.request({ type: 'speech-connection', value: {
+        const result = await window.voxoraPhase5.request({ type: 'speech-connection', value: {
           mode: connection.mode, ...(key.trim() ? { apiKey: key.trim() } : {}), clearApiKey: clearKey, confirmCloud
         } })
         setConnection(result.speechConnection); setKey(''); setEditingKey(false); setClearKey(false); setConfirmCloud(false); setMessage(result.message)
@@ -62,7 +62,7 @@ export function SpeechConnectionSettings({onModeChange}: {onModeChange?(mode:'on
       {connection?.mode==='online'&&<p className="field-help">Requires internet and Deepgram credit. Keys use Windows secure storage and are never loaded into this form.</p>}
       {connection?.mode === 'online' && <label className="check"><input type="checkbox" checked={confirmCloud} onChange={event => setConfirmCloud(event.target.checked)} />Allow a cloud connection check to Deepgram without meeting audio, and use Online speech for future recordings.</label>}
       <button type="submit" disabled={connection?.mode === 'online' && !confirmCloud} className="primary" aria-busy={busy}>{busy && <LoadingSpinner />}{busy ? 'Saving…' : 'Save speech mode'}</button>
-      <details className="settings-details"><summary>Offline fallback and privacy</summary><p>If cloud speech fails, Vinxa attempts an installed multilingual Base model. Warming can leave caption gaps; original audio stays saved. Base must already be installed. Notes use their separately selected provider.</p></details>
+      <details className="settings-details"><summary>Offline fallback and privacy</summary><p>If cloud speech fails, Voxora attempts an installed multilingual Base model. Warming can leave caption gaps; original audio stays saved. Base must already be installed. Notes use their separately selected provider.</p></details>
     </fieldset></form>
   </section>
 }

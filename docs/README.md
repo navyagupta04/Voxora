@@ -25,7 +25,7 @@ resumable post-processing, and the aligned/text-only replay benchmark.
 [Latest local integration and Ollama setup](local-integration-2026-12-02.md)
 records the pulled intelligence/diarization features and remaining user-run checks.
 
-[Section 3.4 meeting intelligence and Ask Vinxa](meeting-intelligence.md)
+[Section 3.4 meeting intelligence and Ask Voxora](meeting-intelligence.md)
 describes editable notes, citations, review, regeneration, safe answers and
 the annotated quality evaluator.
 

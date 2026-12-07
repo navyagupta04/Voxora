@@ -16,7 +16,7 @@ Validation after the fix:
 - `node scripts/test-meeting-supervisor.cjs` uses the real Electron `MeetingProcessCapture`, helper creation-time validation, native process loopback, resampling and stop cleanup. Passed with 50 monotonic frames, status progressing from waiting to capturing, **zero failures and zero fallbacks**, and unrelated/selected tone ratio **−87.43 dB**. Report: `tmp/aud12-supervisor/result.json`.
 - Both live tests selected a synthetic playback process; no microphone, real meeting audio, transcript or cloud service was used. Tests ran after the user's recording was stopped.
 
-The following sections retain the earlier implementation's historical validation and live-call limitations. This correction is built for development at `build/meeting-audio/vinxa-meeting-audio.exe`; existing packaged installers must be rebuilt to include it.
+The following sections retain the earlier implementation's historical validation and live-call limitations. This correction is built for development at `build/meeting-audio/voxora-meeting-audio.exe`; existing packaged installers must be rebuilt to include it.
 
 ## Existing behavior and automated tests
 
@@ -44,7 +44,7 @@ The requested initial hardcoded **Teams PID** spike was not possible because no 
 
 **Not run.** No Zoom desktop call was available. Zoom selection and fallback wiring have automated coverage. Other-app music absence from saved Zoom audio and transcript remains unverified.
 
-## Meet in a Vinxa browser profile
+## Meet in a Voxora browser profile
 
 **Real Meet call not run.** Live synthetic browser tests used disposable profiles, local Web Audio pages and the same process-tree API, including native creation-time identity checks. Both headless and regular-window isolation were exercised; final regular-window results are recorded below. No Google login or meeting was used.
 
@@ -95,13 +95,13 @@ These final regular-window measurements used the **packaged helper** with `--cre
 
 ## Packaging
 
-The final Windows directory build succeeded. `node scripts/smoke-meeting-package.cjs 'release/aud12-final/win-unpacked/Vinxa Desktop.exe'` launched the final packaged app with a disposable profile, confirmed `app.isPackaged`, called native discovery through preload/main, and verified no capture windows were created. The helper is in `release/aud12-final/win-unpacked/resources/meeting-audio`, outside `app.asar`.
+The final Windows directory build succeeded. `node scripts/smoke-meeting-package.cjs 'release/aud12-final/win-unpacked/Voxora Desktop.exe'` launched the final packaged app with a disposable profile, confirmed `app.isPackaged`, called native discovery through preload/main, and verified no capture windows were created. The helper is in `release/aud12-final/win-unpacked/resources/meeting-audio`, outside `app.asar`.
 
 Running the synthetic spike against the final bundled executable passed: 3.98 seconds, 764,160 PCM bytes; target amplitude `0.0789451047`, unrelated amplitude `0.0000201944`, ratio **−71.84 dB**. This ran during archive load and is an exclusion check, not a long-duration fidelity test. An earlier bundled-helper run captured 4.89 seconds / 938,880 bytes at **−74.47 dB**. These checks establish that the packaged helper executes and isolates synthetic processes. They do not establish packaged real-call transcription.
 
 The default NSIS build completed in `release/aud12`; an earlier portable compression attempt there was stopped and superseded by the final source build in `release/aud12-final`. Only the final directory is the deliverable. Validation packaging reused existing sidecar/diarization build artifacts, without modifying or rebuilding those engines. `package:win` is wired to rebuild the helper before the existing sidecar build for a full release. No installer was installed over the user's app; no signing certificate was available. Clean-machine installation, real-call packaged speech and signed-release testing remain outstanding.
 
-Final `electron-builder --win nsis portable --x64 --config.compression=store --config.directories.output=release/aud12-final` exited **0**. Both `Vinxa Desktop-0.1.0-setup.exe` and `Vinxa Desktop-0.1.0-portable.exe` were generated unsigned. The unpacked final app was launch-tested; installer installation and portable-wrapper launch were not performed. Build and bundled helper SHA-256 match: `4AFC154091E471033D7DF27861DC293D3D85ECCFA6E7C09F1C30BBED0E112763`.
+Final `electron-builder --win nsis portable --x64 --config.compression=store --config.directories.output=release/aud12-final` exited **0**. Both `Voxora Desktop-0.1.0-setup.exe` and `Voxora Desktop-0.1.0-portable.exe` were generated unsigned. The unpacked final app was launch-tested; installer installation and portable-wrapper launch were not performed. Build and bundled helper SHA-256 match: `4AFC154091E471033D7DF27861DC293D3D85ECCFA6E7C09F1C30BBED0E112763`.
 
 ## Reproducing checks
 
@@ -116,8 +116,8 @@ node scripts/test-meeting-browser.cjs
 node scripts/smoke-meeting-ui.cjs
 pnpm build
 pnpm exec electron-builder --win nsis portable --x64 --config.compression=store --config.directories.output=release/aud12-final
-node scripts/smoke-meeting-package.cjs 'release/aud12-final/win-unpacked/Vinxa Desktop.exe'
-node scripts/test-meeting-audio.cjs release/aud12-final/win-unpacked/resources/meeting-audio/vinxa-meeting-audio.exe
+node scripts/smoke-meeting-package.cjs 'release/aud12-final/win-unpacked/Voxora Desktop.exe'
+node scripts/test-meeting-audio.cjs release/aud12-final/win-unpacked/resources/meeting-audio/voxora-meeting-audio.exe
 ```
 
 Synthetic test audio is audible. Artifacts/profile fixtures are in ignored `tmp/aud12-*`; build binaries are ignored. Review each real app case separately with headphones and simultaneous music/YouTube in an unrelated app. Listen to its saved `system.wav` and inspect the transcript, then repeat device switching, app restart, helper termination, sleep/resume and a real hour-long call. Record pass/fail for each without treating synthetic or mocked checks as a substitute.

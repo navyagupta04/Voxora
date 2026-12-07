@@ -4,7 +4,7 @@ import type { BackendEvents, RecordingEngine } from '../shared/phase2'
 import type { RecordingOwner, RecordingSpeechBridge } from './recording-speech-bridge'
 import { getAppSpeech, initializeAppSpeech, type SpeechService } from './speech-service'
 import { installedSpeechModel } from './sidecar-manager'
-import { vinxaMicrophone } from './audio/microphone-state'
+import { voxoraMicrophone } from './audio/microphone-state'
 
 /** Transcription only. The existing capture and durable audio spool stay in charge. */
 export class BaseFallback {
@@ -31,13 +31,13 @@ export class BaseFallback {
     this.speech = getAppSpeech()
     if (this.speech) {
       const speech = this.speech
-      if (speech.selectedModel !== 'base') throw new Error('Restart Vinxa to activate the Base fallback model.')
+      if (speech.selectedModel !== 'base') throw new Error('Restart Voxora to activate the Base fallback model.')
       events.localFallback?.({language:speech.selectedLanguage as 'en'|'hi'|'en-hi'|null,hotwords:speech.configuration.hotwords})
-      this.offMic = vinxaMicrophone.bind(state => {
+      this.offMic = voxoraMicrophone.bind(state => {
         this.queue = this.queue.filter(frame => frame.source !== 'mic' || frame.metadata.micEpoch === state.epoch)
         return speech.manager.setMicrophoneState(state)
       })
-      await speech.manager.setMicrophoneState(vinxaMicrophone.snapshot())
+      await speech.manager.setMicrophoneState(voxoraMicrophone.snapshot())
       if (this.stopping || this.closed) { await work; return }
       this.off = speech.subscribe(event => {
         if (this.closed) return
@@ -51,7 +51,7 @@ export class BaseFallback {
     }
     await work
     if (this.stopping || this.closed) return
-    if (!this.speech?.manager.ready) throw new Error('Local Base could not warm up. Check its cached model and Python runtime, then restart Vinxa.')
+    if (!this.speech?.manager.ready) throw new Error('Local Base could not warm up. Check its cached model and Python runtime, then restart Voxora.')
     if (!this.paused) await this.attach()
   }
   private attach(): Promise<void> {

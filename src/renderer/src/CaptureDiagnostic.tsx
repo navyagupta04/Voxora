@@ -1,7 +1,7 @@
 export function CaptureDiagnostic() {
   return (
     <main className="shell">
-      <p className="eyebrow">VINXA / REAL AUDIO DIAGNOSTIC</p>
+      <p className="eyebrow">VOXORA / REAL AUDIO DIAGNOSTIC</p>
       <h1>Audio capture diagnostic</h1>
       <p className="notice">This mode can record real microphone and system audio into local WAV files.</p>
       <section className="panel">
@@ -10,7 +10,7 @@ export function CaptureDiagnostic() {
         <p>The dialog reports recording status, errors, and the output directory. Existing recordings are preserved.</p>
         <p className="muted">Recording shortcuts use the same consent gate. This diagnostic saves local test files; live speech diagnostics remain opt-in.</p>
       </section>
-      <footer>To return to demo mode, quit Vinxa, clear VINXA_CAPTURE_TEST in your terminal, and restart the app.</footer>
+      <footer>To return to demo mode, quit Voxora, clear VOXORA_CAPTURE_TEST in your terminal, and restart the app.</footer>
     </main>
   )
 }

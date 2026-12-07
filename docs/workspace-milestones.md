@@ -1,8 +1,8 @@
-# Vinxa workspace task — 3 December 2026
+# Voxora workspace task — 3 December 2026
 
 ## M0 — audit
 
-Repository: `D:/vinxa/Vinxa`, branch `navya`. The parent folder is not a Git repository. The second checkout is `Vinxa-conflict-resolution` on `resolve/navya-github-conflicts`; it was not edited. Initial status includes 72 modified tracked files and existing untracked settings/consent work. All are preserved. No branch switching, reset, stash, clean, commit or push. No dependencies added or paid provider calls made.
+Repository: `D:/voxora/Voxora`, branch `navya`. The parent folder is not a Git repository. The second checkout is `Voxora-conflict-resolution` on `resolve/navya-github-conflicts`; it was not edited. Initial status includes 72 modified tracked files and existing untracked settings/consent work. All are preserved. No branch switching, reset, stash, clean, commit or push. No dependencies added or paid provider calls made.
 
 ### Files affected by milestone
 
@@ -12,7 +12,7 @@ Repository: `D:/vinxa/Vinxa`, branch `navya`. The parent folder is not a Git rep
 | M2 | Main `session-controller.ts`, `recording-consent.ts`, `phase2.ts`, diagnostic consent; preload/shared phase2; renderer `Setup.tsx` |
 | M3 | `db/migrations.ts`, `repository.ts`, `search.ts`, new `participants.ts`; `meetings.ts`, shared meetings; renderer `MeetingIntelligence.tsx`, new `Participants.tsx`; existing export adapters |
 | M4 | `insights/prompts.ts`, `service.ts`, `chunking.ts`, grounding, queue/service tests; shared schemas/notes formatting; meeting intelligence renderer |
-| M5 | Main `phase5/data.ts`, `phase5/install.ts`, `insights/ask.ts`; shared phase5; renderer `Phase2.tsx`, `Phase5.tsx`, `AskVinxa.tsx` |
+| M5 | Main `phase5/data.ts`, `phase5/install.ts`, `insights/ask.ts`; shared phase5; renderer `Phase2.tsx`, `Phase5.tsx`, `AskVoxora.tsx` |
 | M6 | Main folder service, meetings IPC, Settings Manager; storage path allocation around `audio/spool.ts`, `persistent-recording-backend.ts`, `managed-files.ts`, disk-space checks; renderer settings |
 | M7 | Separate transcript version repository and job adapter, existing `refinement-worker.ts`/Python saved-audio worker; meetings IPC and shared schemas; meeting header and version selector |
 | M8 | Renderer `styles.css`, `Phase2.tsx`; main `index.ts`; existing `smoke-consent-settings.cjs` |
@@ -24,7 +24,7 @@ Renderer forms use validated preload IPC. Main owns `SettingsManager`, which ser
 
 ### Recording entry paths
 
-Home button, overlay Start, configurable global start shortcut, tray Start, meeting-detection notification click, and opt-in `VINXA_CAPTURE_TEST` diagnostics. Detection offers recording rather than automatically capturing. Normal routes enter `SessionController` awaiting-consent; acknowledgement yields a random session-bound single-use token consumed before backend start. Diagnostics separately verify main-process consent before creating WAVs. Hidden/minimized windows are restored and consent is raised. Active consent state belongs to main; renderer reload does not create a new session.
+Home button, overlay Start, configurable global start shortcut, tray Start, meeting-detection notification click, and opt-in `VOXORA_CAPTURE_TEST` diagnostics. Detection offers recording rather than automatically capturing. Normal routes enter `SessionController` awaiting-consent; acknowledgement yields a random session-bound single-use token consumed before backend start. Diagnostics separately verify main-process consent before creating WAVs. Hidden/minimized windows are restored and consent is raised. Active consent state belongs to main; renderer reload does not create a new session.
 
 ### Speakers
 
@@ -34,7 +34,7 @@ Original `transcript_segments` stores `speakerId` plus `source` (`mic`/`system`)
 
 Meeting rows contain `microphoneAudioPath` and `systemAudioPath`, never audio bytes. The unchanged writer creates exclusive `microphone.wav` and `system.wav` files inside `<userData>/meetings/<uuid>`, plus metadata. There is no selectable recording folder yet. `managedFiles()` rejects outside paths, links/junctions and hard links. Existing deletion overwrites and deletes managed WAV/metadata/derived files, removes consent receipts, then removes meeting data through cascades. Failed deletion retains a retryable record. Existing recordings must not be relocated. Any future external-folder support must preserve these path checks and deletion semantics.
 
-### Ask Vinxa
+### Ask Voxora
 
 Existing Tools embeds one Ask component. `answerMeetings()` uses lexical FTS5 retrieval through `askMeetings()`, at most eight transcript passages and last three conversation turns; it does not retrieve generated content. It validates citation IDs and rechecks evidence after inference. Missing provider returns labelled excerpts. Ask independently uses legacy Ollama/OpenAI notes settings instead of the global four-provider selection. Conversation state is React memory, up to ten turns; changing scope/unmounting clears it. No persisted conversation table was found. A move must keep mounted state or add persistence without deleting existing data.
 
@@ -69,7 +69,7 @@ The inherited report `docs/consent-home-live-settings.md` records the pre-existi
 
 ### Baseline checks run in this task
 
-Commands executed from `D:/vinxa/Vinxa`:
+Commands executed from `D:/voxora/Voxora`:
 
 - `git status --short`, `git branch --show-current`: existing work preserved, branch navya.
 - `node node_modules/typescript/bin/tsc --noEmit`: PASS.
@@ -103,7 +103,7 @@ Focused intelligence/database/export tests: 108 passed. Full Vitest suite: 492 p
 
 Final M4 full suite after language-control cleanup: 492 passed, 4 skipped (58.08 s). Local evaluation actually run: `node scripts/evaluate-workspace-model.cjs llama3:latest`. This is an installed reference model, not a claim about the user's selected default. Hindi-English fixture completed in 41.7 s; short, no-decisions and long fixtures hit the explicit 60-second fixture budget. The pipeline currently labels AbortSignal timeouts as paused-for-recording; these were evaluation timeouts, not real recordings. Thus detailed local Notes quality and long-meeting model completion are UNVERIFIED, not passes. Raw synthetic results/metrics: `tmp/workspace-milestones-20261203-2116/tmp-task-local-model-evaluation.json`. No cloud evaluation was run because credit minimization was requested and no environment credentials were present. Existing encrypted keys were not accessed for evaluation.
 
-## M5 — dedicated Ask Vinxa page
+## M5 — dedicated Ask Voxora page
 
 The original component moved from Tools to a sidebar page and remains mounted across navigation. It uses the same retrieval and answer pipeline; its provider now comes from the global AIProcessingOrchestrator (Ollama/Groq/Claude/OpenAI). Retrieval interleaves transcript and Summary/Notes/Decision/Action item FTS matches, revalidates source text after generation, and supplies title/date/type citations. Generated-source clicks open the appropriate meeting tab. The page indicates local/cloud processing. Additive migration 12 persists conversations and scope-specific history; there was no pre-existing durable conversation store to migrate. No existing conversation data was deleted. Four fixture questions verify generated source types and history survives reopening.
 
@@ -130,7 +130,7 @@ UNVERIFIED: representative CPU real-time factors for small.en/small. Reference h
 To install the missing English enhancement model manually from this checkout, the existing Python environment already includes huggingface_hub. The following user-initiated command downloads to the same cache the app reads; it was **not executed** during this task:
 
 ```powershell
-.venv\Scripts\python.exe -c "import os; from huggingface_hub import snapshot_download; snapshot_download('Systran/faster-whisper-small.en', cache_dir=os.environ.get('VINXA_MODEL_DIR') or os.path.join(os.environ['LOCALAPPDATA'],'Vinxa','models'))"
+.venv\Scripts\python.exe -c "import os; from huggingface_hub import snapshot_download; snapshot_download('Systran/faster-whisper-small.en', cache_dir=os.environ.get('VOXORA_MODEL_DIR') or os.path.join(os.environ['LOCALAPPDATA'],'Voxora','models'))"
 ```
 
 Use `Systran/faster-whisper-small` instead for a missing multilingual model. Restarting recognition or changing the live model is unnecessary; the next enhancement availability check reads the installed cache.
@@ -155,9 +155,9 @@ The new real Electron workspace smoke passed duplicate participant validation, j
 | `node scripts/smoke-workspace.cjs` | PASS; new workspace behavior and restart persistence |
 | `node scripts/smoke-phase3.cjs` | PASS; real SQLite/files/Electron, separate WAVs, title/speaker/action edits and failed-generation retention |
 | `node scripts/smoke-phase4.cjs` | PASS; search, navigation, actual Markdown/PDF, delete/recovery and settings persistence |
-| `$env:VINXA_SMOKE_IN_PROCESS_HTTP='1'; node scripts/smoke-ai-provider.cjs` | PASS; synthetic transports, native secure entry/masking, real safeStorage/SQLite and provider changes |
-| `$env:VINXA_SMOKE_IN_PROCESS_HTTP='1'; node scripts/smoke-intelligence.cjs` | PASS; six tabs, editing, review, preserve/confirm/undo, clipboard/PDF, Ask scope/follow-up/citations and restart |
-| `$env:VINXA_RUN_SIDECAR_SMOKE='1'; $env:RUN_DIARIZATION_SMOKE='1'; $env:HF_HUB_OFFLINE='1'; $env:TRANSFORMERS_OFFLINE='1'; node node_modules/vitest/vitest.mjs run src/main/sidecar-manager.real.test.ts src/main/speech-service.real.test.ts src/main/diarization/worker.integration.test.ts --maxWorkers=1` | All 4 opt-in real-runtime tests passed, 56.42 s |
+| `$env:VOXORA_SMOKE_IN_PROCESS_HTTP='1'; node scripts/smoke-ai-provider.cjs` | PASS; synthetic transports, native secure entry/masking, real safeStorage/SQLite and provider changes |
+| `$env:VOXORA_SMOKE_IN_PROCESS_HTTP='1'; node scripts/smoke-intelligence.cjs` | PASS; six tabs, editing, review, preserve/confirm/undo, clipboard/PDF, Ask scope/follow-up/citations and restart |
+| `$env:VOXORA_RUN_SIDECAR_SMOKE='1'; $env:RUN_DIARIZATION_SMOKE='1'; $env:HF_HUB_OFFLINE='1'; $env:TRANSFORMERS_OFFLINE='1'; node node_modules/vitest/vitest.mjs run src/main/sidecar-manager.real.test.ts src/main/speech-service.real.test.ts src/main/diarization/worker.integration.test.ts --maxWorkers=1` | All 4 opt-in real-runtime tests passed, 56.42 s |
 | `node scripts/evaluate-workspace-model.cjs llama3:latest` | Actual local evaluation: Hindi-English completed; other three fixtures timed out at the 60-second budget. Not counted as quality passes |
 | `.venv\Scripts\python.exe -m pytest sidecar/test_enhance_recording.py -q` | 3 passed after priority and nonblocking parent-monitor corrections |
 | Windows native priority probe using the corrected ctypes signatures | PASS: SetPriorityClass returned true and GetPriorityClass returned 16384 (BELOW_NORMAL_PRIORITY_CLASS). The freshly frozen enhancement executable also reported priority class 16384 while waiting for input. Untyped call had failed; the worker now fails safely if priority cannot be set |
@@ -166,8 +166,8 @@ The new real Electron workspace smoke passed duplicate participant validation, j
 | `pnpm run build` | PASS after the final first-person owner attribution / participant-draft scope refinements |
 | `pnpm exec electron-builder --win nsis portable --config.compression=store` | PASS, exit 0; final app-only assembly reuses the unchanged, fully rebuilt native/Python resources |
 | `.venv\Scripts\python.exe tmp/workspace-milestones-20261203-2116/verify-offline-enhancement.py` | PASS on the fixed frozen executable: one second of synthetic silence, processed/total progress reaches 1/1, exit 0, 10.563 s including loading. Functional offline check, not a representative benchmark |
-| `node scripts/smoke-workspace.cjs 'release/win-unpacked/Vinxa Desktop.exe'` | PASS on final packaged source; workspace, source navigation and restart persistence |
-| `node scripts/smoke-consent-settings.cjs 'release/win-unpacked/Vinxa Desktop.exe'` | PASS on final packaged source; consent, settings and complete Home viewport/scroll matrix |
+| `node scripts/smoke-workspace.cjs 'release/win-unpacked/Voxora Desktop.exe'` | PASS on final packaged source; workspace, source navigation and restart persistence |
+| `node scripts/smoke-consent-settings.cjs 'release/win-unpacked/Voxora Desktop.exe'` | PASS on final packaged source; consent, settings and complete Home viewport/scroll matrix |
 | `node tmp/workspace-milestones-20261203-2116/verify-packaged-enhancement.cjs` | PASS: real packaged main/preload IPC → frozen small worker → completed/selected version; Original and previous insights retained. Synthetic silence only, no capture/cloud request |
 
 Initial smoke failures were old UI/fixture assumptions, not counted as passes: unnumbered topic heading, source-wide speaker controls, exact text without the required Name: prefix, and saving an unchanged default language (which correctly persists nothing). They were corrected and rerun. The final settings smoke changes chunk size to verify actual persistence. The final owner-search check exposed that legacy FTS retained the stored owner string after a presentation rename; additive migration 14 now indexes resolved action text separately. Original action rows remain unchanged. Both Library search and Ask use the derived owner text, and the rename regression checks the Action item category explicitly.
@@ -176,7 +176,7 @@ The first direct frozen-worker functional checks timed out before progress, desp
 
 The first packaged-job harness inspected the processing state too early; explicit host-side IPC polling then verified completion through the real application flow. The final UI and packaged-worker checks passed after the app-only assembly. Model inference was exercised on synthetic silence, not historical user audio. No real meeting was regenerated or captured for these checks.
 
-Final outputs: `release/Vinxa Desktop-0.1.0-setup.exe`, `release/Vinxa Desktop-0.1.0-portable.exe`, and `release/win-unpacked/Vinxa Desktop.exe`. Both final targets are unsigned, matching the existing configuration; no installer was installed. The full repository build script passed before the final main/renderer-only adjustment, and its same app build/packaging stages were rerun using supported store compression without changing repository build configuration. The frozen native/Python resources were unchanged in that last stage and were replayed successfully.
+Final outputs: `release/Voxora Desktop-0.1.0-setup.exe`, `release/Voxora Desktop-0.1.0-portable.exe`, and `release/win-unpacked/Voxora Desktop.exe`. Both final targets are unsigned, matching the existing configuration; no installer was installed. The full repository build script passed before the final main/renderer-only adjustment, and its same app build/packaging stages were rerun using supported store compression without changing repository build configuration. The frozen native/Python resources were unchanged in that last stage and were replayed successfully.
 
 Evidence logs, status snapshots and per-milestone diff statistics are archived under `tmp/workspace-milestones-20261203-2116/`. Final UI screenshots/reports are under `release/workspace-ui/`, `release/intelligence-ui/`, `release/phase3-ui/`, `release/phase4-ui/`, and `release/consent-home-settings/packaged/`. The final tracked diff includes inherited work; the initial baseline was 72 files / 1064 insertions / 296 deletions. New untracked source/report files are listed below because `git diff --stat` does not count them.
 
@@ -193,7 +193,7 @@ The initial 72-file tracked diff is inherited and preserved. The following paths
 - Intelligence: `src/main/insights/ask.ts`, `ask-workspace.test.ts`, `chunking.ts`, `grounding.ts`, `meeting-notes.ts`, `prompts.ts`, `service.ts`, `workspace-fixtures.ts`, `workspace-intelligence.test.ts`.
 - Tools/retrieval: `src/main/phase5/data.ts`, `install.ts`, `phase5.test.ts`.
 - Preload: `src/preload/meetings.ts`.
-- Renderer: `src/renderer/src/Phase2.tsx`, `Phase5.tsx`, `ui/AskVinxa.tsx`, `EnhanceTranscript.tsx`, `MeetingIntelligence.tsx`, `NotesSettings.tsx`, `Participants.tsx`, `RecordingFolder.tsx`, `Settings.tsx`.
+- Renderer: `src/renderer/src/Phase2.tsx`, `Phase5.tsx`, `ui/AskVoxora.tsx`, `EnhanceTranscript.tsx`, `MeetingIntelligence.tsx`, `NotesSettings.tsx`, `Participants.tsx`, `RecordingFolder.tsx`, `Settings.tsx`.
 - Shared: `src/shared/ipc-channels.ts`, `meetings.ts`, `notes-format.ts`, `phase5.ts`.
 
 No dependency was added. No commit/push/reset/stash/clean/checkout/branch switch was performed. Live transcription/recognition configuration, streaming/frame algorithms, diarization algorithms and the audio writer/format were not edited by this task. New audio paths are ordinary existing meeting references; no audio bytes are stored in SQLite.

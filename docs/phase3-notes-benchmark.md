@@ -42,14 +42,14 @@ Use **llama3:latest for short acceptance tests**, with a 300-second timeout in S
 To try smaller chunks or a longer request deadline, preserve the previous report first, then run a selected model. These are proposed tuning settings, not measured improvements.
 
 ```powershell
-cd D:\vinxa\Vinxa
+cd D:\voxora\Voxora
 ollama list
 # Start Ollama, or run ollama serve in a separate terminal.
 Copy-Item release/phase3-notes-benchmark.json release/phase3-notes-benchmark-defaults.json
-$env:VINXA_BENCH_CHUNK_CHARACTERS = '3000'
-$env:VINXA_BENCH_TIMEOUT_SECONDS = '300'
+$env:VOXORA_BENCH_CHUNK_CHARACTERS = '3000'
+$env:VOXORA_BENCH_TIMEOUT_SECONDS = '300'
 node scripts/benchmark-notes.cjs llama3:latest
-Remove-Item Env:VINXA_BENCH_CHUNK_CHARACTERS,Env:VINXA_BENCH_TIMEOUT_SECONDS
+Remove-Item Env:VOXORA_BENCH_CHUNK_CHARACTERS,Env:VOXORA_BENCH_TIMEOUT_SECONDS
 ```
 
 For a release decision, rerun without competing workloads, record power/GPU configuration, obtain completed per-chunk and consolidation measurements, and review every decision and action against the fixture. The benchmark never downloads models, calls OpenAI, or uses a private call transcript.

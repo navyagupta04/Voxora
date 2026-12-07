@@ -12,7 +12,7 @@ it('extracts the spoken deadline without inventing a calendar date',()=>{
   expect(extractLocalActions('Could Navra complete the integration?')).toEqual([])
 })
 it('persists accounts, assignments and notifications; rejects member assignment and other members’ task updates',async()=>{
-  const folder=mkdtempSync(join(tmpdir(),'vinxa-team-test-'));folders.push(folder)
+  const folder=mkdtempSync(join(tmpdir(),'voxora-team-test-'));folders.push(folder)
   const path=join(folder,'team.sqlite3'),store=new LocalTeamStore(path);stores.push(store)
   await store.signup('Manager','manager@example.com','manager-pass')
   const manager=store.user()!;expect(manager.role).toBe('manager')

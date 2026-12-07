@@ -50,15 +50,15 @@ class StreamingSettings:
 
     @classmethod
     def environment(cls):
-        return cls(interval=float(os.environ.get("VINXA_STREAM_INTERVAL_SECONDS", "1")),
-                   window_seconds=float(os.environ.get("VINXA_STREAM_WINDOW_SECONDS", "6")),
-                   buffer_seconds=float(os.environ.get("VINXA_MAX_BUFFER_SECONDS", "20")),
-                   overlap_seconds=float(os.environ.get("VINXA_STREAM_OVERLAP_SECONDS", "0.3")),
-                   queue_per_source=int(os.environ.get("VINXA_MAX_QUEUE_PER_SOURCE", "2")),
-                   beam_size=int(os.environ.get("VINXA_BEAM_SIZE", "1")),
-                   cpu_threads=int(os.environ.get("VINXA_CPU_THREADS", "4")),
-                   vad=VadSettings(threshold=float(os.environ.get("VINXA_VAD_THRESHOLD", "0.5")),
-                                   release=float(os.environ.get("VINXA_VAD_RELEASE", "0.35"))))
+        return cls(interval=float(os.environ.get("VOXORA_STREAM_INTERVAL_SECONDS", "1")),
+                   window_seconds=float(os.environ.get("VOXORA_STREAM_WINDOW_SECONDS", "6")),
+                   buffer_seconds=float(os.environ.get("VOXORA_MAX_BUFFER_SECONDS", "20")),
+                   overlap_seconds=float(os.environ.get("VOXORA_STREAM_OVERLAP_SECONDS", "0.3")),
+                   queue_per_source=int(os.environ.get("VOXORA_MAX_QUEUE_PER_SOURCE", "2")),
+                   beam_size=int(os.environ.get("VOXORA_BEAM_SIZE", "1")),
+                   cpu_threads=int(os.environ.get("VOXORA_CPU_THREADS", "4")),
+                   vad=VadSettings(threshold=float(os.environ.get("VOXORA_VAD_THRESHOLD", "0.5")),
+                                   release=float(os.environ.get("VOXORA_VAD_RELEASE", "0.35"))))
 
 
 @dataclass
@@ -130,25 +130,25 @@ class StreamingPipeline:
         self.prewarmed = prewarmed
         self.settings = settings or StreamingSettings.environment()
         self.engine = engine or SpeechEngine(config["model"], cpu_threads=self.settings.cpu_threads, local_files_only=True,
-                                            model_path=os.environ.get("VINXA_SPEECH_MODEL_PATH") or None)
+                                            model_path=os.environ.get("VOXORA_SPEECH_MODEL_PATH") or None)
         self.scorer_factory = scorer_factory
         self.prepared_scorers = scorers or {}
         self.diagnostics = Diagnostics()
         self.dedup = EchoDeduplicator()
         self.last_dequeued = {}
         self.sources = {}
-        self.final_spool = FinalSpool(config['sessionId'], root=os.environ.get('VINXA_INFERENCE_SPOOL_ROOT'))
-        self.post_refinement = os.environ.get('VINXA_POST_RECORDING_REFINEMENT') == '1'
-        self.text_only = self.post_refinement and os.environ.get('VINXA_LIVE_TEXT_ONLY') == '1'
-        self.backlog = BacklogPolicy(float(os.environ.get('VINXA_LIVE_SOFT_BACKLOG_SECONDS', '3')),
-                                     float(os.environ.get('VINXA_LIVE_HARD_BACKLOG_SECONDS', '8')))
+        self.final_spool = FinalSpool(config['sessionId'], root=os.environ.get('VOXORA_INFERENCE_SPOOL_ROOT'))
+        self.post_refinement = os.environ.get('VOXORA_POST_RECORDING_REFINEMENT') == '1'
+        self.text_only = self.post_refinement and os.environ.get('VOXORA_LIVE_TEXT_ONLY') == '1'
+        self.backlog = BacklogPolicy(float(os.environ.get('VOXORA_LIVE_SOFT_BACKLOG_SECONDS', '3')),
+                                     float(os.environ.get('VOXORA_LIVE_HARD_BACKLOG_SECONDS', '8')))
         self.live_gaps = {}
         self.performance = PerformanceLog() if self.text_only else None
         self.queue = (LiveChunkQueue(config['enabledSources'], self.settings.queue_per_source, coalesce_samples=64000) if self.text_only else
                       FairQueue(config["enabledSources"], self.settings.queue_per_source,
                                 spool=self.final_spool, latest_only=self.post_refinement))
         self.queue.observe = self._observe_queue
-        self.executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="vinxa-inference")
+        self.executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="voxora-inference")
         self.worker = None
         self.lag_monitor = None
         self.current_job = None
@@ -156,7 +156,7 @@ class StreamingPipeline:
         self.last_slow_warning = float('-inf')
         self.last_backlog_warning = float('-inf')
         self.live_jobs_deferred = 0
-        self.vad_executor = ThreadPoolExecutor(max_workers=len(config["enabledSources"]), thread_name_prefix="vinxa-vad")
+        self.vad_executor = ThreadPoolExecutor(max_workers=len(config["enabledSources"]), thread_name_prefix="voxora-vad")
         self.outbox = asyncio.Queue(maxsize=self.settings.event_queue_size)
         self.sender = None
         self.close_task = None

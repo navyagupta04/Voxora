@@ -9,13 +9,13 @@ from time import time
 
 class PerformanceLog:
     def __init__(self):
-        self.logger = logging.getLogger('vinxa.live.performance')
+        self.logger = logging.getLogger('voxora.live.performance')
         self.logger.propagate = False
         self.logger.setLevel(logging.INFO)
         if not self.logger.handlers:
             try:
-                root = Path(os.environ.get('VINXA_PERFORMANCE_DIR') or
-                    Path(os.environ.get('LOCALAPPDATA', Path.home() / '.cache')) / 'Vinxa' / 'diagnostics')
+                root = Path(os.environ.get('VOXORA_PERFORMANCE_DIR') or
+                    Path(os.environ.get('LOCALAPPDATA', Path.home() / '.cache')) / 'Voxora' / 'diagnostics')
                 root.mkdir(parents=True, exist_ok=True)
                 handler = RotatingFileHandler(root / 'live-performance.jsonl', maxBytes=1024 * 1024,
                                               backupCount=3, encoding='utf-8')

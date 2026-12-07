@@ -10,7 +10,7 @@ const {addBookmark}=require('../src/main/phase5/data.ts')
 const {wavHeader}=require('../src/main/audio/wav-writer.ts')
 
 async function main(){
-  const folder=mkdtempSync(join(tmpdir(),'vinxa-tools-ui-')),profile=join(folder,'profile'),artifacts=resolve('release/tools-ui')
+  const folder=mkdtempSync(join(tmpdir(),'voxora-tools-ui-')),profile=join(folder,'profile'),artifacts=resolve('release/tools-ui')
   mkdirSync(profile);mkdirSync(artifacts,{recursive:true})
   const id=randomUUID(),emptyId=randomUUID(),store=new MeetingStore(profile)
   for(const [meetingId,title] of [[id,'Tools acceptance meeting'],[emptyId,'Meeting without bookmarks']]){
@@ -20,17 +20,17 @@ async function main(){
     store.recording(meetingId,'completed',Date.now())
     store.replaceInsights(meetingId,{summary:'Review the launch plan.',decisions:[{text:'Review the plan',atMs:1000}],actionItems:[]},'fixture','mock')
   }
-  const config={origin:'https://fixture.my.salesforce.com',apiVersion:'v61.0',objectName:'Vinxa_Meeting__c',externalIdField:'Vinxa_Key__c',parentField:'Account__c',contentField:'Notes__c'}
+  const config={origin:'https://fixture.my.salesforce.com',apiVersion:'v61.0',objectName:'Voxora_Meeting__c',externalIdField:'Voxora_Key__c',parentField:'Account__c',contentField:'Notes__c'}
   // UI connection/history fixture only. The test cancels delivery before credentials or networking are used.
   store.setSetting('salesforce-configuration',JSON.stringify({config,encryptedToken:Buffer.from('invalid-test-only-ciphertext').toString('base64'),verifiedAt:Date.now()}))
-  store.db.prepare('INSERT INTO crm_deliveries VALUES (?,?,?,?,?)').run(id,'001abcdefghijkl',config.origin+'/services/data/v61.0/sobjects/Vinxa_Meeting__c','sent',Date.now())
-  store.db.prepare('INSERT INTO crm_deliveries VALUES (?,?,?,?,?)').run(id,'mock-record','http://127.0.0.1:4319/vinxa/decisions','sent',Date.now())
+  store.db.prepare('INSERT INTO crm_deliveries VALUES (?,?,?,?,?)').run(id,'001abcdefghijkl',config.origin+'/services/data/v61.0/sobjects/Voxora_Meeting__c','sent',Date.now())
+  store.db.prepare('INSERT INTO crm_deliveries VALUES (?,?,?,?,?)').run(id,'mock-record','http://127.0.0.1:4319/voxora/decisions','sent',Date.now())
   store.close()
   const audio=join(folder,'selected.wav'),invalid=join(folder,'invalid.wav')
   writeFileSync(audio,Buffer.concat([wavHeader(32000),Buffer.alloc(32000)]));writeFileSync(invalid,Buffer.alloc(44))
   writeFileSync(join(profile,'phase2-hotkeys.json'),JSON.stringify({start:'Ctrl+Alt+7',pause:'Ctrl+Alt+8',stop:'Ctrl+Alt+9'}))
-  const env={...process.env,VINXA_BACKEND:'local',VINXA_SMOKE_USER_DATA:profile,HF_HUB_OFFLINE:'1'}
-  for(const key of ['ELECTRON_RUN_AS_NODE','ELECTRON_RENDERER_URL','VINXA_CAPTURE_TEST'])delete env[key]
+  const env={...process.env,VOXORA_BACKEND:'local',VOXORA_SMOKE_USER_DATA:profile,HF_HUB_OFFLINE:'1'}
+  for(const key of ['ELECTRON_RUN_AS_NODE','ELECTRON_RENDERER_URL','VOXORA_CAPTURE_TEST'])delete env[key]
   const report={passed:false,checks:[],errors:[],profile,notes:'Real Electron/SQLite and WAV validation; seeded Salesforce status/history; delivery cancelled before network or token decryption.'}
   let desktop
   try{
@@ -87,7 +87,7 @@ async function main(){
     await desktop.evaluate(({dialog})=>{globalThis.toolsConfirmations=0;dialog.showMessageBox=async()=>{globalThis.toolsConfirmations++;return {response:0}}})
     await send.click();await tools.getByText('Salesforce delivery cancelled.',{exact:true}).waitFor()
     assert.equal(await desktop.evaluate(()=>globalThis.toolsConfirmations),1)
-    assert.equal((await page.evaluate(()=>window.vinxaMeetings.status())).allowedCloud,0)
+    assert.equal((await page.evaluate(()=>window.voxoraMeetings.status())).allowedCloud,0)
     report.checks.push('Keyboard tabs, retained file/config drafts, required mapping, consent reset and native delivery cancellation')
     await page.evaluate(()=>scrollTo(0,0))
     await page.screenshot({path:join(artifacts,'integrations-1366.png'),fullPage:true})
@@ -112,7 +112,7 @@ async function main(){
     await tools.getByRole('combobox',{name:'Bookmark meeting',exact:true}).selectOption(id)
     await tools.getByRole('button',{name:'Remove bookmark at 00:01',exact:true}).click()
     await tools.getByRole('heading',{name:'No bookmarks in this meeting',exact:true}).waitFor()
-    assert.equal((await page.evaluate(id=>window.vinxaPhase5.request({type:'detail',id}),id)).bookmarks.length,0)
+    assert.equal((await page.evaluate(id=>window.voxoraPhase5.request({type:'detail',id}),id)).bookmarks.length,0)
     assert.equal(await tools.getByText('Mock CRM',{exact:true}).count(),0)
     assert.equal(await tools.getByText('Remote speaker clustering',{exact:true}).count(),0)
     report.checks.push('Bookmark navigation/removal, Salesforce-only history, no removed tools, responsive and dark layouts')

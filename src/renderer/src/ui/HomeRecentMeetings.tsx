@@ -7,8 +7,8 @@ export function HomeRecentMeetings({open,openLibrary,openTools}:{open:(id:string
   const [error,setError]=useState(false)
   useEffect(()=>{
     let active=true,sequence=0
-    const refresh=async()=>{const current=++sequence;try{const result=await window.vinxaMeetings.list();if(active&&current===sequence){setMeetings([...result.meetings].sort((a,b)=>b.startedAt-a.startedAt).slice(0,3));setError(false)}}catch{if(active&&current===sequence)setError(true)}finally{if(active&&current===sequence)setLoading(false)}}
-    void refresh();const off=window.vinxaMeetings.onChange(()=>void refresh())
+    const refresh=async()=>{const current=++sequence;try{const result=await window.voxoraMeetings.list();if(active&&current===sequence){setMeetings([...result.meetings].sort((a,b)=>b.startedAt-a.startedAt).slice(0,3));setError(false)}}catch{if(active&&current===sequence)setError(true)}finally{if(active&&current===sequence)setLoading(false)}}
+    void refresh();const off=window.voxoraMeetings.onChange(()=>void refresh())
     return()=>{active=false;off()}
   },[])
   return <section className="panel home-recent" aria-label="Recent meetings"><header className="home-recent-heading"><h2>Recent meetings</h2><div><button onClick={openLibrary}>Meeting library</button><button onClick={openTools}>Import audio and tools</button></div></header>

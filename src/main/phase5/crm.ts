@@ -4,8 +4,8 @@ import { assertMeetingIdle, deletionPending } from '../delete-meeting'
 
 export function mockCrmEndpoint(input: string): string {
   const url = new URL(input)
-  if (url.protocol !== 'http:' || url.hostname !== '127.0.0.1' || !url.port || url.username || url.password || url.hash || url.search || url.pathname !== '/vinxa/decisions') {
-    throw new Error('Use the local mock endpoint http://127.0.0.1:<port>/vinxa/decisions. External CRM delivery is not enabled.')
+  if (url.protocol !== 'http:' || url.hostname !== '127.0.0.1' || !url.port || url.username || url.password || url.hash || url.search || url.pathname !== '/voxora/decisions') {
+    throw new Error('Use the local mock endpoint http://127.0.0.1:<port>/voxora/decisions. External CRM delivery is not enabled.')
   }
   return url.toString()
 }

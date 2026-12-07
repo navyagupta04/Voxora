@@ -113,7 +113,7 @@ def test_live_right_edge_rounding_retains_observed_word_but_rejects_far_future(t
 
 
 def test_optional_vocabulary_reaches_decoder_without_rewriting_output_and_not_silence(tmp_path, monkeypatch):
-    monkeypatch.setenv('VINXA_SPEECH_HOTWORDS', 'Navya, Devansh, Aniket')
+    monkeypatch.setenv('VOXORA_SPEECH_HOTWORDS', 'Navya, Devansh, Aniket')
     engine = SpeechEngine(model='small', cache_dir=tmp_path / 'cache')
     model = Mock()
     # Hints are not text replacements or guaranteed insertions.

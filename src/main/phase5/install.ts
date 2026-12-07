@@ -38,7 +38,7 @@ export function installPhase5(options: {
   const salesforce=new SalesforceConnector(store,safeStorage)
   const detector = new MeetingDetector(() => {
     if (!Notification.isSupported()) return
-    const offer = new Notification({ title: 'Possible meeting detected', body: 'A meeting window or browser in-call controls were detected. Click to open Vinxa’s consent flow. Recording has not started.' })
+    const offer = new Notification({ title: 'Possible meeting detected', body: 'A meeting window or browser in-call controls were detected. Click to open Voxora’s consent flow. Recording has not started.' })
     offer.on('click', () => { if (!disposed) options.requestStart() })
     offer.show()
   }, () => !controller.snapshot().busy && ['idle','completed','error'].includes(controller.getState()))
@@ -67,7 +67,7 @@ export function installPhase5(options: {
         speechModels: installableSpeechModelSchema.options.map(id => ({ id, installed: installedLibraryModel(id) })) }
       case 'speech-model-cancel':
         await modelInstaller.cancel(); return { message: 'Download cancellation finished.', modelInstallation: modelInstaller.view() }
-      case 'onboarding-status':return {message:'Onboarding availability loaded.',onboardingSuggested:!process.env.VINXA_SMOKE_USER_DATA&&store.setting('onboarding-complete')!=='true'&&store.setting('first-run-complete')!=='true'}
+      case 'onboarding-status':return {message:'Onboarding availability loaded.',onboardingSuggested:!process.env.VOXORA_SMOKE_USER_DATA&&store.setting('onboarding-complete')!=='true'&&store.setting('first-run-complete')!=='true'}
       case 'salesforce-status':return {message:'Salesforce connection status loaded. Stored verification is not a guarantee that a token is still valid.',salesforce:salesforce.view()}
       case 'salesforce-disconnect':salesforce.disconnect();return {message:'Salesforce token removed.',salesforce:salesforce.view()}
       case 'salesforce-configure':{
@@ -133,12 +133,12 @@ export function installPhase5(options: {
       case 'encryption': {
         if (controller.snapshot().busy || ['recording','paused','stopping','processing'].includes(controller.getState())) throw new Error('Finish recording before requesting encryption.')
         const result = await dialog.showMessageBox(options.library, { type: 'warning', title: 'Enable Windows EFS?',
-          message: 'Encrypt the Vinxa profile on the next launch?', detail: 'Requires a Windows edition and NTFS drive supporting EFS. Windows manages the encryption keys. Back up your EFS certificate with cipher /x. Losing the Windows key can make recordings unrecoverable. Exports outside the profile are not covered.',
+          message: 'Encrypt the Voxora profile on the next launch?', detail: 'Requires a Windows edition and NTFS drive supporting EFS. Windows manages the encryption keys. Back up your EFS certificate with cipher /x. Losing the Windows key can make recordings unrecoverable. Exports outside the profile are not covered.',
           buttons: ['Cancel', 'Enable on next launch'], defaultId: 0, cancelId: 0 })
         if (result.response !== 1) return { message: 'Encryption request cancelled.' }
         if (!manager) throw new Error('Settings coordinator is unavailable.')
         await manager.change('encryption', true)
-        return { message: 'Quit using the tray, then reopen Vinxa. Check encryption status here after restart.' }
+        return { message: 'Quit using the tray, then reopen Voxora. Check encryption status here after restart.' }
       }
       case 'cluster': {
         const count = await options.exclusive(command.id, () => clusterMeeting(store, command.id, lifetime.signal))

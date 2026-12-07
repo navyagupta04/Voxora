@@ -14,7 +14,7 @@ export function useOverlayDrag(enabled: boolean) {
 
   useEffect(() => () => {
     if (frame.current !== null) cancelAnimationFrame(frame.current)
-    if (gesture.current) window.vinxaPhase2?.dragOverlay('end')
+    if (gesture.current) window.voxoraPhase2?.dragOverlay('end')
     gesture.current = null
   }, [enabled])
 
@@ -24,8 +24,8 @@ export function useOverlayDrag(enabled: boolean) {
     if (frame.current !== null) cancelAnimationFrame(frame.current)
     frame.current = null
     gesture.current = null
-    if (current.moving) window.vinxaPhase2.dragOverlay('move')
-    window.vinxaPhase2.dragOverlay('end')
+    if (current.moving) window.voxoraPhase2.dragOverlay('move')
+    window.voxoraPhase2.dragOverlay('end')
     if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId)
   }
 
@@ -43,7 +43,7 @@ export function useOverlayDrag(enabled: boolean) {
     event.preventDefault()
     gesture.current = { pointerId: event.pointerId, startX: event.screenX, startY: event.screenY, moving: false }
     event.currentTarget.setPointerCapture(event.pointerId)
-    window.vinxaPhase2.dragOverlay('start')
+    window.voxoraPhase2.dragOverlay('start')
   }
 
   function onPointerMove(event: PointerEvent<HTMLElement>): void {
@@ -54,7 +54,7 @@ export function useOverlayDrag(enabled: boolean) {
     if (!current.moving || frame.current !== null) return
     frame.current = requestAnimationFrame(() => {
       frame.current = null
-      if (gesture.current?.moving) window.vinxaPhase2.dragOverlay('move')
+      if (gesture.current?.moving) window.voxoraPhase2.dragOverlay('move')
     })
   }
 

@@ -13,7 +13,7 @@ export type EnhancementRunner=(request:{model:'small.en'|'small'|'large-v3';lang
 export const runEnhancementWorker:EnhancementRunner=(request,signal,progress)=>runSavedAudioWorker(request,signal,progress)
 export async function runSavedAudioWorker(request:{model:string;modelPath:string;inputs:Partial<Record<'mic'|'system',string>>;importAudio?:boolean;language?:string|null;hotwords?:string},signal:AbortSignal,progress:(processed:number,total:number)=>void):Promise<EnhancementResult>{
   signal.throwIfAborted()
-  const runtime=resolveSidecarRuntime({appPath:process.env.VINXA_SIDECAR_SOURCE || app.getAppPath(),resourcesPath:process.resourcesPath,packaged:app.isPackaged&&!process.env.VINXA_SIDECAR_SOURCE},process.env.VINXA_SIDECAR_PYTHON,request.model)
+  const runtime=resolveSidecarRuntime({appPath:process.env.VOXORA_SIDECAR_SOURCE || app.getAppPath(),resourcesPath:process.resourcesPath,packaged:app.isPackaged&&!process.env.VOXORA_SIDECAR_SOURCE},process.env.VOXORA_SIDECAR_PYTHON,request.model)
   return new Promise((resolve,reject)=>{
     const child=spawn(runtime.command,runtime.args.map(a=>a==='sidecar.server'?'sidecar.entrypoint':a).concat('--enhance'),{cwd:runtime.cwd,windowsHide:true,stdio:['pipe','pipe','pipe'],
       env:{...process.env,...runtime.env,HF_HUB_OFFLINE:'1',TRANSFORMERS_OFFLINE:'1',PYTHONIOENCODING:'utf-8'}})

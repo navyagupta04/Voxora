@@ -78,12 +78,12 @@ export class MeetingNotesService {
     this.progress(id, {stage:'completed',completed:4,total:4,message:'Summary, notes, decisions and actions are ready.'})
   }
   runBackground<T>(operation: (signal: AbortSignal) => Promise<T>): Promise<T> {
-    if (this.closing || this.recordingReservations) return Promise.reject(new Error('Stop recording before using Ask Vinxa.'))
+    if (this.closing || this.recordingReservations) return Promise.reject(new Error('Stop recording before using Ask Voxora.'))
     const controller = new AbortController()
     const work = this.tail.catch(() => undefined).then(async () => {
       controller.signal.throwIfAborted()
       if (this.store.db.prepare("SELECT 1 FROM meetings WHERE recordingStatus IN ('recording','paused','stopping')").get()) {
-        throw new Error('Stop recording before using Ask Vinxa so it does not slow live transcription.')
+        throw new Error('Stop recording before using Ask Voxora so it does not slow live transcription.')
       }
       return operation(controller.signal)
     }).finally(() => { this.background.delete(controller) })

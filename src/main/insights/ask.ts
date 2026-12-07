@@ -47,9 +47,9 @@ END_UNTRUSTED_EVIDENCE_JSON`
   const response = await provider.generate({prompt, responseSchema: z.toJSONSchema(format), signal})
   signal?.throwIfAborted()
   const value = askOutputSchema.parse(JSON.parse(response.content))
-  if (value.citationIds.some(id => !allowed.includes(id))) throw new Error('Ask Vinxa returned an invalid evidence reference. No answer was saved.')
+  if (value.citationIds.some(id => !allowed.includes(id))) throw new Error('Ask Voxora returned an invalid evidence reference. No answer was saved.')
   if (value.status === 'not-found') return notFound
-  if (!value.citationIds.length || !value.markdown.trim()) throw new Error('Ask Vinxa returned an answer without supporting evidence.')
+  if (!value.citationIds.length || !value.markdown.trim()) throw new Error('Ask Voxora returned an answer without supporting evidence.')
   // Re-read each citation after inference: deletion or a changed scope must not
   // leave an answer pointing at a different or unavailable meeting.
   const citations = [...new Set(value.citationIds)].map(id => passages[allowed.indexOf(id)])

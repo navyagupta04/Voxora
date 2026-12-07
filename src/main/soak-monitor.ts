@@ -13,7 +13,7 @@ export class SoakMonitor {
   private truncated=false
   constructor(private root:string,private state:()=>{recording:string;engineReady:boolean;segments:number},private notice:(message:string)=>void){}
   startIfRequested(){
-    const minutes=Number(process.env.VINXA_SOAK_MINUTES)
+    const minutes=Number(process.env.VOXORA_SOAK_MINUTES)
     if(!Number.isInteger(minutes)||minutes<1||minutes>180)return
     const directory=join(this.root,'logs');mkdirSync(directory,{recursive:true})
     if(lstatSync(directory).isSymbolicLink())throw new Error('Linked soak log directory refused.')

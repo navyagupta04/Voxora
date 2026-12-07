@@ -10,14 +10,14 @@ import { inspectImportAudio } from './audio-import-file'
 import { transcriptExport } from '../shared/audio-import'
 const mocks=vi.hoisted(()=>({choose:vi.fn(),save:vi.fn(),cloud:vi.fn()}))
 vi.mock('electron',()=>({app:{},dialog:{showOpenDialog:mocks.choose,showSaveDialog:mocks.save}}))
-vi.mock('./speech-service',()=>({getAppSpeech:()=>({selectedModel:'base.en',selectedLanguage:'en',configuration:{hotwords:'Vinxa'}})}))
+vi.mock('./speech-service',()=>({getAppSpeech:()=>({selectedModel:'base.en',selectedLanguage:'en',configuration:{hotwords:'Voxora'}})}))
 vi.mock('./speech-connection',()=>({SpeechConnection:class {mode='offline'}}))
 vi.mock('./sidecar-manager',()=>({installedSpeechModel:()=>'/installed/base.en',resolveSidecarRuntime:vi.fn()}))
 vi.mock('./deepgram-stream',()=>({deepgramUrl:vi.fn(),DeepgramStream:mocks.cloud}))
 const folders:string[]=[],stores:MeetingStore[]=[]
 afterEach(async()=>{stores.splice(0).forEach(s=>s.close());for(const dir of folders.splice(0))await rm(dir,{recursive:true,force:true});vi.clearAllMocks()})
 async function fixture(){
-  const root=await mkdtemp(join(tmpdir(),'vinxa-import-test-'));folders.push(root)
+  const root=await mkdtemp(join(tmpdir(),'voxora-import-test-'));folders.push(root)
   const path=join(root,'source.wav'),pcm=Buffer.alloc(32000,1)
   await writeFile(path,Buffer.concat([wavHeader(32000),pcm]))
   const store=new MeetingStore(join(root,'profile'));stores.push(store)
@@ -39,7 +39,7 @@ it('uses the configured local model, retains exact text, exports and saves only 
   await service.command({type:'choose'});expect(store.list().meetings).toHaveLength(0)
   await service.command({type:'generate'})
   await vi.waitFor(async()=>expect((await service.command({type:'view'})).status).toBe('completed'))
-  expect(runner.mock.calls[0][0]).toMatchObject({model:'base.en',language:'en',hotwords:'Vinxa',importAudio:true})
+  expect(runner.mock.calls[0][0]).toMatchObject({model:'base.en',language:'en',hotwords:'Voxora',importAudio:true})
   expect(mocks.cloud).not.toHaveBeenCalled();expect(store.list().meetings).toHaveLength(0)
   await expect(access(snapshot)).rejects.toThrow()
   const view=await service.command({type:'view'});expect(view.segments[0].text).toBe(' Original words.  ')

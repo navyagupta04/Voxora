@@ -6,7 +6,7 @@ import { expect, it } from 'vitest'
 import type { SidecarStatus, TranscriptSegment } from '../shared/contracts'
 import { resolveSidecarRuntime, SidecarManager } from './sidecar-manager'
 
-it.runIf(process.env.VINXA_RUN_SIDECAR_SMOKE === '1')('runs actual Python/WebSocket warm-up, crash recovery and silent dual capture', async () => {
+it.runIf(process.env.VOXORA_RUN_SIDECAR_SMOKE === '1')('runs actual Python/WebSocket warm-up, crash recovery and silent dual capture', async () => {
   const statuses: SidecarStatus[] = [], transcripts: TranscriptSegment[] = []
   const runtime = resolveSidecarRuntime({ appPath: resolve('.'), resourcesPath: resolve('resources'), packaged: false })
   const manager = new SidecarManager({ runtime, onTranscript: (event) => transcripts.push(event),

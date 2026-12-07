@@ -9,7 +9,7 @@ const directories: string[] = []
 afterEach(async () => { await Promise.all(directories.splice(0).map((path) => rm(path, { recursive: true }))) })
 
 async function path(): Promise<string> {
-  const directory = await mkdtemp(join(tmpdir(), 'vinxa-wav-'))
+  const directory = await mkdtemp(join(tmpdir(), 'voxora-wav-'))
   directories.push(directory)
   return join(directory, 'mic.wav')
 }

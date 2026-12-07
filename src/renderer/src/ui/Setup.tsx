@@ -41,7 +41,7 @@ export function Setup({
   useEffect(() => {
     cancelButton.current?.focus({ preventScroll: true })
     let active = true
-    void window.vinxaMeetings?.aiProvider?.({ type: 'view' }).then(result => { if (active) setProvider(result.view) }).catch(() => undefined)
+    void window.voxoraMeetings?.aiProvider?.({ type: 'view' }).then(result => { if (active) setProvider(result.view) }).catch(() => undefined)
     return () => { active = false }
   }, [])
   useEffect(() => {
@@ -78,7 +78,7 @@ export function Setup({
     if (submitting || !consent || !(snapshot.mode === 'demo' || !config.systemAudioEnabled || meetingReady)) return
     setConsentError(''); setSubmitting(true)
     try {
-      const grant = await window.vinxaPhase2.acknowledgeConsent(config)
+      const grant = await window.voxoraPhase2.acknowledgeConsent(config)
       if (!grant) { setConsent(false); return }
       await command({ type: 'confirm', config, consent: true, consentToken: grant.token })
     } catch { setConsentError('Consent could not be confirmed. Please try again.') }
@@ -99,7 +99,7 @@ export function Setup({
         <span className="brand-mark">
           <Icon name="wave" />
         </span>
-        <span>Vinxa · Setup and consent</span>
+        <span>Voxora · Setup and consent</span>
         <ModeBadge snapshot={snapshot} />
       </header>
       <div className="setup-content">
@@ -120,7 +120,7 @@ export function Setup({
         {consentError && <p className="error" role="alert">{consentError}</p>}
         <form id="recording-consent-form" onSubmit={event => void submit(event)}>
           {snapshot.microphoneDisclosure && <section className="privacy-notice" role="note"><div>
-            <h2>Vinxa Microphone mute</h2><p>{microphoneMuteDisclosure}</p>
+            <h2>Voxora Microphone mute</h2><p>{microphoneMuteDisclosure}</p>
             <button type="button" onClick={() => void command({ type: 'ack-mic-disclosure' })}>I understand</button>
           </div></section>}
           <MicrophoneControl snapshot={snapshot} command={command} />

@@ -1,11 +1,11 @@
-appId: com.vinxa.desktop
+appId: com.voxora.desktop
 electronFuses:
   runAsNode: false
   enableNodeOptionsEnvironmentVariable: false
   enableNodeCliInspectArguments: false
   enableEmbeddedAsarIntegrityValidation: true
   onlyLoadAppFromAsar: true
-productName: Vinxa Desktop
+productName: Voxora Desktop
 extraFiles:
   - from: browser-extension
     to: browser-extension
@@ -25,7 +25,7 @@ extraResources:
   - from: build/meeting-audio
     to: meeting-audio
     filter:
-      - "vinxa-meeting-audio.exe"
+      - "voxora-meeting-audio.exe"
       - "THIRD_PARTY_LICENSE.txt"
   - from: resources/tray.ico
     to: tray.ico

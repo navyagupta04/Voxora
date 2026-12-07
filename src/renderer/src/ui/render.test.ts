@@ -70,7 +70,7 @@ describe('integrated Stitch UI', () => {
     expect(html).toMatch(/type="submit"[^>]*disabled=""/)
     expect(html).not.toContain('Local processing')
     expect(html).not.toContain('Cloud speech processing')
-    expect(html).toContain('Vinxa microphone mute is independent')
+    expect(html).toContain('Voxora microphone mute is independent')
   })
 
   it('places pause gaps between the matching transcript entries and distinguishes provisional words', () => {

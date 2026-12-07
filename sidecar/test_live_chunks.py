@@ -80,9 +80,9 @@ def test_live_decoder_disables_alignment_and_uses_single_temperature(tmp_path):
 
 
 def test_production_text_path_decodes_disjoint_audio_and_preserves_source_ids(monkeypatch, tmp_path):
-    monkeypatch.setenv('VINXA_POST_RECORDING_REFINEMENT', '1')
-    monkeypatch.setenv('VINXA_LIVE_TEXT_ONLY', '1')
-    monkeypatch.setenv('VINXA_PERFORMANCE_DIR', str(tmp_path))
+    monkeypatch.setenv('VOXORA_POST_RECORDING_REFINEMENT', '1')
+    monkeypatch.setenv('VOXORA_LIVE_TEXT_ONLY', '1')
+    monkeypatch.setenv('VOXORA_PERFORMANCE_DIR', str(tmp_path))
     async def run():
         events, windows = [], []
         class Engine:

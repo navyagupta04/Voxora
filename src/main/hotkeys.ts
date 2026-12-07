@@ -28,7 +28,7 @@ export class ShortcutBindings {
 
   prepare(value: Hotkeys) {
     const next = hotkeysSchema.parse(value)
-    if (Object.values(next).some(key => this.independent.has(key))) throw new Error('That shortcut is reserved for Vinxa Microphone mute. Choose another shortcut.')
+    if (Object.values(next).some(key => this.independent.has(key))) throw new Error('That shortcut is reserved for Voxora Microphone mute. Choose another shortcut.')
     const added: string[] = []
     try {
       for (const accelerator of Object.values(next)) {

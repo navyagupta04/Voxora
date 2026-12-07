@@ -83,14 +83,14 @@ Internal environment settings are validated and do not change shared contracts:
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| VINXA_STREAM_INTERVAL_SECONDS | 1 | Active-source inference request cadence |
-| VINXA_STREAM_WINDOW_SECONDS | 6 | Maximum inference audio window |
-| VINXA_MAX_BUFFER_SECONDS | 20 | Per-source retained audio cap |
-| VINXA_STREAM_OVERLAP_SECONDS | 0.3 | Audio overlap after commits |
-| VINXA_MAX_QUEUE_PER_SOURCE | 2 | Maximum queued snapshots per source |
-| VINXA_BEAM_SIZE | 1 | Streaming greedy baseline; Phase 1 benchmark remains beam 5 |
-| VINXA_CPU_THREADS | 4 | Threads for the one speech model |
-| VINXA_VAD_THRESHOLD / VINXA_VAD_RELEASE | 0.5 / 0.35 | Speech onset/release thresholds |
+| VOXORA_STREAM_INTERVAL_SECONDS | 1 | Active-source inference request cadence |
+| VOXORA_STREAM_WINDOW_SECONDS | 6 | Maximum inference audio window |
+| VOXORA_MAX_BUFFER_SECONDS | 20 | Per-source retained audio cap |
+| VOXORA_STREAM_OVERLAP_SECONDS | 0.3 | Audio overlap after commits |
+| VOXORA_MAX_QUEUE_PER_SOURCE | 2 | Maximum queued snapshots per source |
+| VOXORA_BEAM_SIZE | 1 | Streaming greedy baseline; Phase 1 benchmark remains beam 5 |
+| VOXORA_CPU_THREADS | 4 | Threads for the one speech model |
+| VOXORA_VAD_THRESHOLD / VOXORA_VAD_RELEASE | 0.5 / 0.35 | Speech onset/release thresholds |
 
 Beam/context changes are speed-quality tradeoffs. No WER or Hindi-English quality
 claim is made without a human reference and the appropriate multilingual model.

@@ -69,7 +69,7 @@ function amplitude(pcm, frequency) {
 }
 async function main() {
   const helperArg = process.argv.slice(2).find(arg => !arg.startsWith('--'))
-  const helper = helperArg ? resolve(helperArg) : join(root, 'build/meeting-audio/vinxa-meeting-audio.exe')
+  const helper = helperArg ? resolve(helperArg) : join(root, 'build/meeting-audio/voxora-meeting-audio.exe')
   const directory = join(root, 'tmp/aud12-browser'); await mkdir(directory, { recursive: true })
   const results = []
   for (const [name, executable] of [

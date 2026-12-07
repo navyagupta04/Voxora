@@ -43,11 +43,11 @@ and `git diff --check` were performed.
 
 ## User-run validation
 
-Quit Vinxa from the tray, then run from the project folder:
+Quit Voxora from the tray, then run from the project folder:
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest sidecar harness -q
-$env:VINXA_DIAGNOSTICS_DIR = Join-Path $env:TEMP ('vinxa-benchmark-' + [guid]::NewGuid())
+$env:VOXORA_DIAGNOSTICS_DIR = Join-Path $env:TEMP ('voxora-benchmark-' + [guid]::NewGuid())
 pnpm dev
 ```
 
@@ -58,7 +58,7 @@ pause/resume. Confirm whether the extra 00:29 phrase exists in the input audio.
 After Stop and Quit:
 
 ```powershell
-node scripts/report-transcript-latency.cjs "$env:VINXA_DIAGNOSTICS_DIR"
+node scripts/report-transcript-latency.cjs "$env:VOXORA_DIAGNOSTICS_DIR"
 ```
 
 Progress now contributes provisional receipt measurements. Those are still

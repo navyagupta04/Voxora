@@ -36,7 +36,7 @@ def selected_model(model, path=None):
 def build_arguments(root):
     build = root / "build" / "python"
     args = [sys.executable, "-m", "PyInstaller", "--noconfirm", "--onedir", "--console", "--noupx",
-            "--name", "vinxa-sidecar", "--distpath", str(build / "dist"),
+            "--name", "voxora-sidecar", "--distpath", str(build / "dist"),
             "--workpath", str(build / "work"), "--specpath", str(build), "--paths", str(root),
             "--add-data", f"{root / 'sidecar' / 'wire-schema.json'}:sidecar"]
     for package in ("faster_whisper", "ctranslate2", "onnxruntime", "tokenizers", "huggingface_hub",
@@ -45,7 +45,7 @@ def build_arguments(root):
     for package in ("faster-whisper", "jsonschema", "websockets"):
         args.extend(["--recursive-copy-metadata", package])
     # Phase 5 remains optional: normal packaging does not acquire new models.
-    if os.environ.get("VINXA_PACKAGE_DIARIZATION") == "1":
+    if os.environ.get("VOXORA_PACKAGE_DIARIZATION") == "1":
         args.extend(["--collect-all", "sherpa_onnx"])
     for package in ("torch", "tensorflow", "pytest"):
         args.extend(["--exclude-module", package])
@@ -71,8 +71,8 @@ def build_runtime(model, model_path=None):
         raise RuntimeError("Generated build paths must stay inside the project's build directory.")
     directories = bundled_models(model, model_path)
     subprocess.run(build_arguments(root), cwd=root, check=True)
-    frozen = build / "python" / "dist" / "vinxa-sidecar"
-    if not (frozen / "vinxa-sidecar.exe").is_file():
+    frozen = build / "python" / "dist" / "voxora-sidecar"
+    if not (frozen / "voxora-sidecar.exe").is_file():
         raise RuntimeError("The frozen speech executable was not produced.")
     stage = build / f"sidecar-stage-{uuid.uuid4().hex}"
     shutil.copytree(frozen, stage)
@@ -101,7 +101,7 @@ def build_runtime(model, model_path=None):
 
 
 def diarization_assets():
-    home = Path(os.environ["LOCALAPPDATA"]) / "Vinxa" / "diarization"
+    home = Path(os.environ["LOCALAPPDATA"]) / "Voxora" / "diarization"
     config_path = home / "runtime.json"
     if not config_path.is_file():
         raise ValueError("Run scripts/setup-diarization.py before packaging speaker attribution.")
@@ -117,7 +117,7 @@ def diarization_assets():
 def diarization_arguments(root, packages):
     build = root / "build" / "python"
     args = [sys.executable, "-m", "PyInstaller", "--noconfirm", "--onedir", "--console", "--noupx",
-            "--name", "vinxa-diarization", "--distpath", str(build / "dist"),
+            "--name", "voxora-diarization", "--distpath", str(build / "dist"),
             "--workpath", str(build / "diarization-work"), "--specpath", str(build),
             "--paths", str(root), "--paths", str(packages)]
     for package in ("sherpa_onnx", "onnxruntime", "numpy", "psutil"):
@@ -137,8 +137,8 @@ def build_diarization():
     packages, model, vad = diarization_assets()
     env = {**os.environ, "PYTHONPATH": str(packages), "PYTHONNOUSERSITE": "1"}
     subprocess.run(diarization_arguments(root, packages), cwd=root, env=env, check=True)
-    frozen = build / "python" / "dist" / "vinxa-diarization"
-    if not (frozen / "vinxa-diarization.exe").is_file():
+    frozen = build / "python" / "dist" / "voxora-diarization"
+    if not (frozen / "voxora-diarization.exe").is_file():
         raise RuntimeError("The frozen speaker executable was not produced.")
     stage = build / f"diarization-stage-{uuid.uuid4().hex}"
     shutil.copytree(frozen, stage)
@@ -171,7 +171,7 @@ def build_diarization():
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--model", choices=MODELS, default=os.environ.get("VINXA_SPEECH_MODEL") or "base")
+    parser.add_argument("--model", choices=MODELS, default=os.environ.get("VOXORA_SPEECH_MODEL") or "base")
     parser.add_argument("--model-path", type=Path)
     parser.add_argument("--diarization-only", action="store_true")
     args = parser.parse_args()

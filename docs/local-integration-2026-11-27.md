@@ -15,14 +15,14 @@ push was made. A backup of the pre-integration local changes remains in Git stas
   retained; each uses its own channels and validates incoming data.
 - scripts/smoke.cjs: current Phase 2 UI checks retained, together with upstream
   optional Electron app arguments, directory creation, and second-instance errors.
-  The normal UI smoke clears VINXA_CAPTURE_TEST in its child environment so it
+  The normal UI smoke clears VOXORA_CAPTURE_TEST in its child environment so it
   cannot accidentally start a real-audio diagnostic.
 - README.md: reconciled both implementation statuses, retained Developer B's
   setup/evidence links, and repaired the architecture diagram's text encoding.
 
 ## Boundaries
 
-Normal launch is still a demo with no audio capture. Recognized VINXA_CAPTURE_TEST
+Normal launch is still a demo with no audio capture. Recognized VOXORA_CAPTURE_TEST
 values mic/system/both instead select a dedicated diagnostic screen, keep Phase 2
 demo hotkeys disabled, and show Developer B's native consent and recording dialogs.
 Hidden capture renderers and their private session permissions remain unchanged.
@@ -38,11 +38,11 @@ pause/resume/stop behavior still require agreement at that adapter boundary.
 ## User-run verification
 
 No install, build, test, recording, or model command was run during integration.
-After quitting current Vinxa instances, check normal UI mode:
+After quitting current Voxora instances, check normal UI mode:
 
 ```powershell
-cd "D:\Python Workspace\Vinxa"
-Remove-Item Env:VINXA_CAPTURE_TEST -ErrorAction SilentlyContinue
+cd "D:\Python Workspace\Voxora"
+Remove-Item Env:VOXORA_CAPTURE_TEST -ErrorAction SilentlyContinue
 pnpm typecheck
 pnpm test
 pnpm dev

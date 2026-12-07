@@ -3,14 +3,14 @@
 30 November 2026. This describes application behavior; it is not a legal opinion
 or a claim of completed release acceptance testing.
 
-Vinxa records only after the user confirms consent in the setup window. The
+Voxora records only after the user confirms consent in the setup window. The
 announcement is available to copy; the user is responsible for informing other
 participants and obtaining their permission. A local consent receipt records
 time, statement version, mode, chosen sources and whether the announcement was
 copied. Copying an announcement is not proof another participant agreed.
 
 Microphone audio can include nearby household speech. Muting a microphone in
-Teams, Zoom or Meet does not mute Vinxa. Use Vinxa Pause or Stop. The tray and
+Teams, Zoom or Meet does not mute Voxora. Use Voxora Pause or Stop. The tray and
 overlay show recording state. Closing or minimizing the overlay does not stop
 recording. Optional call-window detection shows an offer only: clicking it opens
 the existing consent flow. Window titles are inspected in memory, not logged or
@@ -23,7 +23,7 @@ no automatic download takes place. Microphone speech is not remotely clustered.
 
 Local notes use an installed Ollama model. Cloud notes require the existing
 explicit provider selection and transcript-sharing opt-in. OpenAI receives text,
-not audio. API keys use Windows-backed Electron safeStorage. Ask Vinxa retrieves
+not audio. API keys use Windows-backed Electron safeStorage. Ask Voxora retrieves
 saved transcript excerpts locally, then uses the selected notes provider to
 answer. With local Ollama, questions and evidence stay on this laptop. With
 OpenAI selected and cloud sharing enabled, the question, the last three turns,
@@ -46,7 +46,7 @@ Meeting text, notes, edit provenance, review timestamps, up to ten previous
 notes versions, speaker labels, bookmarks and CRM delivery metadata are
 stored in the profile database. WAVs, consent receipts and settings are also
 local profile data. Without optional EFS, meeting contents are not encrypted by
-Vinxa; API-key encryption alone does not encrypt meetings.
+Voxora; API-key encryption alone does not encrypt meetings.
 
 Optional Windows EFS protects files on a supported Windows/NTFS configuration.
 The profile directory is marked for encryption so future files inherit it.

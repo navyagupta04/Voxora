@@ -31,16 +31,16 @@ export async function startCaptureTest(owner: BrowserWindow, mode: CaptureTestMo
   if (!authorization.hasConsent(authorization.sessionId)) throw new Error('Confirm recording consent before starting an audio diagnostic.')
   const names: AudioSourceName[] = mode === 'both' ? ['mic', 'system'] : [mode]
   let micGain = 1
-  try { if (names.includes('mic')) micGain = parseMicrophoneGain(process.env.VINXA_MIC_GAIN) }
+  try { if (names.includes('mic')) micGain = parseMicrophoneGain(process.env.VOXORA_MIC_GAIN) }
   catch (error) {
     await dialog.showMessageBox(owner, { type: 'error', title: 'Invalid microphone gain',
       message: error instanceof Error ? error.message : 'Invalid microphone gain' })
     return
   }
-  const directory = process.env.VINXA_CAPTURE_DIR
-    ? resolve(process.env.VINXA_CAPTURE_DIR)
+  const directory = process.env.VOXORA_CAPTURE_DIR
+    ? resolve(process.env.VOXORA_CAPTURE_DIR)
     : join(app.isPackaged ? app.getPath('userData') : app.getAppPath(), 'test_recordings')
-  const filenames = process.env.VINXA_CAPTURE_ACCEPTANCE === '1'
+  const filenames = process.env.VOXORA_CAPTURE_ACCEPTANCE === '1'
     ? { mic: 'microphone.wav', system: 'system_audio.wav' } : { mic: 'mic.wav', system: 'system.wav' }
   const writers: { source: AudioSourceName; writer: WavWriter }[] = []
   try {
@@ -60,7 +60,7 @@ export async function startCaptureTest(owner: BrowserWindow, mode: CaptureTestMo
   }
 
   const sessionStartMs = performance.now()
-  const captureSession = session.fromPartition('vinxa-audio-test')
+  const captureSession = session.fromPartition('voxora-audio-test')
   const sources: CaptureSource[] = []
   try {
     for (const { source, writer } of writers) sources.push({
@@ -89,7 +89,7 @@ export async function startCaptureTest(owner: BrowserWindow, mode: CaptureTestMo
   let speechArmed = false
   const speechSessionId = randomUUID()
   const debug = (stage: string): void => {
-    if (process.env.VINXA_CAPTURE_DEBUG !== '1') return
+    if (process.env.VOXORA_CAPTURE_DEBUG !== '1') return
     // A GUI app can outlive its launcher's stdout pipe. Diagnostics must not use it.
     debugWrites = debugWrites.then(() => appendFile(join(directory, 'capture-debug.log'), `[capture] ${stage}\n`))
       .catch(() => {})
@@ -179,9 +179,9 @@ export async function startCaptureTest(owner: BrowserWindow, mode: CaptureTestMo
       pageStarted = true
     })
     item.window.webContents.on('console-message', (event) => {
-      if (process.env.VINXA_DIAGNOSTICS_DIR && event.message.startsWith('[vinxa-capture] diagnostics ')) {
+      if (process.env.VOXORA_DIAGNOSTICS_DIR && event.message.startsWith('[voxora-capture] diagnostics ')) {
         try {
-          const values = JSON.parse(event.message.slice('[vinxa-capture] diagnostics '.length))
+          const values = JSON.parse(event.message.slice('[voxora-capture] diagnostics '.length))
           const keys = ['producedFrames', 'outstanding', 'rendererFrames', 'ipcFrames']
           if (Object.keys(values).every((key) => keys.includes(key)) &&
             Object.values(values).every((value) => typeof value === 'number' && Number.isFinite(value))) {
@@ -189,7 +189,7 @@ export async function startCaptureTest(owner: BrowserWindow, mode: CaptureTestMo
           }
         } catch { /* Malformed diagnostic messages contain no trusted counters. */ }
       }
-      if (event.message.startsWith('[vinxa-capture]')) debug(`${item.source} ${event.message}`)
+      if (event.message.startsWith('[voxora-capture]')) debug(`${item.source} ${event.message}`)
     })
     item.window.webContents.on('preload-error', () => { debug(`${item.source} preload-error`) })
     item.window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
@@ -250,7 +250,7 @@ export async function startCaptureTest(owner: BrowserWindow, mode: CaptureTestMo
       buttons: ['Stop recording'], defaultId: 0
     }).then(() => stop())
   })
-  if (process.env.VINXA_CAPTURE_SPEECH === '1') {
+  if (process.env.VOXORA_CAPTURE_SPEECH === '1') {
     try {
       const speech = getAppSpeech()
       if (!speech) throw new Error('Speech service is unavailable')
@@ -295,7 +295,7 @@ export async function startCaptureTest(owner: BrowserWindow, mode: CaptureTestMo
   try {
     await Promise.all(sources.map(async (item) => {
       const query: Record<string, string> = { source: item.source, micGain: String(item.source === 'mic' ? micGain : 1) }
-      if (process.env.VINXA_DIAGNOSTICS_DIR) query.diagnostics = '1'
+      if (process.env.VOXORA_DIAGNOSTICS_DIR) query.diagnostics = '1'
       if (process.env.ELECTRON_RENDERER_URL) {
         await item.window.loadURL(`${process.env.ELECTRON_RENDERER_URL}/capture/index.html?${new URLSearchParams(query)}`)
       } else await item.window.loadFile(join(__dirname, '../renderer/capture/index.html'), { query })

@@ -31,7 +31,7 @@ keys, or recordings were changed. The database is already at schema version 9.
 Settings → AI Provider configures summary, discussion notes, decisions and action
 generation. Cloud providers require their own API key, sharing consent, a model,
 Test Connection and Save Configuration. Existing legacy settings are read until
-a global selection is saved. Ask Vinxa retains the separate legacy provider
+a global selection is saved. Ask Voxora retains the separate legacy provider
 configuration by design in the pulled implementation. Deepgram speech selection
 and keys are independent of the meeting-insights provider.
 
@@ -43,7 +43,7 @@ profile keeps ordinary browsing outside that tree but does not isolate its tabs.
 
 ## Commands for the user
 
-Quit existing Vinxa instances from the tray, then run in the project directory:
+Quit existing Voxora instances from the tray, then run in the project directory:
 
 ```powershell
 pnpm audio:build
@@ -63,7 +63,7 @@ checks were performed. Hardware and real-provider acceptance remains required.
 1. In Setup, select meeting-app capture and confirm the selected process. Play
    meeting audio and unrelated audio from a different app; check the selected
    capture source and any fallback notice. Test Pause/Resume and target exit.
-2. Mute the Vinxa microphone using the overlay, tray and Ctrl+Alt+M. Remote
+2. Mute the Voxora microphone using the overlay, tray and Ctrl+Alt+M. Remote
    captions should continue; new microphone speech should not be saved or
    captioned. Verify reopening the microphone and the final sentence on Stop.
 3. Repeat mute checks in Online/Deepgram and Offline modes. Switch modes with

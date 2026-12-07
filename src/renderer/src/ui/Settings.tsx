@@ -185,7 +185,7 @@ function GeneralSettings({
         </div>
       </section>
       <div className="settings-secondary">
-        <section className="panel"><h2>Vinxa Microphone</h2><MicrophoneControl snapshot={snapshot} command={command} /><MicrophoneDisclosure /><MicrophoneReplacement snapshot={snapshot} command={command}/></section>
+        <section className="panel"><h2>Voxora Microphone</h2><MicrophoneControl snapshot={snapshot} command={command} /><MicrophoneDisclosure /><MicrophoneReplacement snapshot={snapshot} command={command}/></section>
         <section className="panel">
           <h2>Floating overlay</h2>
           <p className="muted">Always on top, with room for your meeting.</p>

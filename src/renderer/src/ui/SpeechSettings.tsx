@@ -20,12 +20,12 @@ export function SpeechSettings() {
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
   useModuleLoading(!loaded && !error, 'Loading speech configuration…')
-  const refreshRuntime = async () => { setOverview(await window.vinxaPhase5.request({ type: 'overview' })) }
+  const refreshRuntime = async () => { setOverview(await window.voxoraPhase5.request({ type: 'overview' })) }
   useAppliedSetting('speech', refreshRuntime)
   useAppliedSetting('speech-connection', refreshRuntime)
   useEffect(() => {
     let active = true
-    void window.vinxaPhase5.request({ type: 'overview' }).then(value => {
+    void window.voxoraPhase5.request({ type: 'overview' }).then(value => {
       if (!active) return
       if (!value.speech) throw new Error('Speech settings were not returned.')
       setOverview(value); setSpeech(value.speech); setLoaded(true)
@@ -37,7 +37,7 @@ export function SpeechSettings() {
     if (!loaded || busy) return
     setBusy(true); setError(''); setMessage('')
     try {
-      const result = await window.vinxaPhase5.request({ type: 'speech', value: speech })
+      const result = await window.voxoraPhase5.request({ type: 'speech', value: speech })
       setMessage(result.message)
       if (result.speech) setSpeech(result.speech)
     } catch (reason) { setError(reason instanceof Error ? reason.message : 'Speech settings could not be saved.') }

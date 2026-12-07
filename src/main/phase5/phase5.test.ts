@@ -18,7 +18,7 @@ import { deleteMeeting } from '../delete-meeting'
 vi.mock('electron', () => ({ app: { getAppPath: () => '' } }))
 const stores: MeetingStore[] = [], folders: string[] = []
 function fixture() {
-  const folder = mkdtempSync(join(tmpdir(), 'vinxa-phase5-')); folders.push(folder)
+  const folder = mkdtempSync(join(tmpdir(), 'voxora-phase5-')); folders.push(folder)
   const store = new MeetingStore(folder); stores.push(store)
   const id = randomUUID()
   store.create(id, { title: 'Project review', microphoneEnabled: true, systemAudioEnabled: true, microphoneDeviceId: null }, 1000)
@@ -90,7 +90,7 @@ describe('Phase 5 persistence and privacy boundaries', () => {
     expect(searchMeetings(store, 'cafe')[0].speaker).toBe('Speaker 1')
     expect(meetingMarkdown(store.get(id))).toContain('Speaker 1')
   })
-  it.each(['https://crm.example/vinxa/decisions','http://localhost:4319/vinxa/decisions','http://127.0.0.1:4319/other','http://127.0.0.1:4319/vinxa/decisions?forward=remote','http://user@127.0.0.1:4319/vinxa/decisions'])('rejects non-mock CRM destination %s', endpoint => {
+  it.each(['https://crm.example/voxora/decisions','http://localhost:4319/voxora/decisions','http://127.0.0.1:4319/other','http://127.0.0.1:4319/voxora/decisions?forward=remote','http://user@127.0.0.1:4319/voxora/decisions'])('rejects non-mock CRM destination %s', endpoint => {
     expect(() => mockCrmEndpoint(endpoint)).toThrow('local mock endpoint')
   })
   it('records sent status only after matching acknowledgement and keeps retries idempotent', async () => {
@@ -104,7 +104,7 @@ describe('Phase 5 persistence and privacy boundaries', () => {
       expect(init!.redirect).toBe('error')
       return Response.json({ accepted: true, idempotencyKey: key })
     })
-    const endpoint = 'http://127.0.0.1:4319/vinxa/decisions'
+    const endpoint = 'http://127.0.0.1:4319/voxora/decisions'
     await sendMockCrm(store, id, endpoint, 'client', fetcher)
     await sendMockCrm(store, id, endpoint, 'client', fetcher)
     expect(fetcher.mock.calls[0][1]!.body).toBe(fetcher.mock.calls[1][1]!.body)

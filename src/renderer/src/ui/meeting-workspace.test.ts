@@ -40,7 +40,7 @@ it('preserves transcript IDs, words, seeking and missing-audio states',()=>{
   expect(html).toContain('aria-label="Seek to 00:01"')
   expect(html).toContain('search-match')
   expect(html).toContain('No saved audio is available.')
-  expect(html).not.toContain('vinxa-audio://')
+  expect(html).not.toContain('voxora-audio://')
 })
 
 it('locks generation and edits while a saved meeting is preparing its next generation',()=>{

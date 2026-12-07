@@ -12,7 +12,7 @@ import type { NotesProvider, NotesRequest } from '../../shared/meetings'
 const stores:MeetingStore[]=[],folders:string[]=[]
 afterEach(()=>{for(const store of stores.splice(0))if(store.db.open)store.close();for(const folder of folders.splice(0))rmSync(folder,{recursive:true,force:true})})
 function fixture(content:unknown){
-  const folder=mkdtempSync(join(tmpdir(),'vinxa-section-notes-'));folders.push(folder)
+  const folder=mkdtempSync(join(tmpdir(),'voxora-section-notes-'));folders.push(folder)
   const store=new MeetingStore(folder);stores.push(store)
   const id=randomUUID(),source=randomUUID()
   store.create(id,{title:'Backend review',microphoneEnabled:true,systemAudioEnabled:false,microphoneDeviceId:null},1000)

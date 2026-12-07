@@ -10,8 +10,8 @@ export const offlineTurnsSchema = z.array(z.object({ startMs: z.number().int().n
 }).refine(t => t.endMs > t.startMs)).max(20000)
 export type OfflineTurn = z.infer<typeof offlineTurnsSchema>[number]
 export function segmentationModel(root: string, resources?: string): string | undefined {
-  return [process.env.VINXA_DIARIZATION_SEGMENTATION, resources && join(resources, 'diarization', 'segmentation.onnx'),
-    join(process.env.LOCALAPPDATA ?? root, 'Vinxa', 'diarization', 'segmentation.onnx')]
+  return [process.env.VOXORA_DIARIZATION_SEGMENTATION, resources && join(resources, 'diarization', 'segmentation.onnx'),
+    join(process.env.LOCALAPPDATA ?? root, 'Voxora', 'diarization', 'segmentation.onnx')]
     .find((path): path is string => !!path && existsSync(path))
 }
 export function offlineRuntime(root: string, resources?: string): Runtime {
@@ -20,14 +20,14 @@ export function offlineRuntime(root: string, resources?: string): Runtime {
   const packaged = !runtime.args.length
   return { ...runtime, cwd: packaged ? runtime.cwd : root,
     args: packaged ? ['--cluster'] : ['-u', '-m', 'sidecar.diarize'],
-    env: { ...runtime.env, VINXA_DIARIZATION_SEGMENTATION: segmentation,
-      VINXA_DIARIZATION_EMBEDDING: runtime.env.VINXA_LIVE_DIARIZATION_MODEL, VINXA_DIARIZATION_CENTROIDS: '1' } }
+    env: { ...runtime.env, VOXORA_DIARIZATION_SEGMENTATION: segmentation,
+      VOXORA_DIARIZATION_EMBEDDING: runtime.env.VOXORA_LIVE_DIARIZATION_MODEL, VOXORA_DIARIZATION_CENTROIDS: '1' } }
 }
 export async function runOfflineDiarization(runtime: Runtime, wav: string, signal?: AbortSignal): Promise<OfflineTurn[]> {
   signal?.throwIfAborted()
   const output = await new Promise<string>((resolve, reject) => {
     execFile(runtime.command, runtime.args, { cwd: runtime.cwd, windowsHide: true, signal,
-      timeout: 60 * 60_000, maxBuffer: 8 * 1024 * 1024, env: { ...runtime.env, VINXA_DIARIZATION_WAV: wav } },
+      timeout: 60 * 60_000, maxBuffer: 8 * 1024 * 1024, env: { ...runtime.env, VOXORA_DIARIZATION_WAV: wav } },
     (error, stdout) => error ? reject(new Error(signal?.aborted ? 'Speaker analysis cancelled.' :
       'Local speaker analysis failed. Check installed speaker models and the one-hour audio limit; existing labels were retained.')) : resolve(stdout))
   })

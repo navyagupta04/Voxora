@@ -23,7 +23,7 @@ describe('meeting capture UI', () => {
     }))
     expect(html).toContain('<option value="meeting" selected="">Selected app</option>')
     expect(html).toContain('Select an open app')
-    expect(html).toContain('If app capture fails, Vinxa can fall back to all system audio and shows a warning.')
+    expect(html).toContain('If app capture fails, Voxora can fall back to all system audio and shows a warning.')
   })
   it('keeps the active fallback warning visible independently of transient session notices', () => {
     const snapshot = { mode: 'local', state: 'recording', config: { systemAudioEnabled: true },

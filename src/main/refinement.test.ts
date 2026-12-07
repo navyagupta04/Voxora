@@ -26,7 +26,7 @@ afterEach(async () => {
   for (const folder of folders.splice(0)) rmSync(folder, { recursive: true, force: true })
 })
 function fixture() {
-  const folder = mkdtempSync(join(tmpdir(), 'vinxa-refinement-')); folders.push(folder)
+  const folder = mkdtempSync(join(tmpdir(), 'voxora-refinement-')); folders.push(folder)
   const store = new MeetingStore(folder); stores.push(store)
   const id = addMeeting(store)
   return { store, id, folder }

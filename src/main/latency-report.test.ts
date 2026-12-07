@@ -5,7 +5,7 @@ import { join, resolve } from 'node:path'
 import { expect, it } from 'vitest'
 
 it.each(['', '{"events":[', 'null'])('reports usable diagnostics while identifying unreadable files (%j)', async broken => {
-  const directory = await mkdtemp(join(tmpdir(), 'vinxa-report-test-'))
+  const directory = await mkdtemp(join(tmpdir(), 'voxora-report-test-'))
   try {
     await writeFile(join(directory, 'electron-valid.json'), JSON.stringify({ events: [
       { stage: 'transcript_received', source: 'mic', final: 0, wordAgeMs: 1200 }
@@ -26,7 +26,7 @@ it.each(['', '{"events":[', 'null'])('reports usable diagnostics while identifyi
 })
 
 it('reports measured encoder cost and context without inventing metrics for old traces', async () => {
-  const directory = await mkdtemp(join(tmpdir(), 'vinxa-report-test-'))
+  const directory = await mkdtemp(join(tmpdir(), 'voxora-report-test-'))
   try {
     await writeFile(join(directory, 'electron-valid.json'), JSON.stringify({ events: [
       { stage: 'transcript_received', source: 'mic', final: 0, wordAgeMs: 1500 }

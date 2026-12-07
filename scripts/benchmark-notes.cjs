@@ -9,8 +9,8 @@ const transcript = require('./fixtures/notes-ten-minutes.cjs')
 const output = path.resolve('release/phase3-notes-benchmark.json')
 const report = { fixture: 'Synthetic 10-minute planning meeting, not a real call', words: transcript.reduce((n,s) => n+s.text.split(/\s+/).length,0),
   date: new Date().toISOString(), platform: os.platform(), cpu: os.cpus()[0]?.model, ramBytes: os.totalmem(),
-  chunkCharacters: Number(process.env.VINXA_BENCH_CHUNK_CHARACTERS || 6000),
-  timeoutMs: Number(process.env.VINXA_BENCH_TIMEOUT_SECONDS || 180) * 1000, runs: [] }
+  chunkCharacters: Number(process.env.VOXORA_BENCH_CHUNK_CHARACTERS || 6000),
+  timeoutMs: Number(process.env.VOXORA_BENCH_TIMEOUT_SECONDS || 180) * 1000, runs: [] }
 function memory() {
   if (process.platform !== 'win32') return Promise.resolve(null)
   return new Promise(resolve => execFile('powershell.exe', ['-NoProfile','-NonInteractive','-Command',

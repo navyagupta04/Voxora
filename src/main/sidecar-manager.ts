@@ -44,7 +44,7 @@ export function installedSpeechModel(resourcesPath: string, model: string): stri
   const complete = (directory: string) => ['model.bin', 'config.json', 'tokenizer.json'].every(file => existsSync(join(directory, file)))
   const bundled = join(resourcesPath, 'sidecar', 'models', model)
   if (complete(bundled)) return bundled
-  const cache = process.env.VINXA_MODEL_DIR || join(process.env.LOCALAPPDATA || join(homedir(), '.cache'), 'Vinxa', 'models')
+  const cache = process.env.VOXORA_MODEL_DIR || join(process.env.LOCALAPPDATA || join(homedir(), '.cache'), 'Voxora', 'models')
   const repository = join(cache, 'models--Systran--faster-whisper-' + model)
   try {
     const revision = readFileSync(join(repository, 'refs', 'main'), 'utf8').trim()
@@ -57,14 +57,14 @@ export function installedSpeechModel(resourcesPath: string, model: string): stri
 }
 
 export function resolveSidecarRuntime(paths: { appPath: string; resourcesPath: string; packaged: boolean },
-  configuredPython?: string, model = process.env.VINXA_SPEECH_MODEL || 'base.en'): SidecarRuntime {
-  const bundled = join(paths.resourcesPath, 'sidecar', process.platform === 'win32' ? 'vinxa-sidecar.exe' : 'vinxa-sidecar')
+  configuredPython?: string, model = process.env.VOXORA_SPEECH_MODEL || 'base.en'): SidecarRuntime {
+  const bundled = join(paths.resourcesPath, 'sidecar', process.platform === 'win32' ? 'voxora-sidecar.exe' : 'voxora-sidecar')
   if (paths.packaged && existsSync(bundled)) {
     const modelPath = join(paths.resourcesPath, 'sidecar', 'models', model)
     return { command: bundled, args: [], env: {
       HF_HUB_OFFLINE: '1', TRANSFORMERS_OFFLINE: '1',
-      ...(!process.env.VINXA_SPEECH_MODEL_PATH && ['base.en', 'base', 'small', 'tiny.en', 'medium', 'large-v3'].includes(model) && existsSync(join(modelPath, 'model.bin'))
-        ? { VINXA_SPEECH_MODEL_PATH: modelPath } : {})
+      ...(!process.env.VOXORA_SPEECH_MODEL_PATH && ['base.en', 'base', 'small', 'tiny.en', 'medium', 'large-v3'].includes(model) && existsSync(join(modelPath, 'model.bin'))
+        ? { VOXORA_SPEECH_MODEL_PATH: modelPath } : {})
     } }
   }
   let python = configuredPython ?? join(paths.appPath, '.venv', process.platform === 'win32' ? 'Scripts/python.exe' : 'bin/python')
@@ -290,11 +290,11 @@ export class SidecarManager {
     this.finishGeneration = fail
     const token = randomBytes(32).toString('hex')
     const environment: NodeJS.ProcessEnv = { ...process.env, ...this.options.runtime.env,
-      VINXA_SIDECAR_TOKEN: token, VINXA_SIDECAR_SESSION_ID: this.session!.sessionId,
-      VINXA_SIDECAR_GENERATION: String(generation) }
-    if (process.env.VINXA_DIAGNOSTICS_DIR) {
-      await mkdir(process.env.VINXA_DIAGNOSTICS_DIR, { recursive: true })
-      environment.VINXA_DIAGNOSTICS_PATH = join(process.env.VINXA_DIAGNOSTICS_DIR,
+      VOXORA_SIDECAR_TOKEN: token, VOXORA_SIDECAR_SESSION_ID: this.session!.sessionId,
+      VOXORA_SIDECAR_GENERATION: String(generation) }
+    if (process.env.VOXORA_DIAGNOSTICS_DIR) {
+      await mkdir(process.env.VOXORA_DIAGNOSTICS_DIR, { recursive: true })
+      environment.VOXORA_DIAGNOSTICS_PATH = join(process.env.VOXORA_DIAGNOSTICS_DIR,
         'sidecar-' + randomUUID() + '-' + generation + '.json')
     }
     delete environment.ELECTRON_RUN_AS_NODE

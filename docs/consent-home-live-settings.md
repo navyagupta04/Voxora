@@ -2,15 +2,15 @@
 
 ## Scope and preservation
 
-Checkout: `D:/vinxa/Vinxa`, branch `navya`. The Phase 0 audit was reported in chat before application edits. Existing changes were saved for comparison at `D:/vinxa/consent-home-settings-preexisting.patch`; the existing untracked audio-supervisor script was retained. No reset, checkout, stash, clean, branch switch, commit or push was performed. No dependency was added. Existing model choices, recognition policy, speaker algorithms and audio frame processing were preserved.
+Checkout: `D:/voxora/Voxora`, branch `navya`. The Phase 0 audit was reported in chat before application edits. Existing changes were saved for comparison at `D:/voxora/consent-home-settings-preexisting.patch`; the existing untracked audio-supervisor script was retained. No reset, checkout, stash, clean, branch switch, commit or push was performed. No dependency was added. Existing model choices, recognition policy, speaker algorithms and audio frame processing were preserved.
 
 ## Part 1: consent
 
 The existing `SessionController` awaiting-consent state is the gate. A trusted consent-window IPC acknowledgement mints a random single-use token bound to a pending session ID and the validated recording configuration. Confirmation consumes it before asynchronous work, recording files or capture. Missing, revoked, reused and configuration-mismatched tokens fail. A new session gets a new ID and acknowledgement. Active sessions survive renderer reload without another modal.
 
-Start paths: Home and overlay commands, recording global shortcut, tray Start, meeting-detection notification clicks, and the opt-in `VINXA_CAPTURE_TEST` diagnostic. Detection only offers recording; it never starts capture automatically. All use the same gate. Starting from a hidden/minimized main window opens/restores it and raises the native child modal. The diagnostic also uses this modal before creating test WAVs; its separate native status/Stop dialog remains.
+Start paths: Home and overlay commands, recording global shortcut, tray Start, meeting-detection notification clicks, and the opt-in `VOXORA_CAPTURE_TEST` diagnostic. Detection only offers recording; it never starts capture automatically. All use the same gate. Starting from a hidden/minimized main window opens/restores it and raises the native child modal. The diagnostic also uses this modal before creating test WAVs; its separate native status/Stop dialog remains.
 
-The modal uses the requested verbatim title, paragraph, checkbox and button labels, a current non-secret audio/provider description when available, dialog semantics, trapped Tab focus and initial focus on Cancel. Cancel/close/Esc/backdrop cancel. Its scrollable content and separate action footer keep Cancel accessible. The checkbox starts unchecked. Existing recording indicators, meeting-app isolation warnings and independent Vinxa microphone disclosure remain. A confirmation is the user's acknowledgement, not evidence of another participant's consent.
+The modal uses the requested verbatim title, paragraph, checkbox and button labels, a current non-secret audio/provider description when available, dialog semantics, trapped Tab focus and initial focus on Cancel. Cancel/close/Esc/backdrop cancel. Its scrollable content and separate action footer keep Cancel accessible. The checkbox starts unchecked. Existing recording indicators, meeting-app isolation warnings and independent Voxora microphone disclosure remain. A confirmation is the user's acknowledgement, not evidence of another participant's consent.
 
 New acknowledgements and tokens are not persisted. Production no longer appends consent receipts to the legacy global JSONL file. Existing legacy receipts remain subject to existing meeting deletion. The optional meeting-row timestamp was not added. Existing app-start model prewarming is separate from recording: it receives no meeting audio. Opening/cancelling the modal does not start a recording session, spool or capture.
 
@@ -37,7 +37,7 @@ AI selections reuse the existing expiring Test Connection validation, including 
 | Appearance: light/dark/system | Shared appearance enum | Main preferences; all renderer windows | Immediate; persists after application |
 | Overlay opacity | Number 0.5–1 | Overlay window | Immediate |
 | Start/pause/stop shortcuts | Existing accelerator/uniqueness schema and native registration | ShortcutBindings/globalShortcut | Immediate; reserve new bindings before releasing old; conflicts retain old bindings |
-| Vinxa microphone mute | Existing microphone command/epoch authority | VinxaMicrophone, capture/ASR replicas | Immediate recording control; existing fail-closed policy retained |
+| Voxora microphone mute | Existing microphone command/epoch authority | VoxoraMicrophone, capture/ASR replicas | Immediate recording control; existing fail-closed policy retained |
 | Paused microphone device selection | Existing non-empty device ID and paused-state checks | SessionController/RecordingCapture | Next resume; existing control |
 | Meeting detection | Boolean | MeetingDetector | Immediate; only offers consent flow |
 | Global AI provider, model, cloud sharing | AI selection schema plus expiring connection validation | AIProcessingOrchestrator/NetworkGuard | Next-boundary: next generation job; in-flight jobs finish with their original snapshot |
@@ -65,7 +65,7 @@ Pre-existing audio-helper/PCM/Deepgram/large-model edits listed in the preserved
 
 ## Verification commands and evidence
 
-Commands ran from `D:/vinxa/Vinxa` unless stated otherwise. Final results are recorded below; earlier failed assertions were corrected and rerun, rather than counted as passes.
+Commands ran from `D:/voxora/Voxora` unless stated otherwise. Final results are recorded below; earlier failed assertions were corrected and rerun, rather than counted as passes.
 
 | Exact command | Result |
 | --- | --- |
@@ -80,17 +80,17 @@ Commands ran from `D:/vinxa/Vinxa` unless stated otherwise. Final results are re
 | `git diff --check` | PASS; existing Windows line-ending notices only |
 | `pnpm run package:win` | PASS on retry: native helper, both frozen Python runtimes, Electron application, NSIS and portable targets; exit 0 |
 | `pnpm exec electron-builder --win nsis portable --config.compression=store` | PASS, exit 0: final app-only rebuild after measured native frame sizing and retired-service status fix; reused unchanged verified native/Python resources |
-| `node scripts/smoke-consent-settings.cjs "release/win-unpacked/Vinxa Desktop.exe"` | PASS on final source: packaged consent, layout, settings and real bundled small-model preparation/revision acknowledgement without restart or capture |
-| `$env:VINXA_SMOKE_IN_PROCESS_HTTP='1'; node scripts/smoke-ai-provider.cjs` | PASS: native masked entry, real Windows safeStorage/SQLite, provider/model changes, app restart and key removal; synthetic HTTP through the real network guard |
+| `node scripts/smoke-consent-settings.cjs "release/win-unpacked/Voxora Desktop.exe"` | PASS on final source: packaged consent, layout, settings and real bundled small-model preparation/revision acknowledgement without restart or capture |
+| `$env:VOXORA_SMOKE_IN_PROCESS_HTTP='1'; node scripts/smoke-ai-provider.cjs` | PASS: native masked entry, real Windows safeStorage/SQLite, provider/model changes, app restart and key removal; synthetic HTTP through the real network guard |
 | `node scripts/smoke-phase4.cjs` | PASS: accent/prefix search, passage navigation, real Markdown/PDF export, persistent network counter, cancellation/deletion and recovery |
 
 The first packaging attempt failed with WinError 5 while swapping the generated `build/diarization` directory. Once other test processes closed, a verified workspace-only move preserved that directory at `build/diarization-backup-verified-99631bbc88494c81b247bcc72c2aa276`, and the unmodified repository packaging script was retried successfully. The final main-only sizing/status adjustment was rebuilt using the same electron-vite and electron-builder stages, reusing the already verified unchanged native/Python resources. No generated backup or user recording was deleted.
 
-Final Windows outputs: `release/Vinxa Desktop-0.1.0-setup.exe` (861,145,707 bytes), `release/Vinxa Desktop-0.1.0-portable.exe` (1,570,075,500 bytes), and the verified packaged app `release/win-unpacked/Vinxa Desktop.exe`. The final packaging override uses the builder’s supported store compression option; no repository build configuration was changed. Installer installation was not performed.
+Final Windows outputs: `release/Voxora Desktop-0.1.0-setup.exe` (861,145,707 bytes), `release/Voxora Desktop-0.1.0-portable.exe` (1,570,075,500 bytes), and the verified packaged app `release/win-unpacked/Voxora Desktop.exe`. The final packaging override uses the builder’s supported store compression option; no repository build configuration was changed. Installer installation was not performed.
 
 Detailed logs: `tmp/consent-settings-audit/`; Final UI screenshots/JSON: `release/consent-home-settings/development/` and `release/consent-home-settings/packaged/`, `tmp/aud12-ui/`; existing persistence smoke: `release/phase3-ui/`.
 
-Additional opt-in runtime command (PowerShell): `$env:VINXA_RUN_SIDECAR_SMOKE='1'; $env:RUN_DIARIZATION_SMOKE='1'; $env:HF_HUB_OFFLINE='1'; $env:TRANSFORMERS_OFFLINE='1'; node node_modules/vitest/vitest.mjs run src/main/sidecar-manager.real.test.ts src/main/speech-service.real.test.ts src/main/diarization/worker.integration.test.ts --maxWorkers=1`. Real Python/WebSocket warm-up, crash recovery, persistent sessions and saved-speaker refinement passed. The live-speaker replay failed while installer compression was running (worker restart, no evidence results); the same two diarization integration cases were rerun after compression and both passed. The replay processed eight windows, dropped zero, used a maximum queue of one and reported 2.625 s maximum latency. This is a fixture/load observation, not a general accuracy/performance guarantee. Post-compression command: `$env:RUN_DIARIZATION_SMOKE='1'; $env:HF_HUB_OFFLINE='1'; $env:TRANSFORMERS_OFFLINE='1'; node node_modules/vitest/vitest.mjs run src/main/diarization/worker.integration.test.ts --maxWorkers=1`. All four distinct opt-in cases therefore have passing evidence across the recorded runs; the initial contention failure remains documented.
+Additional opt-in runtime command (PowerShell): `$env:VOXORA_RUN_SIDECAR_SMOKE='1'; $env:RUN_DIARIZATION_SMOKE='1'; $env:HF_HUB_OFFLINE='1'; $env:TRANSFORMERS_OFFLINE='1'; node node_modules/vitest/vitest.mjs run src/main/sidecar-manager.real.test.ts src/main/speech-service.real.test.ts src/main/diarization/worker.integration.test.ts --maxWorkers=1`. Real Python/WebSocket warm-up, crash recovery, persistent sessions and saved-speaker refinement passed. The live-speaker replay failed while installer compression was running (worker restart, no evidence results); the same two diarization integration cases were rerun after compression and both passed. The replay processed eight windows, dropped zero, used a maximum queue of one and reported 2.625 s maximum latency. This is a fixture/load observation, not a general accuracy/performance guarantee. Post-compression command: `$env:RUN_DIARIZATION_SMOKE='1'; $env:HF_HUB_OFFLINE='1'; $env:TRANSFORMERS_OFFLINE='1'; node node_modules/vitest/vitest.mjs run src/main/diarization/worker.integration.test.ts --maxWorkers=1`. All four distinct opt-in cases therefore have passing evidence across the recorded runs; the initial contention failure remains documented.
 
 ## Limitations and UNVERIFIED items
 

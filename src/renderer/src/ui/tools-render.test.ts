@@ -39,6 +39,6 @@ it('keeps required Salesforce fields, v61.0 and secure actions instead of mockup
 })
 
 it('shows Salesforce deliveries without exposing removed local CRM history',()=>{
-  const rows=['https://org.my.salesforce.com/services/data/v61.0/sobjects/Meeting__c','http://127.0.0.1:4319/vinxa/decisions','https://org.my.salesforce.com.evil.test/services/data/v61.0','invalid'].map(endpoint=>({endpoint,recordId:'record',status:'sent',sentAt:1}))
+  const rows=['https://org.my.salesforce.com/services/data/v61.0/sobjects/Meeting__c','http://127.0.0.1:4319/voxora/decisions','https://org.my.salesforce.com.evil.test/services/data/v61.0','invalid'].map(endpoint=>({endpoint,recordId:'record',status:'sent',sentAt:1}))
   expect(salesforceDeliveries(rows)).toEqual([rows[0]])
 })

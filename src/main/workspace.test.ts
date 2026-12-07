@@ -19,7 +19,7 @@ const config={title:'PRIVATE_TITLE_CANARY',microphoneEnabled:true,systemAudioEna
 beforeEach(()=>{vi.clearAllMocks();native.confirm.mockResolvedValue({response:0});native.choose.mockResolvedValue({canceled:true,filePaths:[]})})
 afterEach(()=>{for(const store of stores)if(store.db.open)store.close();for(const folder of folders)rmSync(folder,{recursive:true,force:true});stores.length=folders.length=0;vi.unstubAllEnvs()})
 function fixture(){
-  const folder=mkdtempSync(join(tmpdir(),'vinxa-workspace-'));folders.push(folder);vi.stubEnv('LOCALAPPDATA',folder);vi.stubEnv('OLLAMA_MODELS',join(folder,'ollama-cache'))
+  const folder=mkdtempSync(join(tmpdir(),'voxora-workspace-'));folders.push(folder);vi.stubEnv('LOCALAPPDATA',folder);vi.stubEnv('OLLAMA_MODELS',join(folder,'ollama-cache'))
   const store=new MeetingStore(folder);stores.push(store)
   const id=randomUUID();store.create(id,config,Date.now()-7*86400_000)
   store.saveFinal({id:'private',meetingId:id,source:'mic',speakerId:'you',text:'PRIVATE_TRANSCRIPT_CANARY',startMs:0,endMs:100,isFinal:true})
@@ -76,7 +76,7 @@ it('deletes only audio after confirmation and keeps transcript and notes',async(
 })
 it('schedules reset first, then clears managed files only after restart processing',async()=>{
   const {folder,store,service,snapshot}=fixture();writeFileSync(join(folder,'unrelated.txt'),'keep')
-  native.confirm.mockResolvedValueOnce({response:1});await service.request({action:'reset',confirmation:'DELETE ALL VINXA DATA'},snapshot)
+  native.confirm.mockResolvedValueOnce({response:1});await service.request({action:'reset',confirmation:'DELETE ALL VOXORA DATA'},snapshot)
   expect(existsSync(join(folder,'meetings.sqlite3'))).toBe(true)
   store.close();expect(await applyProfileReset(folder)).toBe(true)
   expect(existsSync(join(folder,'meetings.sqlite3'))).toBe(false);expect(existsSync(join(folder,'unrelated.txt'))).toBe(true)
@@ -91,7 +91,7 @@ it('removes app migration backups containing a deleted meeting',async()=>{
   expect(existsSync(copy)).toBe(false);expect(store.list().meetings).toHaveLength(0)
 })
 it('deletes custom-folder audio and profile queue copies without retaining legacy backups or Ask history',async()=>{
-  const {folder,store,id}=fixture(),external=mkdtempSync(join(tmpdir(),'vinxa-custom-audio-'));folders.push(external)
+  const {folder,store,id}=fixture(),external=mkdtempSync(join(tmpdir(),'voxora-custom-audio-'));folders.push(external)
   const directory=join(external,'meetings',id);mkdirSync(directory,{recursive:true})
   const audio=join(directory,'Meeting_local.wav');writeFileSync(audio,Buffer.concat([wavHeader(3200),Buffer.alloc(3200)]));store.audio(id,{microphoneAudioPath:audio,systemAudioPath:null})
   const queue=join(folder,'meetings',id,'inference-queue-private');mkdirSync(queue,{recursive:true});writeFileSync(join(queue,'pending.f32'),Buffer.alloc(6400))
@@ -102,11 +102,11 @@ it('deletes custom-folder audio and profile queue copies without retaining legac
   expect(store.db.prepare('SELECT COUNT(*) count FROM ask_conversations').get()).toEqual({count:0})
 })
 it('includes known custom recording folders in a confirmed next-launch reset',async()=>{
-  const {folder,store,id,service,snapshot}=fixture(),external=mkdtempSync(join(tmpdir(),'vinxa-reset-custom-'));folders.push(external)
+  const {folder,store,id,service,snapshot}=fixture(),external=mkdtempSync(join(tmpdir(),'voxora-reset-custom-'));folders.push(external)
   const directory=join(external,'meetings',id);mkdirSync(directory,{recursive:true})
   const audio=join(directory,'Meeting_local.wav');writeFileSync(audio,Buffer.alloc(100));writeFileSync(join(external,'unrelated.txt'),'keep')
   store.audio(id,{microphoneAudioPath:audio,systemAudioPath:null});native.confirm.mockResolvedValueOnce({response:1})
-  await service.request({action:'reset',confirmation:'DELETE ALL VINXA DATA'},snapshot)
+  await service.request({action:'reset',confirmation:'DELETE ALL VOXORA DATA'},snapshot)
   expect(existsSync(audio)).toBe(true);store.close();expect(await applyProfileReset(folder)).toBe(true)
   expect(existsSync(audio)).toBe(false);expect(existsSync(join(external,'unrelated.txt'))).toBe(true)
 })

@@ -11,7 +11,7 @@ jurisdictions, evidence and required changes here after the review actually
 occurs. Do not fill those fields with a fictitious approval.
 
 Current product controls include explicit consent before capture, an independent
-Vinxa microphone-mute notice, local/cloud mode disclosure, provider-specific notes
+Voxora microphone-mute notice, local/cloud mode disclosure, provider-specific notes
 consent records, cloud-request constraints, explicit CRM-send review, off-by-default
 retention with preview, per-meeting deletion, and typed profile reset.
 

@@ -1,7 +1,7 @@
 # Phase 3 completion report
 
 Date — 28 November 2026  
-Checkout — D:\vinxa\Vinxa  
+Checkout — D:\voxora\Voxora<br>
 Branch — navya  
 Starting commit — a67bfad
 
@@ -96,7 +96,7 @@ Final verification ran after the implementation fixes.
 
 | Command/check | Actual result |
 | --- | --- |
-| pnpm test, with VINXA_RUN_SIDECAR_SMOKE=1 | **PASS — 246 tests in 33 files, zero skips** |
+| pnpm test, with VOXORA_RUN_SIDECAR_SMOKE=1 | **PASS — 246 tests in 33 files, zero skips** |
 | .venv\Scripts\python.exe -m pytest sidecar harness -q | **PASS — 206 tests** |
 | pnpm typecheck | **PASS** |
 | pnpm build | **PASS** |
@@ -105,11 +105,11 @@ Final verification ran after the implementation fixes.
 | git diff --check | **PASS** |
 | node scripts/smoke-phase3.cjs | **PASS — real Electron/SQLite, seeded notes explicitly labelled mock** |
 | pnpm smoke:ui | **PASS — 10 checks, no renderer errors or HTTP/CDN requests** |
-| VINXA_SMOKE_NOTES_MODEL=llama3:latest, node scripts/smoke-live-ui.cjs | **PASS — real Whisper and live Ollama, synthetic microphone, restart** |
+| VOXORA_SMOKE_NOTES_MODEL=llama3:latest, node scripts/smoke-live-ui.cjs | **PASS — real Whisper and live Ollama, synthetic microphone, restart** |
 
 The normal TS command leaves two opt-in sidecar tests skipped. They were explicitly enabled in the final run and both passed, including actual warm-up, process restart, and model reuse. Node emitted its experimental TypeScript-loader notice and Vite emitted an existing config-loader warning; commands exited successfully.
 
-The demo smoke initially encountered Ctrl+Alt+7 owned by another running application. The script now accepts VINXA_SMOKE_HOTKEYS, preserving all assertions. The final run used valid Ctrl+Alt+J/K/L bindings, exercised native registration and persistence, and left the user's application settings untouched. An intermediate test-only Shift binding was rejected by the existing accelerator schema; the successful rerun used the supported format.
+The demo smoke initially encountered Ctrl+Alt+7 owned by another running application. The script now accepts VOXORA_SMOKE_HOTKEYS, preserving all assertions. The final run used valid Ctrl+Alt+J/K/L bindings, exercised native registration and persistence, and left the user's application settings untouched. An intermediate test-only Shift binding was rejected by the existing accelerator schema; the successful rerun used the supported format.
 
 Real Electron Library verification loaded SQLite records, renamed the meeting and Remote to Client, marked an action done, restarted Electron, and verified the same transcript, summary, decisions, action status, speaker name, WAV headers, and statistics. Missing-model regeneration preserved the previous notes. Artifacts are under release/phase3-ui/.
 
@@ -124,7 +124,7 @@ The [benchmark report](phase3-notes-benchmark.md) contains real model comparison
 - **FAIL — ten-minute performance at defaults.** Mistral timed out at 180.043 s and Llama 3 at 180.024 s on the first 6000-character chunk. Neither reached consolidation. Full-workload tokens are unavailable. Mocked consolidation tests pass but do not certify live consolidation quality/performance.
 - **PASS — short local notes integration.** Llama 3 completed the short recording test with a 300-second deadline.
 - **BLOCKED — live OpenAI.** No explicit real-cloud test opt-in or key was supplied. Mock HTTP tests cover success, invalid key, disabled cloud, text-only payload, timeouts, invalid output and retry.
-- **PASS — Phase 3 package build.** On 28 November 2026, `corepack pnpm package:win` created `release/Vinxa Desktop-0.1.0-setup.exe` and `release/Vinxa Desktop-0.1.0-portable.exe`. The package script was changed to call its Node helper and local build binaries directly because plain `pnpm` was absent from the user's shell PATH. The unpacked packaged app loaded and warmed the bundled `base.en` model in `scripts/smoke-speech.cjs`.
+- **PASS — Phase 3 package build.** On 28 November 2026, `corepack pnpm package:win` created `release/Voxora Desktop-0.1.0-setup.exe` and `release/Voxora Desktop-0.1.0-portable.exe`. The package script was changed to call its Node helper and local build binaries directly because plain `pnpm` was absent from the user's shell PATH. The unpacked packaged app loaded and warmed the bundled `base.en` model in `scripts/smoke-speech.cjs`.
 - **BLOCKED — packaged Phase 3 acceptance.** The new installer has not been installed and tested. The portable executable's direct Playwright launch timed out after 30 seconds, so portable startup remains unverified. Neither new package has completed an offline recording/notes/restart check. The previously installed executable is still the earlier Phase 2 build.
 - **BLOCKED — fresh physical call and acoustic echo sign-off.** Synthetic tests cannot establish real device stability, human recognition quality or the user's reported dual-source delay.
 

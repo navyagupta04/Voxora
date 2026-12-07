@@ -8,7 +8,7 @@ was active. An automatic pending-notes retry could therefore prevent capture for
 the full model timeout, producing a backend-start error after consent.
 
 Starting now reserves recording priority before opening capture. It cancels
-Vinxa's active notes HTTP requests, waits for their local jobs to settle and
+Voxora's active notes HTTP requests, waits for their local jobs to settle and
 retains saved notes/transcript. Interrupted generation becomes pending. Retry
 budget is reset for this deliberate interruption. No partial/late response is
 stored after cancellation, and notes do not start while the reservation exists.

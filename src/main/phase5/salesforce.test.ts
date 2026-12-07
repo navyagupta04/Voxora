@@ -8,14 +8,14 @@ import { SalesforceConnector } from './salesforce'
 import { salesforceConfigSchema } from '../../shared/salesforce'
 const stores:MeetingStore[]=[],folders:string[]=[]
 afterEach(()=>{for(const store of stores)store.close();for(const folder of folders)rmSync(folder,{recursive:true,force:true});stores.length=folders.length=0})
-const config={origin:'https://demo.my.salesforce.com',apiVersion:'v61.0',objectName:'Vinxa_Meeting__c',externalIdField:'Vinxa_Key__c',parentField:'Account__c',contentField:'Notes__c'}
+const config={origin:'https://demo.my.salesforce.com',apiVersion:'v61.0',objectName:'Voxora_Meeting__c',externalIdField:'Voxora_Key__c',parentField:'Account__c',contentField:'Notes__c'}
 const described={createable:true,updateable:true,fields:[
- {name:'Vinxa_Key__c',type:'string',externalId:true,unique:true,length:64,createable:true,updateable:true},
+ {name:'Voxora_Key__c',type:'string',externalId:true,unique:true,length:64,createable:true,updateable:true},
  {name:'Account__c',type:'reference',createable:true,updateable:true},
  {name:'Notes__c',type:'textarea',length:32000,createable:true,updateable:true}
 ]}
 function fixture(){
- const folder=mkdtempSync(join(tmpdir(),'vinxa-salesforce-'));folders.push(folder);const store=new MeetingStore(folder);stores.push(store)
+ const folder=mkdtempSync(join(tmpdir(),'voxora-salesforce-'));folders.push(folder);const store=new MeetingStore(folder);stores.push(store)
  const fetcher=vi.fn<typeof fetch>().mockImplementation(async(_url,init)=>init?.method==='PATCH'?Response.json({id:'a00'+'b'.repeat(15),success:true},{status:201}):Response.json(described))
  const secure={isEncryptionAvailable:()=>true,encryptString:(value:string)=>Buffer.from(value.split('').reverse().join('')),decryptString:(value:Buffer)=>value.toString().split('').reverse().join('')}
  return {store,fetcher,connector:new SalesforceConnector(store,secure,fetcher)}

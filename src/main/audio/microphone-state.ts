@@ -1,7 +1,7 @@
 import type { MicrophoneState } from '../../shared/microphone'
 
 /** App-level authority. Capture/transport are replicas of this policy, never independent toggles. */
-export class VinxaMicrophone {
+export class VoxoraMicrophone {
   private value: MicrophoneState = { micMuted: false, micCaptureAvailable: false, recordingActive: false, epoch: 0, blocked: false }
   private tail: Promise<void> = Promise.resolve()
   private changes = new Set<() => void>()
@@ -37,7 +37,7 @@ export class VinxaMicrophone {
       const epoch = this.value.epoch
       const available = this.value.micCaptureAvailable && (!this.check || await this.check())
       if (!available || !this.value.micCaptureAvailable || epoch !== this.value.epoch) {
-        this.available(false); throw new Error('Vinxa Microphone is unavailable. Reconnect it, then Pause and Resume before unmuting.')
+        this.available(false); throw new Error('Voxora Microphone is unavailable. Reconnect it, then Pause and Resume before unmuting.')
       }
     }
     this.value = { ...this.value, micMuted: muted, epoch: this.value.epoch + 1, blocked: true }
@@ -57,4 +57,4 @@ export class VinxaMicrophone {
   private async apply(): Promise<void> { await Promise.all([...this.gates].map(gate => gate(this.snapshot()))) }
   private publish(): void { this.changes.forEach(listener => listener()) }
 }
-export const vinxaMicrophone = new VinxaMicrophone()
+export const voxoraMicrophone = new VoxoraMicrophone()

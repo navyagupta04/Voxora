@@ -18,7 +18,7 @@ export class MeetingEnhancement {
     if(this.jobs.has(id))throw new Error('Enhancement is already running.')
     const state=enhancementState(this.store,id);if(!state.canStart)throw new Error(state.reason)
     const modelPath=installedSpeechModel(process.resourcesPath ?? '',model)
-    if(!modelPath)throw new Error('Required '+model+' model is not installed. Install Systran/faster-whisper-'+model+' in the existing Vinxa local model cache; no model will be downloaded automatically.')
+    if(!modelPath)throw new Error('Required '+model+' model is not installed. Install Systran/faster-whisper-'+model+' in the existing Voxora local model cache; no model will be downloaded automatically.')
     ensureOriginal(this.store,id)
     const meeting=this.store.meeting(id),versionId=randomUUID(),now=Date.now(),controller=new AbortController()
     this.store.db.prepare("INSERT INTO transcript_versions(id,meetingId,kind,model,status,createdAt,updatedAt) VALUES (?,?,'enhanced',?,'processing',?,?)").run(versionId,id,model,now,now)

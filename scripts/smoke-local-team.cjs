@@ -4,10 +4,10 @@ const {tmpdir}=require('node:os')
 const {join,resolve}=require('node:path')
 const assert=require('node:assert/strict')
 async function main(){
-  const profile=mkdtempSync(join(tmpdir(),'vinxa-local-team-')),artifacts=resolve('release/local-team-smoke')
+  const profile=mkdtempSync(join(tmpdir(),'voxora-local-team-')),artifacts=resolve('release/local-team-smoke')
   mkdirSync(artifacts,{recursive:true})
-  const env={...process.env,VINXA_BACKEND:'demo',VINXA_SMOKE_USER_DATA:profile}
-  for(const name of ['ELECTRON_RUN_AS_NODE','ELECTRON_RENDERER_URL','VINXA_CAPTURE_TEST'])delete env[name]
+  const env={...process.env,VOXORA_BACKEND:'demo',VOXORA_SMOKE_USER_DATA:profile}
+  for(const name of ['ELECTRON_RUN_AS_NODE','ELECTRON_RENDERER_URL','VOXORA_CAPTURE_TEST'])delete env[name]
   let app
   const errors=[]
   const launch=async()=>{
@@ -45,7 +45,7 @@ async function main(){
     await fill(page,'navra@example.com','navra-password')
     await page.getByRole('button',{name:'Sign in',exact:true}).click()
     await page.getByLabel('Status: complete the integration',{exact:true}).selectOption('done')
-    await page.waitForFunction(async()=>(await window.vinxaLocalTeam.command({type:'view'})).tasks[0]?.status==='done')
+    await page.waitForFunction(async()=>(await window.voxoraLocalTeam.command({type:'view'})).tasks[0]?.status==='done')
     await page.screenshot({path:join(artifacts,'navra.png'),fullPage:true})
     await app.close();app=undefined
     page=await launch()
@@ -53,7 +53,7 @@ async function main(){
     await page.getByRole('button',{name:'Sign in',exact:true}).click()
     await page.getByLabel('Status: complete the integration',{exact:true}).waitFor()
     assert.equal(await page.getByLabel('Status: complete the integration',{exact:true}).inputValue(),'done')
-    assert.ok((await page.evaluate(()=>window.vinxaLocalTeam.command({type:'view'}))).notices.some(n=>n.message.includes('Navra marked')))
+    assert.ok((await page.evaluate(()=>window.voxoraLocalTeam.command({type:'view'}))).notices.some(n=>n.message.includes('Navra marked')))
     assert.deepEqual(errors,[])
     console.log('PASS: local signup, signin, extraction, assignment, member completion, notifications and restart persistence. Artifacts: '+artifacts)
   }finally{if(app)await app.close()}

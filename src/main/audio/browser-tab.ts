@@ -115,11 +115,11 @@ export class BrowserTabBridge {
     let waiting = true
     this.idleTimer = setInterval(() => {
       const quiet = performance.now() - this.lastPacket > 2000
-      if (quiet && !waiting) notice('Tab audio disconnected. Return to the Vinxa browser page and choose your tab again.')
+      if (quiet && !waiting) notice('Tab audio disconnected. Return to the Voxora browser page and choose your tab again.')
       waiting = quiet
     }, 500)
     this.idleTimer.unref()
-    notice('Waiting for your browser tab. Open the browser from Vinxa, choose a tab and enable Share tab audio.')
+    notice('Waiting for your browser tab. Open the browser from Voxora, choose a tab and enable Share tab audio.')
     return () => { if (this.sink === sink) { this.sink = undefined; clearInterval(this.idleTimer) } }
   }
   close(): void { clearInterval(this.idleTimer); this.tickets.clear(); this.sink = undefined; this.server?.close(); this.server?.closeAllConnections(); this.server = undefined; this.opening = undefined; this.token = randomBytes(32).toString('hex') }

@@ -7,7 +7,7 @@ import {MeetingStore} from './db/repository'
 import {markInterrupted,recoverMeeting} from './recovery'
 import {wavHeader} from './audio/wav-writer'
 it('detects recording/paused/stopping, preserves segments and repairs crash WAVs',async()=>{
- const dir=mkdtempSync(join(tmpdir(),'vinxa-recovery-')),store=new MeetingStore(dir)
+ const dir=mkdtempSync(join(tmpdir(),'voxora-recovery-')),store=new MeetingStore(dir)
  try{for(const status of ['recording','paused','stopping'] as const){
  const id=randomUUID();store.create(id,{title:'Crash fixture',microphoneEnabled:true,systemAudioEnabled:true,microphoneDeviceId:null},1000)
  store.saveFinal({id:randomUUID(),meetingId:id,source:'mic',speakerId:'you',text:'Committed words',startMs:0,endMs:1000,isFinal:true})
@@ -26,7 +26,7 @@ it('detects recording/paused/stopping, preserves segments and repairs crash WAVs
  }}finally{store.close();rmSync(dir,{recursive:true,force:true})}
 })
 it('preserves corrupt audio and resets interrupted notes without reclassifying recording as interrupted',async()=>{
- const dir=mkdtempSync(join(tmpdir(),'vinxa-corrupt-')),store=new MeetingStore(dir),id=randomUUID()
+ const dir=mkdtempSync(join(tmpdir(),'voxora-corrupt-')),store=new MeetingStore(dir),id=randomUUID()
  try{
  store.create(id,{title:'Corrupt fixture',microphoneEnabled:true,systemAudioEnabled:false,microphoneDeviceId:null},0)
  const folder=join(dir,'meetings',id);mkdirSync(folder,{recursive:true});const path=join(folder,'microphone.wav')

@@ -13,7 +13,7 @@ import type { NotesRequest } from '../../shared/meetings'
 const fixtures: {store:MeetingStore;folder:string;service:MeetingNotesService}[]=[]
 afterEach(async()=>{for(const f of fixtures.splice(0)){await f.service.close();f.store.close();rmSync(f.folder,{recursive:true,force:true})}})
 function fixture() {
-  const folder=mkdtempSync(join(tmpdir(),'vinxa-automatic-notes-')),store=new MeetingStore(folder),id=randomUUID()
+  const folder=mkdtempSync(join(tmpdir(),'voxora-automatic-notes-')),store=new MeetingStore(folder),id=randomUUID()
   const text='The export has a formatting risk. We decided to test the PDF export. Suvir will verify formatting by Friday.'
   store.create(id,{title:'Export review',microphoneEnabled:true,systemAudioEnabled:false,microphoneDeviceId:null},0)
   store.saveFinal({id:'source',meetingId:id,source:'mic',speakerId:'you',text,startMs:0,endMs:1000,isFinal:true})

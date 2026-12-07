@@ -49,7 +49,7 @@ import type { Phase2Snapshot } from '../shared/phase2'
 export function installMeetings(window: BrowserWindow, recording: RecordingBackend, store: MeetingStore, onDeleted: (id: string) => void) {
   if(!store.setting('notes-enabled')&&!store.setting('notes')&&!store.setting('ai-provider'))store.setSetting('notes-enabled','false')
   const audioProtocol = window.webContents.session.protocol
-  audioProtocol.handle('vinxa-audio', async request => {
+  audioProtocol.handle('voxora-audio', async request => {
     try {
       const url = new URL(request.url)
       const id = meetingIdSchema.parse(url.hostname)
@@ -89,14 +89,14 @@ export function installMeetings(window: BrowserWindow, recording: RecordingBacke
   }
   const refinement = new MeetingRefinement(store, runRefinementWorker, changed)
   refinement.recover()
-  const sourceRoot = process.env.VINXA_SIDECAR_SOURCE || app.getAppPath()
+  const sourceRoot = process.env.VOXORA_SIDECAR_SOURCE || app.getAppPath()
   const notes = new MeetingNotesService(store, settings, changed, undefined, { ensure: async (id, signal) => {
     if(store.db.prepare("SELECT 1 FROM transcript_selection s JOIN transcript_versions v ON v.id=s.versionId WHERE s.meetingId=? AND v.kind='enhanced'").get(id))return
     await refinement.ensure(id, signal)
     await finishSpeakers(store, id, sourceRoot, signal, changed)
   } })
   const enhancement=new MeetingEnhancement(store,runEnhancementWorker,operation=>notes.runBackground(operation),changed,async(id,signal)=>{
-    const root=process.env.VINXA_SIDECAR_SOURCE || app.getAppPath()
+    const root=process.env.VOXORA_SIDECAR_SOURCE || app.getAppPath()
     const data=new DiarizationStore(store,id)
     if(segmentationModel(root,process.resourcesPath)&&data.view().microphoneMode&&
       (store.meeting(id).systemAudioPath||data.view().microphoneMode==='shared'))await refineSpeakers(store,id,root,signal,true)
@@ -283,7 +283,7 @@ export function installMeetings(window: BrowserWindow, recording: RecordingBacke
       }
       if (notes.isRunning(command.id) && command.type !== 'notes') throw new Error('Wait for note generation to finish before editing this meeting.')
       if (command.type === 'diarization') {
-        if(command.command.action==='refine')await exclusive(command.id,()=>refineSpeakers(store,command.id,process.env.VINXA_SIDECAR_SOURCE || app.getAppPath(),diarizationLifetime.signal))
+        if(command.command.action==='refine')await exclusive(command.id,()=>refineSpeakers(store,command.id,process.env.VOXORA_SIDECAR_SOURCE || app.getAppPath(),diarizationLifetime.signal))
         else new DiarizationStore(store,command.id).edit(command.command)
         diarization.refresh(command.id)
       }
@@ -322,7 +322,7 @@ export function installMeetings(window: BrowserWindow, recording: RecordingBacke
       return exclusive('workspace',()=>workspace.request(input,snapshot))
     },
     runBackground<T>(operation: (signal: AbortSignal) => Promise<T>): Promise<T> {
-      if (disposed || operations.size) return Promise.reject(new Error('Finish the current meeting operation before using Ask Vinxa.'))
+      if (disposed || operations.size) return Promise.reject(new Error('Finish the current meeting operation before using Ask Voxora.'))
       return notes.runBackground(operation)
     },
     beginShutdown(): void {
@@ -332,7 +332,7 @@ export function installMeetings(window: BrowserWindow, recording: RecordingBacke
     },
     async close() {
       disposed = true
-      audioProtocol.unhandle('vinxa-audio')
+      audioProtocol.unhandle('voxora-audio')
       aiConfiguration.close()
       diarizationLifetime.abort()
       disk.close()

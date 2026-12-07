@@ -103,6 +103,6 @@ Run `pnpm typecheck`, `pnpm test`, `pnpm build`, and `pnpm package:win`.
 In the packaged app: play the sample, observe partial replacement and both speakers,
 pause/resume/reset, close to tray, reopen, launch a second copy, then quit.
 The installer can be tested locally; a clean Windows machine test remains a separate check.
-Run `pnpm smoke:win "D:\path\to\Vinxa Desktop.exe"` for the automated packaged-app check.
+Run `pnpm smoke:win "D:\path\to\Voxora Desktop.exe"` for the automated packaged-app check.
 Developer B supplies two clean real-call WAV files and a model timing result before
 the joint Phase 1 gate passes.

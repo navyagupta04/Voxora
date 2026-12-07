@@ -291,8 +291,8 @@ capture timing/lifecycle handoff remain integration dependencies.
   original bytes and argument behavior. No main-side speech manager is wired.
 
 Setup: install sidecar/requirements-phase2.txt into the project virtualenv.
-The parent supplies VINXA_SIDECAR_TOKEN, VINXA_SIDECAR_SESSION_ID and
-VINXA_SIDECAR_GENERATION through environment, then starts `python -m sidecar.server`.
+The parent supplies VOXORA_SIDECAR_TOKEN, VOXORA_SIDECAR_SESSION_ID and
+VOXORA_SIDECAR_GENERATION through environment, then starts `python -m sidecar.server`.
 Never put the token in shell arguments or a URL. This entry point is intended for
 the future manager/harness; automated subprocess tests exercise it now.
 

@@ -13,9 +13,9 @@ fs.mkdirSync(artifacts, { recursive: true })
 const report = { passed: false, sizes: [], scroll: [], consent: [], settings: [], unverified: ['Physical Windows display scaling; effective CSS viewport sizes are exercised.'] }
 function environment(profile, demo = true) {
   const value = { ...process.env }
-  for (const key of Object.keys(value)) if (key.startsWith('VINXA_') || ['ELECTRON_RUN_AS_NODE','ELECTRON_RENDERER_URL'].includes(key)) delete value[key]
-  Object.assign(value, { VINXA_SMOKE_USER_DATA: profile, VINXA_SIDECAR_PYTHON: join(profile, 'no-audio-python.exe'), HF_HUB_OFFLINE:'1', TRANSFORMERS_OFFLINE:'1' })
-  if (demo) value.VINXA_BACKEND = 'demo'
+  for (const key of Object.keys(value)) if (key.startsWith('VOXORA_') || ['ELECTRON_RUN_AS_NODE','ELECTRON_RENDERER_URL'].includes(key)) delete value[key]
+  Object.assign(value, { VOXORA_SMOKE_USER_DATA: profile, VOXORA_SIDECAR_PYTHON: join(profile, 'no-audio-python.exe'), HF_HUB_OFFLINE:'1', TRANSFORMERS_OFFLINE:'1' })
+  if (demo) value.VOXORA_BACKEND = 'demo'
   return value
 }
 async function launch(profile, demo = true) {
@@ -24,16 +24,16 @@ async function launch(profile, demo = true) {
   return desktop
 }
 async function settle(page, state) {
-  await page.waitForFunction(async expected => (await window.vinxaPhase2.snapshot()).state === expected, state)
+  await page.waitForFunction(async expected => (await window.voxoraPhase2.snapshot()).state === expected, state)
 }
 async function main() {
-  const profile = fs.mkdtempSync(join(tmpdir(), 'vinxa-consent-ui-'))
+  const profile = fs.mkdtempSync(join(tmpdir(), 'voxora-consent-ui-'))
   fs.writeFileSync(join(profile, 'phase2-hotkeys.json'), JSON.stringify({ start: 'Ctrl+Alt+7', pause: 'Ctrl+Alt+8', stop: 'Ctrl+Alt+9' }))
   let desktop = await launch(profile)
   try {
     let page = await desktop.firstWindow()
     await page.getByRole('heading', { name: 'Your meetings, remembered.', exact: true }).waitFor()
-    await page.waitForFunction(async () => (await window.vinxaPhase2.snapshot()).ready)
+    await page.waitForFunction(async () => (await window.voxoraPhase2.snapshot()).ready)
     await page.waitForTimeout(100)
     report.minimum = await desktop.evaluate(({BrowserWindow}) => {
       const window=BrowserWindow.getAllWindows()[0], outer=window.getBounds(), inner=window.getContentBounds()
@@ -45,7 +45,7 @@ async function main() {
     report.minimum.client = await page.evaluate(() => [innerWidth,innerHeight])
     assert.ok(report.minimum.client[0]>=853 && report.minimum.client[1]>=480)
     for (const [width, height] of [[1366,768],[1280,720],[1920,1080],[1092,614],[1024,576],[910,512],[853,480]]) {
-      await desktop.evaluate(({ BrowserWindow }, size) => { const window = BrowserWindow.getAllWindows().find(w => w.getTitle() !== 'Vinxa Transcript'); window.setMinimumSize(1,1); window.setContentSize(...size) }, [width,height])
+      await desktop.evaluate(({ BrowserWindow }, size) => { const window = BrowserWindow.getAllWindows().find(w => w.getTitle() !== 'Voxora Transcript'); window.setMinimumSize(1,1); window.setContentSize(...size) }, [width,height])
       await page.waitForTimeout(80)
       const dimensions = await page.evaluate(() => {
         const root = document.documentElement
@@ -83,48 +83,48 @@ async function main() {
       report.consent.push(action)
     }
     // Requests from the main window cannot acknowledge or confirm consent.
-    assert.equal(await page.evaluate(async () => { try { await window.vinxaPhase2.acknowledgeConsent({ title:'Forged', microphoneEnabled:true, systemAudioEnabled:false, microphoneDeviceId:null }); return false } catch { return true } }), true)
-    assert.equal(await page.evaluate(async () => { try { await window.vinxaPhase2.command({ type:'confirm', config:{ title:'Forged', microphoneEnabled:true, systemAudioEnabled:false, microphoneDeviceId:null }, consent:true }); return false } catch { return true } }), true)
+    assert.equal(await page.evaluate(async () => { try { await window.voxoraPhase2.acknowledgeConsent({ title:'Forged', microphoneEnabled:true, systemAudioEnabled:false, microphoneDeviceId:null }); return false } catch { return true } }), true)
+    assert.equal(await page.evaluate(async () => { try { await window.voxoraPhase2.command({ type:'confirm', config:{ title:'Forged', microphoneEnabled:true, systemAudioEnabled:false, microphoneDeviceId:null }, consent:true }); return false } catch { return true } }), true)
     const windowEvent = desktop.waitForEvent('window')
     await desktop.evaluate(({ BrowserWindow, Menu }) => { const window = BrowserWindow.getAllWindows()[0]; window.minimize() })
-    await page.evaluate(() => window.vinxaPhase2.command({ type:'start' }))
+    await page.evaluate(() => window.voxoraPhase2.command({ type:'start' }))
     const setup = await windowEvent
     await setup.getByRole('dialog', { name: 'Before You Start Recording' }).waitFor()
-    const native = await desktop.evaluate(({ BrowserWindow }) => { const window = BrowserWindow.getAllWindows().find(w => w.getTitle() === 'Vinxa — Setup and Consent'); return { visible:window.isVisible(), focused:window.isFocused() } })
+    const native = await desktop.evaluate(({ BrowserWindow }) => { const window = BrowserWindow.getAllWindows().find(w => w.getTitle() === 'Voxora — Setup and Consent'); return { visible:window.isVisible(), focused:window.isFocused() } })
     assert.ok(native.visible); report.consent.push('minimized main brought consent forward')
     await setup.getByRole('checkbox', { name: /I understand and confirm/ }).check()
     await setup.getByRole('button', { name: 'Agree and Start Recording', exact: true }).click().catch(error => { if (!setup.isClosed()) throw error }); await settle(page, 'recording')
     await page.reload(); await page.getByRole('heading', { name: 'Your meetings, remembered.' }).waitFor()
     assert.equal(desktop.windows().some(w => w.url().endsWith('#setup')), false); report.consent.push('active reload without popup')
-    await page.evaluate(() => window.vinxaPhase2.command({ type:'pause-resume' })); await settle(page, 'paused')
-    await page.evaluate(() => window.vinxaPhase2.command({ type:'pause-resume' })); await settle(page, 'recording')
-    await page.evaluate(() => window.vinxaPhase2.command({ type:'stop' })); await settle(page, 'completed')
-    const secondEvent = desktop.waitForEvent('window'); await page.evaluate(() => window.vinxaPhase2.command({ type:'start' })); const second = await secondEvent
+    await page.evaluate(() => window.voxoraPhase2.command({ type:'pause-resume' })); await settle(page, 'paused')
+    await page.evaluate(() => window.voxoraPhase2.command({ type:'pause-resume' })); await settle(page, 'recording')
+    await page.evaluate(() => window.voxoraPhase2.command({ type:'stop' })); await settle(page, 'completed')
+    const secondEvent = desktop.waitForEvent('window'); await page.evaluate(() => window.voxoraPhase2.command({ type:'start' })); const second = await secondEvent
     await second.getByRole('dialog').waitFor(); assert.equal(await second.getByRole('checkbox', { name:/I understand and confirm/ }).isChecked(), false)
     await second.getByRole('button', { name:'Cancel', exact:true }).click().catch(error => { if (!second.isClosed()) throw error }); await settle(page, 'idle'); report.consent.push('fresh acknowledgement on second session')
     // Real settings IPC, renderer change events, native hotkey registration and rollback.
     await page.getByRole('button', { name:'Settings', exact:true }).click()
     await page.getByLabel('Appearance', { exact:true }).selectOption('dark')
     await page.waitForFunction(() => document.documentElement.dataset.theme === 'dark')
-    await page.evaluate(() => window.vinxaPhase2.command({ type:'opacity', value:.8 }))
-    const before = await page.evaluate(() => window.vinxaPhase2.snapshot())
+    await page.evaluate(() => window.voxoraPhase2.command({ type:'opacity', value:.8 }))
+    const before = await page.evaluate(() => window.voxoraPhase2.snapshot())
     const conflict = await desktop.evaluate(({ globalShortcut }) => globalShortcut.register('Ctrl+Alt+0', () => {})); assert.ok(conflict)
     const next = { start:'Ctrl+Alt+0', pause:'Ctrl+Alt+8', stop:'Ctrl+Alt+9' }
-    assert.equal(await page.evaluate(async value => { try { await window.vinxaPhase2.command({ type:'hotkeys', value }); return false } catch { return true } }, next), true)
-    const failed = await page.evaluate(() => window.vinxaPhase2.snapshot()); assert.deepEqual(failed.hotkeys, before.hotkeys); assert.equal(failed.runtimeSettings.states.hotkeys.status,'Failed')
+    assert.equal(await page.evaluate(async value => { try { await window.voxoraPhase2.command({ type:'hotkeys', value }); return false } catch { return true } }, next), true)
+    const failed = await page.evaluate(() => window.voxoraPhase2.snapshot()); assert.deepEqual(failed.hotkeys, before.hotkeys); assert.equal(failed.runtimeSettings.states.hotkeys.status,'Failed')
     await desktop.evaluate(({ globalShortcut }) => globalShortcut.unregister('Ctrl+Alt+0'))
-    await page.evaluate(() => window.vinxaPhase2.command({ type:'retry-setting', key:'hotkeys' }))
-    const applied = await page.evaluate(() => window.vinxaPhase2.snapshot()); assert.equal(applied.hotkeys.start,'Ctrl+Alt+0'); assert.equal(applied.runtimeSettings.states.hotkeys.status,'Applied')
+    await page.evaluate(() => window.voxoraPhase2.command({ type:'retry-setting', key:'hotkeys' }))
+    const applied = await page.evaluate(() => window.voxoraPhase2.snapshot()); assert.equal(applied.hotkeys.start,'Ctrl+Alt+0'); assert.equal(applied.runtimeSettings.states.hotkeys.status,'Applied')
     report.settings.push('theme broadcast', 'opacity', 'hotkey conflict retained previous bindings', 'hotkey Retry applied')
     assert.ok(!fs.existsSync(join(profile,'consent-events.jsonl')))
     assert.ok(!fs.existsSync(join(profile,'meetings')))
     await desktop.close(); desktop = undefined
-    desktop = await launch(profile); page = await desktop.firstWindow(); await page.waitForFunction(async () => (await window.vinxaPhase2.snapshot()).ready)
-    const restored = await page.evaluate(() => window.vinxaPhase2.snapshot()); assert.equal(restored.runtimeSettings.theme,'dark'); assert.equal(restored.opacity,.8); assert.equal(restored.hotkeys.start,'Ctrl+Alt+0')
+    desktop = await launch(profile); page = await desktop.firstWindow(); await page.waitForFunction(async () => (await window.voxoraPhase2.snapshot()).ready)
+    const restored = await page.evaluate(() => window.voxoraPhase2.snapshot()); assert.equal(restored.runtimeSettings.theme,'dark'); assert.equal(restored.opacity,.8); assert.equal(restored.hotkeys.start,'Ctrl+Alt+0')
     report.settings.push('settings persisted across process restart')
     await desktop.close(); desktop = undefined
     // Saved content uses the production renderer/main IPC and real SQLite.
-    const savedProfile = fs.mkdtempSync(join(tmpdir(),'vinxa-long-pages-')), { MeetingStore } = require('../src/main/db/repository.ts')
+    const savedProfile = fs.mkdtempSync(join(tmpdir(),'voxora-long-pages-')), { MeetingStore } = require('../src/main/db/repository.ts')
     const store = new MeetingStore(savedProfile), id = randomUUID()
     const config = { title:'Scrollable fixture', microphoneEnabled:true, systemAudioEnabled:true, microphoneDeviceId:null }
     for (let n=0;n<35;n++) { const identity=randomUUID(); store.create(identity,{...config,title:'Long library fixture '+n},Date.now()-n*1000);store.recording(identity,'completed',Date.now()) }
@@ -148,12 +148,12 @@ async function main() {
     await page.getByRole('button',{name:'Settings',exact:true}).click();await page.getByRole('heading',{name:'Speech configuration',exact:true}).waitFor();await scrolling('Settings')
     if (executable) {
       // Real bundled model/service preparation and authenticated revision ack. No recording.
-      const previous = await page.evaluate(() => window.vinxaPhase5.request({type:'overview'}))
+      const previous = await page.evaluate(() => window.voxoraPhase5.request({type:'overview'}))
       const value = { ...previous.speech, twoStage:false, model:'small', language:'en' }
-      await page.evaluate(value => window.vinxaPhase5.request({type:'speech',value}), value)
-      const current = await page.evaluate(() => window.vinxaPhase5.request({type:'overview'}))
+      await page.evaluate(value => window.voxoraPhase5.request({type:'speech',value}), value)
+      const current = await page.evaluate(() => window.voxoraPhase5.request({type:'overview'}))
       assert.equal(current.speechRuntime.model,'small');assert.ok(current.speechRuntime.ready)
-      const state = await page.evaluate(() => window.vinxaPhase2.snapshot());assert.equal(state.runtimeSettings.states.speech.status,'Applied')
+      const state = await page.evaluate(() => window.voxoraPhase2.snapshot());assert.equal(state.runtimeSettings.states.speech.status,'Applied')
       assert.equal(state.state,'idle');report.settings.push('real packaged small model prepared, revision acknowledged and applied without restart or capture')
     }
     report.passed=true

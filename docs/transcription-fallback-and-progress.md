@@ -17,7 +17,7 @@ existing theme is retained.
 ## Automatic fallback
 
 If Deepgram cannot connect, disconnects, or fails to upload during a session,
-Vinxa attempts cached multilingual Base on this laptop. It shows a warning,
+Voxora attempts cached multilingual Base on this laptop. It shows a warning,
 warm-up indicator and the actual local provider. It keeps the same capture and
 local audio files. It ignores late results from the replaced cloud connection.
 

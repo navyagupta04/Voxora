@@ -54,7 +54,7 @@ small/Hinglish/hotword settings remain unchanged.
 pnpm dev
 ```
 
-Run the tests first and stop on failure. Quit any existing Vinxa process from
+Run the tests first and stop on failure. Quit any existing Voxora process from
 its tray before restarting. Recheck short turns, continuous speech, silence then
 new speech, crosstalk, pause/resume and Stop. Real device performance and text
 accuracy remain unverified by the agent.

@@ -11,7 +11,7 @@ import { SpeechConnection } from './speech-connection'
 const folders: string[] = []
 afterEach(() => folders.splice(0).forEach(path => rmSync(path, { recursive: true, force: true })))
 it('defaults offline, encrypts the key, returns only configuration status, and retains it when switching offline', () => {
-  const root = mkdtempSync(join(tmpdir(), 'vinxa-connection-')); folders.push(root)
+  const root = mkdtempSync(join(tmpdir(), 'voxora-connection-')); folders.push(root)
   const settings = new SpeechConnection(root)
   expect(settings.mode).toBe('offline')
   expect(() => settings.save({ mode: 'online' }, 'offline')).toThrow('required')

@@ -1,4 +1,4 @@
-class VinxaTabPCM extends AudioWorkletProcessor {
+class VoxoraTabPCM extends AudioWorkletProcessor {
   constructor() { super(); this.frame = new Int16Array(1600); this.index = 0; this.weight = 0; this.sum = 0; this.ratio = sampleRate / 16000 }
   process(inputs) {
     const channels = inputs[0]
@@ -20,4 +20,4 @@ class VinxaTabPCM extends AudioWorkletProcessor {
     return true
   }
 }
-registerProcessor('vinxa-tab-pcm', VinxaTabPCM)
+registerProcessor('voxora-tab-pcm', VoxoraTabPCM)

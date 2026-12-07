@@ -15,7 +15,7 @@ const folders: string[] = [], stores: MeetingStore[] = [], services: MeetingNote
 const config = { title: 'Saved session', microphoneEnabled: true, systemAudioEnabled: true, microphoneDeviceId: null }
 afterEach(async () => { await Promise.all(services.splice(0).map(service => service.drain())); for (const s of stores.splice(0)) if (s.db.open) s.close(); for (const f of folders.splice(0)) rmSync(f, { recursive: true, force: true }) })
 function setup(fail = false, twoStage = false) {
-  const folder = mkdtempSync(join(tmpdir(), 'vinxa-persistence-')); folders.push(folder)
+  const folder = mkdtempSync(join(tmpdir(), 'voxora-persistence-')); folders.push(folder)
   const store = new MeetingStore(folder); stores.push(store)
   let callbacks: BackendEvents, id: string
   const backend: RecordingBackend = {

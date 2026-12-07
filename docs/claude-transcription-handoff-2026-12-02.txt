@@ -1,4 +1,4 @@
-VINXA TRANSCRIPTION LATENCY: RESEARCH AND CLAUDE HANDOFF
+VOXORA TRANSCRIPTION LATENCY: RESEARCH AND CLAUDE HANDOFF
 Prepared: 2 December 2026, Asia/Calcutta
 
 REQUEST TO CLAUDE
@@ -60,8 +60,8 @@ Reported behavior across the conversation:
 
 3. WORKING TREE AND CURRENT IMPLEMENTATION
 
-Workspace: D:\Python Workspace\Vinxa
-Repository: https://github.com/SuvirSarabhai/Vinxa.git
+Workspace: D:\Python Workspace\Voxora
+Repository: https://github.com/SuvirSarabhai/Voxora.git
 HEAD inspected during research: 5c524ed, merged main PR #10.
 There are substantial uncommitted integration/startup fixes. They must be
 included in any handoff or review; HEAD alone does not describe this checkout.
@@ -73,7 +73,7 @@ Stack:
 - faster-whisper/CTranslate2; Silero ONNX VAD.
 - Separate mono 16 kHz signed 16-bit microphone/system WAVs.
 - Optional separate CPU speaker-attribution process (Sherpa ONNX CAM++).
-- Ollama local notes, grounded decisions/actions and Ask Vinxa.
+- Ollama local notes, grounded decisions/actions and Ask Voxora.
 
 Previously inspected versions: Python 3.11.9, Node 24.15.0, pnpm 11.25.0,
 faster-whisper 1.2.1, CTranslate2 4.9.1, NumPy 2.4.6, ONNX Runtime 1.32.0,
@@ -118,7 +118,7 @@ Saved notes settings inspected: Ollama, llama3:latest, cloud disabled, 6000
 characters per chunk, 300-second timeout; new notesLanguage defaults English.
 Ollama was installed and its Llama manifest existed, but its API was unreachable
 at an earlier setup check. Do not assume that remains its current runtime state.
-Vinxa calls 127.0.0.1:11434; an interactive `ollama run` session is unnecessary.
+Voxora calls 127.0.0.1:11434; an interactive `ollama run` session is unnecessary.
 
 4. EVIDENCE: DO NOT CONFUSE THESE WITH CURRENT BENCHMARKS
 
@@ -180,7 +180,7 @@ https://github.com/Zackriya-Solutions/meetily/blob/main/README.md
 Documents local Whisper/Parakeet, later enhancement of saved recordings, and
 platform/build-dependent acceleration. Windows packages use Vulkan; CUDA needs
 a suitable NVIDIA source build. Its claimed performance is not evidence for
-Vinxa on this hardware. Its full processing implementation was not audited in
+Voxora on this hardware. Its full processing implementation was not audited in
 this research; do not present README statements as measured architecture parity.
 
 B. WhisperLiveKit, official project:
@@ -217,7 +217,7 @@ https://arxiv.org/abs/2406.10052
 Uses cross-attention for streaming and addresses words truncated at chunk
 boundaries. Supports the need for principled boundary handling instead of
 arbitrary slicing. Its accuracy/latency results cannot be transferred directly
-to Vinxa's code or Hinglish recordings.
+to Voxora's code or Hinglish recordings.
 
 G. SimulStreaming / CUNI IWSLT 2025:
 https://arxiv.org/abs/2506.17077
@@ -330,7 +330,7 @@ result), and gate latency with actual tails. Final small accuracy and processing
 time need their own measurements. Never claim small can restore audio that was
 not captured, or that refinement automatically corrects every name.
 
-9. RELEVANT VINXA FILES
+9. RELEVANT VOXORA FILES
 
 Capture/authorization/timing:
   src/main/audio/recording-capture.ts

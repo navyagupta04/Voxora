@@ -1,4 +1,4 @@
-# Vinxa architecture
+# Voxora architecture
 
 Implementation reference, 28 November 2026. Current code has not been built or
 tested by the agent for this Phase 5 change.
@@ -53,7 +53,7 @@ shutdown; SQLite closes after pending tools and notes jobs drain.
 Bookmarks use the same monotonic session origin as capture. They live in an
 additive database migration and are included in exports. Search and exports
 resolve derived Remote 1…n labels without modifying original finalized text.
-Ask Vinxa retrieves evidence through local FTS, scoped to one or all meetings,
+Ask Voxora retrieves evidence through local FTS, scoped to one or all meetings,
 and uses the selected notes provider for schema-validated Markdown answers.
 It includes the last three turns for follow-up context and resolves model
 reference IDs to original meeting, speaker, segment and timestamp metadata.

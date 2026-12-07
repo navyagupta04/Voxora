@@ -134,14 +134,14 @@ pnpm dev
 Normal launch uses the local speech backend. For a written sample with no capture:
 
 ```powershell
-$env:VINXA_BACKEND = 'demo'
+$env:VOXORA_BACKEND = 'demo'
 pnpm dev
 ```
 
 For the real backend again:
 
 ```powershell
-$env:VINXA_BACKEND = 'local'
+$env:VOXORA_BACKEND = 'local'
 pnpm dev
 ```
 

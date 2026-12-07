@@ -3,7 +3,7 @@ const { existsSync } = require('node:fs')
 const { join, resolve } = require('node:path')
 
 const root = resolve(__dirname, '..')
-const python = process.env.VINXA_SIDECAR_PYTHON || join(root, '.venv', 'Scripts', 'python.exe')
+const python = process.env.VOXORA_SIDECAR_PYTHON || join(root, '.venv', 'Scripts', 'python.exe')
 if (!existsSync(python)) {
   console.error('Create .venv and install sidecar/requirements-package.txt before packaging.')
   process.exitCode = 1

@@ -4,7 +4,7 @@ Implementation added for the parallel-build plan. Build and test commands have
 not been run for these changes; the user will run the checks below.
 
 The newly pulled Developer B Phase 2 service is now connected locally. Live mode
-is the default; this guide's fixture checks require VINXA_BACKEND=demo. See
+is the default; this guide's fixture checks require VOXORA_BACKEND=demo. See
 [live integration setup and validation](phase2-local-integration.md).
 
 ## Current behavior
@@ -45,7 +45,7 @@ recording/stopping state and amber for paused; demo mode remains labelled.
 | src/main/phase2.ts | Electron windows, tray and taskbar indicators, trusted IPC, async consent/settings files |
 | src/main/index.ts | Installs Phase 2 after creating the shell and disposes it during Quit |
 | src/preload/phase2.ts | Validated, restricted Phase 2 bridge |
-| src/preload/index.ts | Exposes window.vinxaPhase2 alongside the Phase 1 API |
+| src/preload/index.ts | Exposes window.voxoraPhase2 alongside the Phase 1 API |
 | src/renderer/src/env.d.ts | Type declarations for both preload APIs |
 | src/renderer/src/Phase2.tsx | Library controls, setup/consent form, hotkey settings, overlay, transcript and meters |
 | src/renderer/src/CaptureDiagnostic.tsx | Dedicated real-audio diagnostic screen, separate from demo controls |
@@ -62,16 +62,16 @@ repository for reference but is no longer the renderer entry point.
 
 ## Commands to run
 
-Quit existing Vinxa instances through the tray, then stop an old development
+Quit existing Voxora instances through the tray, then stop an old development
 terminal with Ctrl+C. Do not run a packaged copy and a development copy together
 when evaluating global shortcut conflicts.
 
 ```powershell
-cd "D:\Python Workspace\Vinxa"
+cd "D:\Python Workspace\Voxora"
 pnpm typecheck
 pnpm test
-$env:VINXA_BACKEND = 'demo'
-Remove-Item Env:VINXA_CAPTURE_TEST -ErrorAction SilentlyContinue
+$env:VOXORA_BACKEND = 'demo'
+Remove-Item Env:VOXORA_CAPTURE_TEST -ErrorAction SilentlyContinue
 pnpm dev
 ```
 
@@ -79,11 +79,11 @@ The unit suite includes the Phase 2 controller/shortcut tests and Developer B's
 merged capture, worklet, PCM, WAV, and device-monitor tests. Re-run the combined
 suite locally; prior branch-specific results are not a merged-build result.
 
-After manual checks, Quit Vinxa and stop the development terminal, then run:
+After manual checks, Quit Voxora and stop the development terminal, then run:
 
 ```powershell
 pnpm package:win
-pnpm smoke:win "D:\Python Workspace\Vinxa\release\win-unpacked\Vinxa Desktop.exe"
+pnpm smoke:win "D:\Python Workspace\Voxora\release\win-unpacked\Voxora Desktop.exe"
 ```
 
 package:win includes the production build. An optional faster bundle-only check
@@ -126,8 +126,8 @@ and exits. It tests programmatic close-to-tray, not the known native X mouse iss
 
 The 27 November local integration brought in origin/main at 0984a0f, including
 Developer B's Phase 1 diagnostics, standalone selected-output fallback, and WAV
-speech engine. VINXA_CAPTURE_TEST selects the dedicated diagnostic screen;
-without it the app uses live speech unless VINXA_BACKEND=demo. The diagnostic
+speech engine. VOXORA_CAPTURE_TEST selects the dedicated diagnostic screen;
+without it the app uses live speech unless VOXORA_BACKEND=demo. The diagnostic
 and normal session controllers remain separate.
 The capture renderer entry, native monitor packaging resource, capture preload
 bridge, and quit-time WAV finalization are preserved. Shared binary source ids

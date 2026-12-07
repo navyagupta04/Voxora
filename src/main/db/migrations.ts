@@ -310,7 +310,7 @@ export function migrate(db: Database.Database): void {
   db.pragma('busy_timeout = 5000')
   db.exec('CREATE TABLE IF NOT EXISTS schema_migrations (version INTEGER PRIMARY KEY, appliedAt INTEGER NOT NULL)')
   const current = db.prepare('SELECT MAX(version) AS version FROM schema_migrations').get() as { version: number | null }
-  if ((current.version ?? 0) > migrations.at(-1)!.version) throw new Error('This database requires a newer Vinxa version.')
+  if ((current.version ?? 0) > migrations.at(-1)!.version) throw new Error('This database requires a newer Voxora version.')
   for (const migration of migrations) {
     db.transaction(() => {
       if (db.prepare('SELECT 1 FROM schema_migrations WHERE version = ?').get(migration.version)) return

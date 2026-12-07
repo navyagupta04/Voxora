@@ -6,7 +6,7 @@ import { audioSourceSchema } from '../../shared/schemas'
 import workletUrl from './worklet.ts?worker&url'
 import type { MicrophoneState } from '../../shared/microphone'
 
-declare global { interface Window { vinxaCapture: CaptureBridge } }
+declare global { interface Window { voxoraCapture: CaptureBridge } }
 
 let stream: MediaStream | undefined
 let context: AudioContext | undefined
@@ -28,7 +28,7 @@ let firstFrameSample: number | undefined
 let firstAudioTime: number | undefined
 let flushTimer: ReturnType<typeof setTimeout> | undefined
 
-const bridge = window.vinxaCapture
+const bridge = window.voxoraCapture
 const parameters = new URLSearchParams(globalThis.location?.search ?? '')
 const source = audioSourceSchema.parse(parameters.get('source') ?? 'mic')
 let micState: MicrophoneState | undefined
@@ -101,14 +101,14 @@ async function start(): Promise<void> {
   try {
     const micGain = source === 'mic' ? parseMicrophoneGain(parameters.get('micGain') ?? undefined) : 1
     if (source === 'mic' && parameters.get('micPolicy') === '1') applyMicState(await bridge.microphoneState!())
-    console.info('[vinxa-capture] requesting stream')
+    console.info('[voxora-capture] requesting stream')
     stream = source === 'mic'
       ? await navigator.mediaDevices.getUserMedia({
           audio: parameters.get('microphoneDeviceId') ? { deviceId: { exact: parameters.get('microphoneDeviceId')! } } : true,
           video: false
         })
       : await navigator.mediaDevices.getDisplayMedia({ audio: true, video: true })
-    console.info('[vinxa-capture] stream acquired')
+    console.info('[voxora-capture] stream acquired')
     // Chromium requires a video source for display capture. Its track is discarded immediately.
     if (source === 'system') stream.getVideoTracks().forEach((track) => track.stop())
     if (stopping) { started = true; await finish(); return }
@@ -128,7 +128,7 @@ async function start(): Promise<void> {
       if (!(error instanceof DOMException) || error.name !== 'NotSupportedError') throw error
       context = new AudioContext({ latencyHint: 'interactive' })
     }
-    console.info('[vinxa-capture] loading worklet')
+    console.info('[voxora-capture] loading worklet')
     await context.audioWorklet.addModule(workletUrl)
     if (stopping) { started = true; await finish(); return }
     if (bridge.clockSync) {
@@ -145,14 +145,14 @@ async function start(): Promise<void> {
       clockErrorMs = best.uncertaintyMs
       audioToRendererMs = performance.now() - context.currentTime * 1000
     }
-    worklet = new AudioWorkletNode(context, 'vinxa-capture', { processorOptions: { source: sourceIds[source], micGain,
+    worklet = new AudioWorkletNode(context, 'voxora-capture', { processorOptions: { source: sourceIds[source], micGain,
       ...(micState ? { micState } : {}),
       ...(parameters.get('diagnostics') === '1' ? { diagnostics: true } : {}),
       ...(bridge.clockSync ? { timed: true } : {}) } })
     worklet.onprocessorerror = () => stop(`${source} audio processing failed`)
     worklet.port.onmessage = ({ data }) => {
       if (finished) return
-      if (data.diagnostics && data.type !== 'frame') console.info('[vinxa-capture] diagnostics ' +
+      if (data.diagnostics && data.type !== 'frame') console.info('[voxora-capture] diagnostics ' +
         JSON.stringify({ ...data.diagnostics, rendererFrames, ipcFrames }))
       if (data.type === 'frame') {
         if (source === 'mic' && micState && (data.micEpoch !== micState.epoch || micState.micMuted || micState.blocked || !micState.micCaptureAvailable)) {
@@ -191,14 +191,14 @@ async function start(): Promise<void> {
       } else if (data.type === 'mic-state-ack') {
         void bridge.microphoneAck?.(data.epoch, data.blocked)
       } else if (data.type === 'gap') {
-        console.warn('[vinxa-capture] audio graph interruption ' + JSON.stringify({
+        console.warn('[voxora-capture] audio graph interruption ' + JSON.stringify({
           missingInputFrames: data.missingInputFrames, sampleRate: data.sampleRate, recovery: data.recovery
         }))
       } else if (data.type === 'finished') {
         if (data.levels) {
-          console.info('[vinxa-capture] levels ' + JSON.stringify(data.levels))
+          console.info('[voxora-capture] levels ' + JSON.stringify(data.levels))
           if (source === 'mic' && data.levels.inputFullScaleSamples > 0) {
-            console.warn('[vinxa-capture] input reached full scale before application gain; lower Windows microphone input volume and repeat. Attenuation cannot restore clipped speech.')
+            console.warn('[voxora-capture] input reached full scale before application gain; lower Windows microphone input volume and repeat. Attenuation cannot restore clipped speech.')
           }
         }
         paddedSamples = data.paddedSamples
@@ -222,10 +222,10 @@ async function start(): Promise<void> {
     input.connect(worklet)
     // The processor outputs silence, keeping the graph active without microphone feedback.
     worklet.connect(context.destination)
-    console.info('[vinxa-capture] resuming audio context')
+    console.info('[voxora-capture] resuming audio context')
     await context.resume()
     if (bridge.clockSync) audioToRendererMs = performance.now() - context.currentTime * 1000
-    console.info('[vinxa-capture] audio context running')
+    console.info('[voxora-capture] audio context running')
     started = true
     if (stopping) { await finish(); return }
     await bridge.ready(source==='mic'?track.getSettings().deviceId:undefined)

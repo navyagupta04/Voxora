@@ -62,7 +62,7 @@ def test_separate_speaker_build_collects_only_its_cpu_runtime(tmp_path, monkeypa
     assert "faster_whisper" not in collected
     assert str(packages) in args
 
-    home = tmp_path / "Vinxa" / "diarization"
+    home = tmp_path / "Voxora" / "diarization"
     home.mkdir(parents=True)
     (packages / "sherpa_onnx").mkdir(parents=True)
     model, vad = home / "speaker.onnx", home / "vad.onnx"

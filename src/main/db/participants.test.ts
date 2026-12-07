@@ -11,7 +11,7 @@ import { meetingMarkdown } from '../export/markdown'
 import { meetingHtml } from '../export/pdf'
 
 it('renames stable participants across transcript, action owners, search, bookmarks and exports without rewriting original rows', () => {
-  const folder = mkdtempSync(join(tmpdir(),'vinxa-people-')), id = randomUUID()
+  const folder = mkdtempSync(join(tmpdir(),'voxora-people-')), id = randomUUID()
   let store = new MeetingStore(folder)
   try {
     store.create(id,{title:'Planning',microphoneEnabled:true,systemAudioEnabled:true,microphoneDeviceId:null},100)
@@ -42,7 +42,7 @@ it('renames stable participants across transcript, action owners, search, bookma
 })
 
 it('backs up an existing database including its WAL before an additive migration', () => {
-  const folder=mkdtempSync(join(tmpdir(),'vinxa-backup-')), file=join(folder,'meetings.sqlite3')
+  const folder=mkdtempSync(join(tmpdir(),'voxora-backup-')), file=join(folder,'meetings.sqlite3')
   const db = new Database(file)
   db.pragma('journal_mode = WAL')
   db.exec('CREATE TABLE schema_migrations(version INTEGER PRIMARY KEY,appliedAt INTEGER NOT NULL)')

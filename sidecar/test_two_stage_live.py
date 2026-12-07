@@ -49,7 +49,7 @@ def test_single_model_still_preserves_historical_final_fifo():
 
 
 def test_long_two_stage_final_is_cropped_to_recent_window_and_reports_deferred_coverage(monkeypatch):
-    monkeypatch.setenv('VINXA_POST_RECORDING_REFINEMENT', '1')
+    monkeypatch.setenv('VOXORA_POST_RECORDING_REFINEMENT', '1')
     async def run():
         events = []
         async def emit(event):
@@ -77,7 +77,7 @@ def test_long_two_stage_final_is_cropped_to_recent_window_and_reports_deferred_c
 
 
 def test_first_utterance_onset_is_preserved_until_its_first_inference(monkeypatch):
-    monkeypatch.setenv('VINXA_POST_RECORDING_REFINEMENT', '1')
+    monkeypatch.setenv('VOXORA_POST_RECORDING_REFINEMENT', '1')
     async def run():
         async def emit(event):
             pass
@@ -103,7 +103,7 @@ def test_first_utterance_onset_is_preserved_until_its_first_inference(monkeypatc
 
 
 def test_stop_timeout_in_two_stage_mode_defers_captions_and_closes_cleanly(monkeypatch):
-    monkeypatch.setenv('VINXA_POST_RECORDING_REFINEMENT', '1')
+    monkeypatch.setenv('VOXORA_POST_RECORDING_REFINEMENT', '1')
     async def run():
         events = []
         async def emit(event):
@@ -129,7 +129,7 @@ def test_stop_timeout_in_two_stage_mode_defers_captions_and_closes_cleanly(monke
 
 
 def test_single_model_timeout_has_specific_error_instead_of_generic_transport_failure(monkeypatch):
-    monkeypatch.setenv('VINXA_POST_RECORDING_REFINEMENT', '0')
+    monkeypatch.setenv('VOXORA_POST_RECORDING_REFINEMENT', '0')
     async def run():
         async def emit(event):
             pass
@@ -147,7 +147,7 @@ def test_single_model_timeout_has_specific_error_instead_of_generic_transport_fa
 
 
 def test_deferred_stop_waits_for_running_native_call_before_refinement_can_start(monkeypatch):
-    monkeypatch.setenv('VINXA_POST_RECORDING_REFINEMENT', '1')
+    monkeypatch.setenv('VOXORA_POST_RECORDING_REFINEMENT', '1')
     async def run():
         entered, release = threading.Event(), threading.Event()
         class BlockedEngine(Engine):

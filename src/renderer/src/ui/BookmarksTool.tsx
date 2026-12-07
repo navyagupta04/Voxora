@@ -17,7 +17,7 @@ export function BookmarksTool({snapshot,meetings,loading,listError,refresh}: {
   async function run(command:Phase5Request) {
     if(busy || command.type==='bookmark' && !canBookmark(snapshot))return
     setBusy(true);setError('');setMessage('')
-    try { const value=await window.vinxaPhase5.request(command);setMessage(value.message);await saved.refresh() }
+    try { const value=await window.voxoraPhase5.request(command);setMessage(value.message);await saved.refresh() }
     catch(reason){setError((reason instanceof Error?reason.message:'Bookmark action failed.').replace(/^Error invoking remote method '[^']+': Error: /,''))}
     finally{setBusy(false)}
   }

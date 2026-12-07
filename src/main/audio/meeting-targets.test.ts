@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-vi.mock('electron', () => ({ app: { isPackaged: false, getAppPath: () => 'D:/vinxa/Vinxa' } }))
+vi.mock('electron', () => ({ app: { isPackaged: false, getAppPath: () => 'D:/voxora/Voxora' } }))
 import { meetingCandidates, supportsProcessLoopback, validateMeetingUrl } from './meeting-targets'
 
 describe('meeting selection', () => {

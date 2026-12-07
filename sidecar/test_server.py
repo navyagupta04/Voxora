@@ -22,8 +22,8 @@ CLI_STARTUP_SECONDS = 30  # Cold Windows interpreter/dependency imports, not liv
 
 async def cli_process(environment, cwd=None, *, transport_only=False):
     environment = dict(environment)
-    environment.pop('VINXA_DIAGNOSTICS_PATH', None)
-    environment.pop('VINXA_DIAGNOSTICS_DIR', None)
+    environment.pop('VOXORA_DIAGNOSTICS_PATH', None)
+    environment.pop('VOXORA_DIAGNOSTICS_DIR', None)
     executable = sys.executable
     if sys.platform == 'win32' and sys.prefix != sys.base_prefix:
         # Own the interpreter PID, not the venv redirector. Killing only the
@@ -58,7 +58,7 @@ async def cli_wait(operation, phase, timeout=CLI_STARTUP_SECONDS):
         return await asyncio.wait_for(operation, timeout)
     except TimeoutError:
         pytest.fail(f'Sidecar CLI timed out during {phase} after {timeout}s. '
-                    'Close Vinxa/model workloads and retry this test in isolation; no child output is logged.', pytrace=False)
+                    'Close Voxora/model workloads and retry this test in isolation; no child output is logged.', pytrace=False)
 
 
 def transport_server(*args, **kwargs):
@@ -70,12 +70,12 @@ def test_invalid_cli_identity_is_rejected_before_transport_dependencies(monkeypa
     def forbidden():
         raise AssertionError('Invalid launch imported transport dependencies')
     monkeypatch.setattr(server, '_load_transport', forbidden)
-    monkeypatch.setenv('VINXA_SIDECAR_TOKEN', '')
-    monkeypatch.setenv('VINXA_SIDECAR_SESSION_ID', 'private-marker')
-    monkeypatch.setenv('VINXA_SIDECAR_GENERATION', '0')
+    monkeypatch.setenv('VOXORA_SIDECAR_TOKEN', '')
+    monkeypatch.setenv('VOXORA_SIDECAR_SESSION_ID', 'private-marker')
+    monkeypatch.setenv('VOXORA_SIDECAR_GENERATION', '0')
     with pytest.raises(ValueError, match='Invalid sidecar launch'):
         asyncio.run(server.run_from_environment())
-    assert 'VINXA_SIDECAR_TOKEN' not in os.environ
+    assert 'VOXORA_SIDECAR_TOKEN' not in os.environ
 
 
 def test_default_listener_does_not_import_speech_before_authentication(monkeypatch):
@@ -116,7 +116,7 @@ async def authenticated(server, token):
 
 def test_reconfigure_revision_ack_on_authenticated_transport(monkeypatch):
     fingerprint = 'a' * 64
-    monkeypatch.setenv('VINXA_SETTINGS_FINGERPRINT', fingerprint)
+    monkeypatch.setenv('VOXORA_SETTINGS_FINGERPRINT', fingerprint)
     async def run():
         token = secrets.token_hex(32)
         async with transport_server(token, str(uuid.uuid4()), 0) as server:
@@ -333,8 +333,8 @@ def test_oversized_message_transport_limit():
 def test_cli_readiness_actual_process_and_stdout_privacy():
     async def run():
         token, session_id = secrets.token_hex(32), str(uuid.uuid4())
-        environment = {**os.environ, "VINXA_SIDECAR_TOKEN": token,
-                       "VINXA_SIDECAR_SESSION_ID": session_id, "VINXA_SIDECAR_GENERATION": "0"}
+        environment = {**os.environ, "VOXORA_SIDECAR_TOKEN": token,
+                       "VOXORA_SIDECAR_SESSION_ID": session_id, "VOXORA_SIDECAR_GENERATION": "0"}
         process = await cli_process(environment, transport_only=True)
         try:
             line = await cli_wait(process.stdout.readline(), 'listening handshake')
@@ -400,8 +400,8 @@ def test_browser_origin_and_url_credentials_rejected_without_logging(caplog):
 
 def test_startup_failure_has_safe_message_only():
     async def run():
-        environment = {**os.environ, "VINXA_SIDECAR_TOKEN": "", "VINXA_SIDECAR_SESSION_ID": "private-marker",
-                       "VINXA_SIDECAR_GENERATION": "0"}
+        environment = {**os.environ, "VOXORA_SIDECAR_TOKEN": "", "VOXORA_SIDECAR_SESSION_ID": "private-marker",
+                       "VOXORA_SIDECAR_GENERATION": "0"}
         process = await cli_process(environment)
         try:
             stdout, stderr = await cli_wait(process.communicate(), 'invalid-launch rejection')
@@ -420,8 +420,8 @@ def test_missing_packaged_schema_has_no_traceback_or_sensitive_path(tmp_path):
 
     async def run():
         process = await cli_process({**os.environ, "PYTHONPATH": str(tmp_path),
-            "VINXA_SIDECAR_TOKEN": secrets.token_hex(32), "VINXA_SIDECAR_SESSION_ID": str(uuid.uuid4()),
-            "VINXA_SIDECAR_GENERATION": "0"}, cwd=tmp_path)
+            "VOXORA_SIDECAR_TOKEN": secrets.token_hex(32), "VOXORA_SIDECAR_SESSION_ID": str(uuid.uuid4()),
+            "VOXORA_SIDECAR_GENERATION": "0"}, cwd=tmp_path)
         try:
             stdout, stderr = await cli_wait(process.communicate(), 'missing-schema rejection')
             assert process.returncode == 1 and stdout == b""

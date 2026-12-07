@@ -8,7 +8,7 @@ const mocks=vi.hoisted(()=>({
 }))
 vi.mock('electron',()=>({app:{}}))
 vi.mock('./sidecar-manager',()=>({installedSpeechModel:()=>mocks.cached?'cached-base':undefined}))
-vi.mock('./audio/microphone-state',()=>({vinxaMicrophone:{snapshot:()=>({epoch:0}),bind:()=>mocks.offMic}}))
+vi.mock('./audio/microphone-state',()=>({voxoraMicrophone:{snapshot:()=>({epoch:0}),bind:()=>mocks.offMic}}))
 vi.mock('./speech-service',()=>({initializeAppSpeech:mocks.initialize,getAppSpeech:()=>({
   selectedModel:'base',selectedLanguage:'en-hi',configuration:{hotwords:'Navya'},
   manager:{get ready(){return mocks.ready},setMicrophoneState:mocks.setMic},

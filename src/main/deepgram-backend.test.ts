@@ -14,7 +14,7 @@ vi.mock('./speech-connection', () => ({ SpeechConnection: class {
 } }))
 vi.mock('./phase5/speech', () => ({ speechTuning: () => ({ language: 'hinglish', hotwords: 'Navya' }) }))
 vi.mock('./network-guard', () => ({ networkGuard: { authorizeDeepgram: mocks.authorize } }))
-vi.mock('./audio/microphone-state', () => ({ vinxaMicrophone: {
+vi.mock('./audio/microphone-state', () => ({ voxoraMicrophone: {
   snapshot: () => ({ epoch: mocks.micEpoch }),
   permitsEpoch: (epoch: number) => mocks.micAllowed && epoch === mocks.micEpoch,
   setMicMuted: async (muted:boolean) => { if(mocks.micAllowed===!muted)return; mocks.micEpoch++;mocks.micAllowed=!muted;mocks.micListener?.() },
@@ -32,7 +32,7 @@ vi.mock('./deepgram-stream', () => ({ deepgramUrl: () => 'wss://api.deepgram.com
   }
 } }))
 import { createDeepgramBackend } from './deepgram-backend'
-import { vinxaMicrophone } from './audio/microphone-state'
+import { voxoraMicrophone } from './audio/microphone-state'
 const config = { title: 'Cloud', microphoneEnabled: true, systemAudioEnabled: true, microphoneDeviceId: null }
 beforeEach(() => {
   vi.clearAllMocks(); mocks.streams.length = 0
@@ -41,7 +41,7 @@ beforeEach(() => {
   mocks.key.mockReturnValue('private-key')
   for (const method of ['start','stop','resume','abort'] as const) mocks.capture[method].mockResolvedValue(undefined)
 })
-afterEach(async () => { await vinxaMicrophone.setMicMuted(false) })
+afterEach(async () => { await voxoraMicrophone.setMicMuted(false) })
 function events() { return { transcript: vi.fn(), failure: vi.fn(), notice: vi.fn(), levels: vi.fn(), audioFrame: vi.fn().mockResolvedValue(undefined) } }
 it('does not open a socket or device before consent', async () => {
   const backend = createDeepgramBackend()
@@ -131,13 +131,13 @@ it('binds only the microphone cloud stream to the shared mute authority', async 
   await backend.start(config, 'meeting', events())
   try {
     const local = mocks.options.find(options => options.source === 'mic')!, remote = mocks.options.find(options => options.source === 'system')!
-    const old = vinxaMicrophone.snapshot().epoch
+    const old = voxoraMicrophone.snapshot().epoch
     expect(local.permitsMicrophoneEpoch?.(old)).toBe(true)
     expect(remote.permitsMicrophoneEpoch).toBeUndefined()
-    await vinxaMicrophone.setMicMuted(true)
+    await voxoraMicrophone.setMicMuted(true)
     expect(local.permitsMicrophoneEpoch?.(old)).toBe(false)
-    await vinxaMicrophone.setMicMuted(false)
+    await voxoraMicrophone.setMicMuted(false)
     expect(local.permitsMicrophoneEpoch?.(old)).toBe(false)
-    expect(local.permitsMicrophoneEpoch?.(vinxaMicrophone.snapshot().epoch)).toBe(true)
+    expect(local.permitsMicrophoneEpoch?.(voxoraMicrophone.snapshot().epoch)).toBe(true)
   } finally { await backend.stop() }
 })

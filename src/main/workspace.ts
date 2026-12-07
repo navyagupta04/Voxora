@@ -84,9 +84,9 @@ export class WorkspaceService {
       }
     }
     let modelBytes=0
-    const roots=[join(process.env.LOCALAPPDATA??root,'Vinxa','models'),join(process.resourcesPath??root,'models'),process.env.OLLAMA_MODELS||join(homedir(),'.ollama','models')]
+    const roots=[join(process.env.LOCALAPPDATA??root,'Voxora','models'),join(process.resourcesPath??root,'models'),process.env.OLLAMA_MODELS||join(homedir(),'.ollama','models')]
     for(const path of new Set(roots.map(path=>resolve(path))))if(path!==parse(path).root)modelBytes+=await size(path,skipped)
-    const speakers=join(process.env.LOCALAPPDATA??root,'Vinxa','diarization')
+    const speakers=join(process.env.LOCALAPPDATA??root,'Voxora','diarization')
     try{for(const entry of await readdir(speakers))if(entry.endsWith('.onnx'))modelBytes+=await size(join(speakers,entry),skipped)}catch(error){if((error as NodeJS.ErrnoException).code!=='ENOENT')throw error}
     return {audioBytes,databaseBytes,modelBytes,otherBytes,backupBytes,skippedLinks:skipped.links}
   }
@@ -151,7 +151,7 @@ export class WorkspaceService {
     }
     if(this.sweeping||!this.idle())throw new Error('Finish recording and current notes/meeting operations before changing stored data.')
     if(command.action==='restart-speech'){
-      const speech=getAppSpeech();if(!speech)throw new Error('Select Offline mode and restart Vinxa before warming a local speech engine.')
+      const speech=getAppSpeech();if(!speech)throw new Error('Select Offline mode and restart Voxora before warming a local speech engine.')
       await speech.restart();return {message:'Local speech engine restarted.',workspace:await this.inspect(snapshot)}
     }
     if(command.action==='retention-preview'){
@@ -193,8 +193,8 @@ export class WorkspaceService {
     if(command.action==='export-all'){
       const choice=await dialog.showOpenDialog(this.window,{title:'Choose where to export all meeting text',properties:['openDirectory','createDirectory']})
       if(choice.canceled||!choice.filePaths[0])return {message:'Export cancelled.'}
-      if(inside(this.store.userData,choice.filePaths[0]))throw new Error('Choose an export location outside the Vinxa profile.')
-      const directory=join(choice.filePaths[0],'Vinxa-export-'+randomUUID());await mkdir(directory)
+      if(inside(this.store.userData,choice.filePaths[0]))throw new Error('Choose an export location outside the Voxora profile.')
+      const directory=join(choice.filePaths[0],'Voxora-export-'+randomUUID());await mkdir(directory)
       let count=0
       for(const meeting of this.store.list().meetings){
         const detail=this.store.get(meeting.id)
@@ -206,7 +206,7 @@ export class WorkspaceService {
       return {message:`Exported ${count} meetings as Markdown and JSON. Audio, credentials and settings are excluded. Exported copies are not covered by profile encryption.`}
     }
     if(command.action==='reset'){
-      const confirm=await dialog.showMessageBox(this.window,{type:'warning',message:'Reset all Vinxa meeting data and settings?',detail:'This removes meetings, transcripts, notes, credentials, consent records and backups from this profile on next launch. Exported copies remain. This cannot be undone.',buttons:['Cancel','Reset on next launch'],defaultId:0,cancelId:0})
+      const confirm=await dialog.showMessageBox(this.window,{type:'warning',message:'Reset all Voxora meeting data and settings?',detail:'This removes meetings, transcripts, notes, credentials, consent records and backups from this profile on next launch. Exported copies remain. This cannot be undone.',buttons:['Cancel','Reset on next launch'],defaultId:0,cancelId:0})
       if(confirm.response!==1)return {message:'Reset cancelled.'}
       await requestProfileReset(this.store.userData,this.store.list().meetings.map(meeting=>({id:meeting.id,paths:[meeting.microphoneAudioPath,meeting.systemAudioPath]})));return {message:'Reset scheduled. Quit from the tray, then reopen. Managed audio in custom recording folders is included. No files are removed while this session is open.'}
     }

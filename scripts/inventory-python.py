@@ -13,6 +13,6 @@ for distribution in metadata.distributions():
                      'declaredLicense': details.get('License-Expression') or details.get('License'),
                      'homePage': details.get('Home-page')})
 (output / 'python-inventory.json').write_text(json.dumps({'generatedAt': datetime.now(timezone.utc).isoformat(),
-    'format': 'Vinxa dependency inventory v1', 'vulnerabilityAuditPerformed': False,
+    'format': 'Voxora dependency inventory v1', 'vulnerabilityAuditPerformed': False,
     'packages': sorted(packages, key=lambda item: (item['name'] or '').lower())}, indent=2), encoding='utf-8')
 print('Wrote Python dependency metadata inventory. Run a vulnerability audit separately.')

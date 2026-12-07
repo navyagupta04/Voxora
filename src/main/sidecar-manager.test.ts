@@ -164,8 +164,8 @@ describe('sidecar supervisor', () => {
     await test.manager.stop()
   })
   it('starts with explicitly enabled diagnostics after asynchronous directory preparation', async () => {
-    const directory = await mkdtemp(join(tmpdir(), 'vinxa-supervisor-test-'))
-    vi.stubEnv('VINXA_DIAGNOSTICS_DIR', directory)
+    const directory = await mkdtemp(join(tmpdir(), 'voxora-supervisor-test-'))
+    vi.stubEnv('VOXORA_DIAGNOSTICS_DIR', directory)
     const test = setup()
     const start = test.manager.start(test.session)
     void start.catch(() => undefined) // Observe failure even if readiness setup throws.
@@ -175,8 +175,8 @@ describe('sidecar supervisor', () => {
       await start
       expect(test.manager.ready).toBe(true)
       const environment = test.spawnProcess.mock.calls[0][2].env!
-      expect(environment.VINXA_DIAGNOSTICS_PATH).toMatch(/^.+sidecar-.+\.json$/)
-      expect(environment.VINXA_DIAGNOSTICS_PATH!.startsWith(directory)).toBe(true)
+      expect(environment.VOXORA_DIAGNOSTICS_PATH).toMatch(/^.+sidecar-.+\.json$/)
+      expect(environment.VOXORA_DIAGNOSTICS_PATH!.startsWith(directory)).toBe(true)
       await test.manager.stop()
       // The import-time diagnostics singleton must not inherit the user's run
       // folder. Enabling child diagnostics here should not change that singleton.
@@ -197,8 +197,8 @@ describe('sidecar supervisor', () => {
     expect(test.manager.ready).toBe(true)
     const options = test.spawnProcess.mock.calls[0][2] as any
     expect(options.windowsHide).toBe(true)
-    expect(options.env.VINXA_SIDECAR_TOKEN).toMatch(/^[0-9a-f]{64}$/)
-    expect(JSON.stringify(test.spawnProcess.mock.calls[0].slice(0, 2))).not.toContain(options.env.VINXA_SIDECAR_TOKEN)
+    expect(options.env.VOXORA_SIDECAR_TOKEN).toMatch(/^[0-9a-f]{64}$/)
+    expect(JSON.stringify(test.spawnProcess.mock.calls[0].slice(0, 2))).not.toContain(options.env.VOXORA_SIDECAR_TOKEN)
     expect(test.createSocket).toHaveBeenCalledWith('ws://127.0.0.1:12345')
     test.manager.sendFrame('mic', new Uint8Array(3200), { startSample: 0 })
     const frame = test.sockets[0].messages.find((m) => m instanceof Uint8Array) as Uint8Array

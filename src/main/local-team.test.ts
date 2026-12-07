@@ -9,7 +9,7 @@ import { installLocalTeam } from './local-team'
 const ipc=vi.hoisted(()=>({handle:vi.fn(),removeHandler:vi.fn()}))
 vi.mock('electron',()=>({ipcMain:ipc}))
 it('extracts finalized live captions once and pins the reviewer to the recording account',async()=>{
-  const folder=mkdtempSync(join(tmpdir(),'vinxa-team-live-')),frame={}
+  const folder=mkdtempSync(join(tmpdir(),'voxora-team-live-')),frame={}
   let listener=()=>{}
   const snapshot={sessionId:null as string|null,config:{title:'Live test'},segments:[] as {id:string;isFinal:boolean;text:string}[]}
   let state='idle'

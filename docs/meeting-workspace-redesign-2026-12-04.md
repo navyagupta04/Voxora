@@ -1,7 +1,7 @@
 # Meeting workspace redesign — December 4, 2026
 
 Implemented in the existing Electron renderer, using the supplied handoff in
-`D:/Downloads/Vinxa_Design_Handoff/vinxa-redesign/`. The requested
+`D:/Downloads/Voxora_Design_Handoff/voxora-redesign/`. The requested
 `design-reference/` directory was not present. The handoff prompt/spec and all
 accompanying HTML/CSS were used as references, not shipped as application code.
 
@@ -61,9 +61,9 @@ Executed successfully:
 - `pnpm smoke:phase4`: full-text/citation navigation, real Markdown/PDF export,
   HTTP/HTTPS blocking, native-dialog cancel/confirm deletion, recovery, and deletion
   residue checks.
-- `pnpm smoke:intelligence` with `VINXA_SMOKE_IN_PROCESS_HTTP=1`: five document tabs,
+- `pnpm smoke:intelligence` with `VOXORA_SMOKE_IN_PROCESS_HTTP=1`: five document tabs,
   manual edits, review filters, generation through a local mock provider, edit
-  preservation, overwrite cancel/confirm, undo, clipboard/export parity, Ask Vinxa,
+  preservation, overwrite cancel/confirm, undo, clipboard/export parity, Ask Voxora,
   citation navigation and persistence. This uses an isolated mock port and does not
   replace an installed Ollama service.
 - `pnpm smoke:ui`: existing demo navigation, settings/help, consent, pause/resume,

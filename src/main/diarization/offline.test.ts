@@ -10,7 +10,7 @@ import { clusterTurns, refineSpeakers } from './refine'
 import { alignRefinedTranscript } from './aligned-transcript'
 const fake=vi.hoisted(()=>({model:'',run:vi.fn()}))
 vi.mock('./offline',async importOriginal=>({ ...await importOriginal<typeof import('./offline')>(),
-  offlineRuntime:()=>({env:{VINXA_DIARIZATION_SEGMENTATION:fake.model,VINXA_DIARIZATION_EMBEDDING:fake.model}}),
+  offlineRuntime:()=>({env:{VOXORA_DIARIZATION_SEGMENTATION:fake.model,VOXORA_DIARIZATION_EMBEDDING:fake.model}}),
   runOfflineDiarization:fake.run }))
 const vector=(axis:number)=>Array.from({length:32},(_,i)=>Number(i===axis))
 afterEach(()=>vi.clearAllMocks())
@@ -29,7 +29,7 @@ it('keeps returning cluster identities and names, without conflating distinct sa
 })
 
 it('segments within one transcript row, aligns saved words, preserves corrections and supports undo',async()=>{
-  const folder=mkdtempSync(join(tmpdir(),'vinxa-offline-')),store=new MeetingStore(folder),id=randomUUID()
+  const folder=mkdtempSync(join(tmpdir(),'voxora-offline-')),store=new MeetingStore(folder),id=randomUUID()
   try {
     store.create(id,{title:'Speakers',microphoneEnabled:false,systemAudioEnabled:true,microphoneDeviceId:null},0)
     const data=new DiarizationStore(store,id);data.start('isolated')

@@ -6,8 +6,8 @@ const { tmpdir } = require('node:os')
 async function run() {
   const env = {
     ...process.env,
-    VINXA_BACKEND: 'demo',
-    VINXA_SMOKE_USER_DATA: mkdtempSync(join(tmpdir(), 'vinxa-actions-'))
+    VOXORA_BACKEND: 'demo',
+    VOXORA_SMOKE_USER_DATA: mkdtempSync(join(tmpdir(), 'voxora-actions-'))
   }
   delete env.ELECTRON_RUN_AS_NODE
   delete env.ELECTRON_RENDERER_URL

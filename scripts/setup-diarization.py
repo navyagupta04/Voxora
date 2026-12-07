@@ -20,7 +20,7 @@ URL = 'https://github.com/k2-fsa/sherpa-onnx/releases/download/speaker-recongiti
 
 
 def main():
-    destination = Path(os.environ['LOCALAPPDATA']) / 'Vinxa' / 'diarization'
+    destination = Path(os.environ['LOCALAPPDATA']) / 'Voxora' / 'diarization'
     packages = destination / 'packages'
     destination.mkdir(parents=True, exist_ok=True)
     # Dependencies already present in the speech env are read-only. The two new
@@ -50,7 +50,7 @@ def main():
     config = {'python': getattr(sys, '_base_executable', sys.executable),
               'pythonPath': str(packages), 'model': str(model), 'sourceRoot':str(source), 'vad':str(vad)}
     # Probe only the new worker imports, never the transcription engine.
-    env = {**os.environ, 'PYTHONPATH': config['pythonPath'], 'PYTHONNOUSERSITE': '1','VINXA_LIVE_DIARIZATION_VAD':str(vad)}
+    env = {**os.environ, 'PYTHONPATH': config['pythonPath'], 'PYTHONNOUSERSITE': '1','VOXORA_LIVE_DIARIZATION_VAD':str(vad)}
     subprocess.run([config['python'], '-c', 'import sherpa_onnx,numpy,onnxruntime; from sidecar.live_diarization import local_scorer; local_scorer()'],
                    cwd=source, env=env, check=True)
     (destination / 'runtime.json').write_text(json.dumps(config, indent=2), encoding='utf8')

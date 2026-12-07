@@ -2,7 +2,7 @@ async function waitForSnapshot(page, predicate, timeout = 30000) {
   const deadline = Date.now() + timeout
   let latest
   while (Date.now() < deadline) {
-    latest = await page.evaluate(() => window.vinxaPhase2.snapshot())
+    latest = await page.evaluate(() => window.voxoraPhase2.snapshot())
     if (predicate(latest)) return latest
     await new Promise((resolve) => setTimeout(resolve, 100))
   }

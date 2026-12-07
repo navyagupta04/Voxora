@@ -62,7 +62,7 @@ option if measured provisional delay still fails the target.
 
 ## User-run checks
 
-Quit Vinxa from the tray and run these separately, stopping on failure:
+Quit Voxora from the tray and run these separately, stopping on failure:
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest sidecar harness -q
@@ -72,7 +72,7 @@ pnpm test
 Then start the current saved small/Hinglish setup with fresh diagnostics:
 
 ```powershell
-$env:VINXA_DIAGNOSTICS_DIR = Join-Path $env:TEMP ('vinxa-benchmark-' + [guid]::NewGuid())
+$env:VOXORA_DIAGNOSTICS_DIR = Join-Path $env:TEMP ('voxora-benchmark-' + [guid]::NewGuid())
 pnpm dev
 ```
 
@@ -84,7 +84,7 @@ saved final transcript and newer provisional rows are replaced correctly.
 After Stop and Quit, run:
 
 ```powershell
-node scripts/report-transcript-latency.cjs "$env:VINXA_DIAGNOSTICS_DIR"
+node scripts/report-transcript-latency.cjs "$env:VOXORA_DIAGNOSTICS_DIR"
 ```
 
 `backlogPreviewsProcessed > 0` shows the new scheduling path ran; it does not

@@ -70,9 +70,9 @@ class TextInference:
 
 
 def model_cache(path: str | Path | None = None) -> Path:
-    configured = path or os.environ.get("VINXA_MODEL_DIR")
+    configured = path or os.environ.get("VOXORA_MODEL_DIR")
     base = Path(os.environ.get("LOCALAPPDATA", Path.home() / ".cache"))
-    target = Path(configured) if configured else base / "Vinxa" / "models"
+    target = Path(configured) if configured else base / "Voxora" / "models"
     target = target.expanduser().resolve()
     repository = Path(__file__).resolve().parents[1]
     if target == repository or repository in target.parents:
@@ -94,11 +94,11 @@ class SpeechEngine:
         self.compute_type = compute_type
         self.cache_dir = model_cache(cache_dir)
         self.cpu_threads = cpu_threads
-        self.encoder_context_seconds = float(os.environ.get('VINXA_ENCODER_CONTEXT_SECONDS', '6'))
+        self.encoder_context_seconds = float(os.environ.get('VOXORA_ENCODER_CONTEXT_SECONDS', '6'))
         context_frames(1, self.encoder_context_seconds)  # Validate before loading native code.
         # Short, optional vocabulary hints, never transcript substitutions.
         # Keep personal names out of logs and bound decoder prompt overhead.
-        hints = os.environ.get('VINXA_SPEECH_HOTWORDS', '') if hotwords is None else hotwords
+        hints = os.environ.get('VOXORA_SPEECH_HOTWORDS', '') if hotwords is None else hotwords
         if not isinstance(hints, str) or len(hints) > 200 or '\x00' in hints:
             raise ValueError('Speech vocabulary hints must contain at most 200 characters')
         self.hotwords = ' '.join(hints.split()) or None
@@ -322,7 +322,7 @@ class SpeechEngine:
                                                max_length=len(prompt) + 2, suppress_blank=True)
                     # Known synthetic token forces the same word alignment path
                     # even if native generation on silence returns no words.
-                    if os.environ.get('VINXA_LIVE_TEXT_ONLY') != '1':
+                    if os.environ.get('VOXORA_LIVE_TEXT_ONLY') != '1':
                         self._model.find_alignment(tokenizer, [tokenizer.encode(' hello')], encoded, num_frames=600)
             except Exception as error:
                 raise SpeechEngineError('WARMUP_FAILED', 'Speech encoder, decoder or alignment warmup failed') from error

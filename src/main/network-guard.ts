@@ -31,7 +31,7 @@ export class NetworkGuard {
     [...url.searchParams.keys()].length===1&&url.searchParams.has('after_id')&&/^[a-zA-Z0-9_.:-]{1,160}$/.test(url.searchParams.get('after_id')??'')
    if(!allowed||url.username||url.password||(url.search&&!catalogCursor)||url.hash){
     this.counters.blocked++;try{this.persist?.(this.status())}catch{/* Request remains blocked. */}
-    throw new Error('AI provider request blocked by Vinxa privacy settings.')
+    throw new Error('AI provider request blocked by Voxora privacy settings.')
    }
    if(provider!=='ollama'){
     this.counters.allowedCloud++
@@ -73,7 +73,7 @@ export class NetworkGuard {
  }
  async fetch(input:Parameters<typeof fetch>[0],init?:RequestInit):Promise<Response>{
   const url=typeof input==='string'?input:input instanceof URL?input.toString():input.url
-  if(!this.allow(url,true))throw new Error('External request blocked by Vinxa privacy settings.')
+  if(!this.allow(url,true))throw new Error('External request blocked by Voxora privacy settings.')
   return fetch(input,{...init,redirect:'error'})
  }
 }

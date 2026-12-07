@@ -37,7 +37,7 @@ not prove two-stream latency, accuracy, or Phase 2 readiness.
 The exact metrics, every run, sample hash and model identifiers are in
 [phase1-benchmark-results.json](phase1-benchmark-results.json). Model cache defaults
 to the user's local application data directory, outside the repository, and can
-be changed with VINXA_MODEL_DIR or --cache-dir.
+be changed with VOXORA_MODEL_DIR or --cache-dir.
 
 ## Sample and method
 

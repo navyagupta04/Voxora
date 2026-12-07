@@ -37,9 +37,9 @@ beforeEach(() => {
   fake.captureStop.mockResolvedValue(undefined)
   fake.capture.mockResolvedValue({ stop: fake.captureStop })
   fake.installPhase2.mockReturnValue(fake.disposePhase2)
-  vi.stubEnv('VINXA_CAPTURE_TEST', '')
-  vi.stubEnv('VINXA_BACKEND', 'local')
-  vi.stubEnv('VINXA_CAPTURE_SPEECH', '')
+  vi.stubEnv('VOXORA_CAPTURE_TEST', '')
+  vi.stubEnv('VOXORA_BACKEND', 'local')
+  vi.stubEnv('VOXORA_CAPTURE_SPEECH', '')
 })
 afterEach(() => { vi.unstubAllEnvs(); vi.restoreAllMocks() })
 
@@ -70,7 +70,7 @@ it('initializes speech and controls, cleans up UI once, and awaits speech shutdo
 })
 
 it('shuts down speech even if diagnostic capture cleanup fails', async () => {
-  vi.stubEnv('VINXA_CAPTURE_TEST', 'both')
+  vi.stubEnv('VOXORA_CAPTURE_TEST', 'both')
   fake.captureStop.mockRejectedValue(new Error('Capture cleanup failed'))
   const logged = vi.spyOn(console, 'error').mockImplementation(() => {})
   await import('./index')
@@ -104,7 +104,7 @@ it('awaits UI capture disposal before shutting down the speech process', async (
 })
 
 it('keeps the explicitly selected demo independent of Python warm-up', async () => {
-  vi.stubEnv('VINXA_BACKEND', 'demo')
+  vi.stubEnv('VOXORA_BACKEND', 'demo')
   await import('./index')
   await vi.waitFor(() => expect(fake.installPhase2).toHaveBeenCalledOnce())
   expect(fake.initialize).not.toHaveBeenCalled()

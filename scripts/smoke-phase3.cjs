@@ -9,7 +9,7 @@ const { MeetingStore } = require('../src/main/db/repository.ts')
 const { MeetingAudioSpool } = require('../src/main/audio/spool.ts')
 const { addBookmark } = require('../src/main/phase5/data.ts')
 async function main() {
-  const profile = mkdtempSync(join(tmpdir(), 'vinxa-phase3-ui-'))
+  const profile = mkdtempSync(join(tmpdir(), 'voxora-phase3-ui-'))
   const artifacts = resolve('release/phase3-ui')
   mkdirSync(artifacts,{recursive:true})
   const report = { passed:false, profile, realSQLite:true, realElectron:true, notes:'Seeded fixture, not a live model response', errors:[] }
@@ -34,8 +34,8 @@ async function main() {
     actionItems:[{task:'Run tests',owner:'You',due:'tomorrow',status:'pending'}]},'fixture','mock')
   store.close()
   writeFileSync(join(profile,'phase2-hotkeys.json'),JSON.stringify({start:'Ctrl+Alt+7',pause:'Ctrl+Alt+8',stop:'Ctrl+Alt+9'}))
-  const env = {...process.env,VINXA_BACKEND:'local',VINXA_SMOKE_USER_DATA:profile,VINXA_SIDECAR_SOURCE:resolve('.'),HF_HUB_OFFLINE:'1'}
-  for(const key of ['ELECTRON_RUN_AS_NODE','ELECTRON_RENDERER_URL','VINXA_CAPTURE_TEST']) delete env[key]
+  const env = {...process.env,VOXORA_BACKEND:'local',VOXORA_SMOKE_USER_DATA:profile,VOXORA_SIDECAR_SOURCE:resolve('.'),HF_HUB_OFFLINE:'1'}
+  for(const key of ['ELECTRON_RUN_AS_NODE','ELECTRON_RENDERER_URL','VOXORA_CAPTURE_TEST']) delete env[key]
   const launch = () => _electron.launch({executablePath:require('electron'),args:[resolve('.')],env,timeout:30000})
   let desktop
   try {
@@ -44,7 +44,7 @@ async function main() {
     page.on('pageerror',error=>report.errors.push(error.message))
     // Exercise the real Phase 2 -> tools bridge. A SessionController snapshot
     // alone lacks engine/shortcut fields and previously broke workspace tools.
-    const workspace=await page.evaluate(()=>window.vinxaPhase5.request({type:'workspace',request:{action:'inspect'}}))
+    const workspace=await page.evaluate(()=>window.voxoraPhase5.request({type:'workspace',request:{action:'inspect'}}))
     assert.equal(workspace.workspace.totalMeetings,1)
     assert.equal(typeof workspace.workspace.readiness.speechReady,'boolean')
     assert.ok(Array.isArray(JSON.parse(workspace.workspace.diagnostics).registeredShortcuts))
@@ -73,7 +73,7 @@ async function main() {
     await page.getByRole('textbox',{name:'Name for Speaker 1',exact:true}).locator('..').locator('..').getByRole('button',{name:'Save name'}).click()
     await page.getByRole('tab',{name:'Actions',exact:true}).click()
     await page.getByRole('checkbox',{name:'Run tests'}).click()
-    await page.waitForFunction(async()=> (await window.vinxaMeetings.list()).stats.pendingActions===0)
+    await page.waitForFunction(async()=> (await window.voxoraMeetings.list()).stats.pendingActions===0)
     assert.equal(await page.getByRole('checkbox',{name:'Run tests'}).isChecked(),true)
     await page.locator('.saved-transcript').getByText('Client',{exact:true}).waitFor()
     await page.locator('.saved-transcript').getByText('I will run the tests tomorrow.',{exact:false}).waitFor()
@@ -132,7 +132,7 @@ async function main() {
     assert.equal(await page.getByRole('combobox',{name:'AI provider',exact:true}).count(),1)
     await page.getByRole('button',{name:'Save notes settings',exact:true}).click()
     await page.getByText('Notes settings saved.',{exact:true}).waitFor()
-    const privacy = await page.evaluate(()=>window.vinxaMeetings.settings())
+    const privacy = await page.evaluate(()=>window.voxoraMeetings.settings())
     assert.equal(privacy.cloudEnabled,false)
     assert.equal(privacy.provider,'ollama')
     await desktop.close(); desktop=undefined
@@ -142,7 +142,7 @@ async function main() {
     await page.getByRole('heading',{name:'Renamed acceptance meeting',exact:true}).waitFor()
     await page.getByRole('button',{name:'Open meeting',exact:true}).click()
     await page.getByText('The beta will be reviewed.',{exact:true}).waitFor()
-    const saved = await page.evaluate(id=>window.vinxaMeetings.get(id),id)
+    const saved = await page.evaluate(id=>window.voxoraMeetings.get(id),id)
     assert.equal(saved.actions[0].status,'done')
     assert.equal(saved.speakers.remote,'Client')
     assert.equal(saved.transcript[0].source,'system')
@@ -154,7 +154,7 @@ async function main() {
     await processing.getByText(/configured Ollama model is missing|Ollama is unavailable/).waitFor({timeout:15000})
     assert.equal(await processing.getAttribute('aria-busy'),'false')
     assert.equal(await processing.locator('.loading-spinner').count(),0)
-    const unavailable=await page.evaluate(id=>window.vinxaMeetings.get(id),id)
+    const unavailable=await page.evaluate(id=>window.voxoraMeetings.get(id),id)
     assert.equal(unavailable.meeting.notesStatus,'completed')
     assert.match(unavailable.meeting.notesMessage,/Previous notes retained/)
     assert.equal(unavailable.insights.summary,saved.insights.summary)

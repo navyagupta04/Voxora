@@ -7,12 +7,12 @@ vi.mock('node:fs', () => ({ existsSync: (path: string) => fake.paths.has(path), 
 import { resolveSidecarRuntime } from './sidecar-manager'
 
 const resources = resolve('runtime-fixture')
-const executable = join(resources, 'sidecar', process.platform === 'win32' ? 'vinxa-sidecar.exe' : 'vinxa-sidecar')
+const executable = join(resources, 'sidecar', process.platform === 'win32' ? 'voxora-sidecar.exe' : 'voxora-sidecar')
 const modelPath = join(resources, 'sidecar', 'models', 'base.en')
 beforeEach(() => {
   fake.paths.clear()
-  vi.stubEnv('VINXA_SPEECH_MODEL', 'base.en')
-  vi.stubEnv('VINXA_SPEECH_MODEL_PATH', '')
+  vi.stubEnv('VOXORA_SPEECH_MODEL', 'base.en')
+  vi.stubEnv('VOXORA_SPEECH_MODEL_PATH', '')
 })
 afterEach(() => vi.unstubAllEnvs())
 
@@ -22,15 +22,15 @@ describe('bundled speech runtime resolution', () => {
     fake.paths.add(join(modelPath, 'model.bin'))
     const runtime = resolveSidecarRuntime({ appPath: resolve('app.asar'), resourcesPath: resources, packaged: true })
     expect(runtime).toMatchObject({ command: executable, args: [], env: {
-      HF_HUB_OFFLINE: '1', TRANSFORMERS_OFFLINE: '1', VINXA_SPEECH_MODEL_PATH: modelPath
+      HF_HUB_OFFLINE: '1', TRANSFORMERS_OFFLINE: '1', VOXORA_SPEECH_MODEL_PATH: modelPath
     } })
   })
 
   it('preserves an explicit model-path override', () => {
     fake.paths.add(executable)
     fake.paths.add(join(modelPath, 'model.bin'))
-    vi.stubEnv('VINXA_SPEECH_MODEL_PATH', resolve('external-model'))
+    vi.stubEnv('VOXORA_SPEECH_MODEL_PATH', resolve('external-model'))
     const runtime = resolveSidecarRuntime({ appPath: resolve('app.asar'), resourcesPath: resources, packaged: true })
-    expect(runtime.env).not.toHaveProperty('VINXA_SPEECH_MODEL_PATH')
+    expect(runtime.env).not.toHaveProperty('VOXORA_SPEECH_MODEL_PATH')
   })
 })

@@ -1,4 +1,4 @@
-"""Offline small-model trial on a completed Vinxa meeting; never updates the app."""
+"""Offline small-model trial on a completed Voxora meeting; never updates the app."""
 import argparse
 from contextlib import closing
 import json
@@ -56,7 +56,7 @@ def wav_info(path):
     """Validate and identify exact digital silence without loading a model."""
     with wave.open(str(path), 'rb') as audio:
         if (audio.getframerate(), audio.getnchannels(), audio.getsampwidth(), audio.getcomptype()) != (16000, 1, 2, 'NONE'):
-            raise ValueError('Expected Vinxa 16 kHz mono PCM WAV files.')
+            raise ValueError('Expected Voxora 16 kHz mono PCM WAV files.')
         frames = audio.getnframes()
         total = 0
         nonzero = False
@@ -79,7 +79,7 @@ def run_trial(profile, selector, output, *, threads=4, beam=1, compare_beams=Fal
               engine_factory=SpeechEngine, detector=speech_spans):
     profile, output = Path(profile).resolve(), Path(output).resolve()
     if output.is_relative_to(profile):
-        raise ValueError('Choose an output directory outside the Vinxa profile.')
+        raise ValueError('Choose an output directory outside the Voxora profile.')
     if output.exists():
         raise ValueError('Output directory already exists; choose a new one.')
     if not 1 <= threads <= 16 or not 1 <= beam <= 5:
@@ -164,8 +164,8 @@ def run_trial(profile, selector, output, *, threads=4, beam=1, compare_beams=Fal
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--meeting', required=True, help='Meeting ID, or latest for the most recent meeting')
-    parser.add_argument('--profile', type=Path, default=Path(os.environ.get('APPDATA', Path.home())) / 'vinxa-desktop')
-    parser.add_argument('--output', type=Path, default=Path(tempfile.gettempdir()) / f'vinxa-base-small-trial-{uuid4().hex}')
+    parser.add_argument('--profile', type=Path, default=Path(os.environ.get('APPDATA', Path.home())) / 'voxora-desktop')
+    parser.add_argument('--output', type=Path, default=Path(tempfile.gettempdir()) / f'voxora-base-small-trial-{uuid4().hex}')
     parser.add_argument('--threads', type=int, default=4)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument('--beam', type=int, default=1, choices=range(1, 6))

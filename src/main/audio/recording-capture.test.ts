@@ -40,13 +40,13 @@ vi.mock('electron', () => ({
 
 import { RecordingCapture } from './recording-capture'
 import { browserTab } from './browser-tab'
-import { vinxaMicrophone } from './microphone-state'
+import { voxoraMicrophone } from './microphone-state'
 import { watchWindowsDefaultOutput } from './windows-output-monitor'
 let capture: RecordingCapture | undefined
 afterEach(async () => {
   await capture?.abort()
   browserTab.close()
-  await vinxaMicrophone.setMicMuted(false)
+  await voxoraMicrophone.setMicMuted(false)
   capture = undefined
   fake.handlers.clear(); fake.windows.length = 0; fake.changed = undefined
   vi.clearAllMocks(); vi.unstubAllEnvs()
@@ -96,12 +96,12 @@ describe('production capture coordinator', () => {
     expect(signal?.aborted).toBe(true)
   })
   it('marks any microphone failure unavailable without changing mute choice or ending Remote', async () => {
-    await vinxaMicrophone.setMicMuted(true)
+    await voxoraMicrophone.setMicMuted(true)
     const frame = vi.fn(), failure = vi.fn(), notice = vi.fn()
     capture = new RecordingCapture(frame, vi.fn(), failure, { notice, sourceLost: vi.fn() })
     await capture.start({ title: 'Device failure', microphoneEnabled: true, systemAudioEnabled: true, microphoneDeviceId: null })
     await fake.handlers.get(ipcChannels.captureFinished)!({ senderFrame: fake.windows[0].frame }, { error: 'Microphone startup failed', paddedSamples: 0 })
-    expect(vinxaMicrophone.snapshot()).toMatchObject({ micMuted: true, micCaptureAvailable: false, recordingActive: true })
+    expect(voxoraMicrophone.snapshot()).toMatchObject({ micMuted: true, micCaptureAvailable: false, recordingActive: true })
     const remote = new ArrayBuffer(3201); new Uint8Array(remote)[0] = 1
     fake.handlers.get(ipcChannels.captureFrame)!({ senderFrame: fake.windows[1].frame }, remote,
       { sequence: 0, startSample: 1600, sampleCount: 1600, captureTimeMs: 100, captureErrorMs: 1, captureKind: 'render-estimate' })
@@ -112,18 +112,18 @@ describe('production capture coordinator', () => {
     const frame = vi.fn()
     capture = new RecordingCapture(frame, vi.fn(), vi.fn())
     await capture.start({ title: 'Mute', microphoneEnabled: true, systemAudioEnabled: true, microphoneDeviceId: null })
-    const old = vinxaMicrophone.snapshot().epoch
-    const deliver = (source: number, sequence: number, startSample: number, epoch = vinxaMicrophone.snapshot().epoch) => {
+    const old = voxoraMicrophone.snapshot().epoch
+    const deliver = (source: number, sequence: number, startSample: number, epoch = voxoraMicrophone.snapshot().epoch) => {
       const pcm = new ArrayBuffer(3201); new Uint8Array(pcm)[0] = source
       return fake.handlers.get(ipcChannels.captureFrame)!({ senderFrame: fake.windows[source].frame }, pcm,
         { micEpoch: epoch, sequence, startSample, sampleCount: 1600, captureTimeMs: startSample / 16, captureErrorMs: 1, captureKind: 'render-estimate' })
     }
     deliver(0, 0, 0)
-    await vinxaMicrophone.setMicMuted(true)
+    await voxoraMicrophone.setMicMuted(true)
     deliver(0, 1, 1600, old); deliver(0, 0, 3200)
     deliver(1, 0, 0)
     expect(frame.mock.calls.map(call => call[0])).toEqual(['mic', 'system'])
-    await vinxaMicrophone.setMicMuted(false)
+    await voxoraMicrophone.setMicMuted(false)
     deliver(0, 1, 4800, old); deliver(0, 0, 6400)
     expect(frame.mock.calls.map(call => [call[0], call[2].startSample])).toEqual([['mic', 0], ['system', 0], ['mic', 6400]])
     await capture.stop()
@@ -223,7 +223,7 @@ describe('production capture coordinator', () => {
     await capture.start({ title: 'Meeting', microphoneEnabled: true, systemAudioEnabled: false, microphoneDeviceId: null }, 100)
     const sender = { senderFrame: fake.windows[0].frame }
     const deliver = (sequence: number, startSample: number) => fake.handlers.get(ipcChannels.captureFrame)!(
-      sender, new ArrayBuffer(3201), { micEpoch: vinxaMicrophone.snapshot().epoch, sequence, startSample, captureTimeMs: 100 + startSample / 16,
+      sender, new ArrayBuffer(3201), { micEpoch: voxoraMicrophone.snapshot().epoch, sequence, startSample, captureTimeMs: 100 + startSample / 16,
         captureErrorMs: 1, sampleCount: 1600, captureKind: 'render-estimate' })
     deliver(0, 0)
     deliver(1, 16000)
@@ -243,7 +243,7 @@ describe('production capture coordinator', () => {
       const sender = { senderFrame: fake.windows[cycle].frame }
       expect(fake.handlers.get(ipcChannels.captureClock)!(sender, 10).sessionStartMs).toBe(100)
       fake.handlers.get(ipcChannels.captureFrame)!(sender, new ArrayBuffer(3201), {
-        micEpoch: vinxaMicrophone.snapshot().epoch, sequence: 0, startSample: cycle * 32000, captureTimeMs: 100 + cycle * 2000,
+        micEpoch: voxoraMicrophone.snapshot().epoch, sequence: 0, startSample: cycle * 32000, captureTimeMs: 100 + cycle * 2000,
         captureErrorMs: 1, sampleCount: 1600, captureKind: 'render-estimate'
       })
       await capture.stop()
@@ -259,7 +259,7 @@ describe('production capture coordinator', () => {
   })
   it('binds measured PCM to its source, preserves the epoch across resume, and rejects old senders', async () => {
     vi.stubEnv('ELECTRON_RENDERER_URL', '')
-    vi.stubEnv('VINXA_MIC_GAIN', '0.75')
+    vi.stubEnv('VOXORA_MIC_GAIN', '0.75')
     const frame = vi.fn()
     capture = new RecordingCapture(frame, vi.fn(), vi.fn())
     expect(fake.windows).toHaveLength(0)
@@ -268,7 +268,7 @@ describe('production capture coordinator', () => {
     const epoch = fake.handlers.get(ipcChannels.captureClock)!(sender, 10).sessionStartMs
     expect(fake.windows[0].loadFile.mock.calls[0][1].query.microphoneDeviceId).toBe('selected')
     const mic = new ArrayBuffer(3201)
-    const metadata = { micEpoch: vinxaMicrophone.snapshot().epoch, sequence: 0, startSample: 0, captureTimeMs: 10, captureErrorMs: 1, sampleCount: 1600, captureKind: 'render-estimate' }
+    const metadata = { micEpoch: voxoraMicrophone.snapshot().epoch, sequence: 0, startSample: 0, captureTimeMs: 10, captureErrorMs: 1, sampleCount: 1600, captureKind: 'render-estimate' }
     fake.handlers.get(ipcChannels.captureFrame)!(sender, mic, metadata)
     expect(frame.mock.calls[0][1]).toHaveLength(3200)
     expect(() => fake.handlers.get(ipcChannels.captureFrame)!(sender, mic, metadata)).toThrow('continuity')

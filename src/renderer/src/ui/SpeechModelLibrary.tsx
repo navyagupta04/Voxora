@@ -19,7 +19,7 @@ export function SpeechModelLibrary({ onModelsChange }: { onModelsChange(models: 
     let active = true, timer: ReturnType<typeof setTimeout>
     async function poll() {
       try {
-        const result = await window.vinxaPhase5.request({ type: 'speech-model-status' })
+        const result = await window.voxoraPhase5.request({ type: 'speech-model-status' })
         if (active) { setState(result); if (result.speechModels) callback.current(result.speechModels) }
       } catch { if (active) setError('Model availability could not be refreshed. Reopen Settings to retry.') }
       finally { if (active) timer = setTimeout(() => void poll(), 1200) }
@@ -31,7 +31,7 @@ export function SpeechModelLibrary({ onModelsChange }: { onModelsChange(models: 
   async function run(model?: typeof models[number]['id']) {
     setBusy(true); setError('')
     try {
-      const result = await window.vinxaPhase5.request(model ? { type: 'speech-model-install', model } : { type: 'speech-model-cancel' })
+      const result = await window.voxoraPhase5.request(model ? { type: 'speech-model-install', model } : { type: 'speech-model-cancel' })
       setState(previous => ({ ...previous, ...result }))
     } catch (reason) { setError(reason instanceof Error ? reason.message.replace(/^Error invoking remote method '[^']+': Error: /, '') : 'Model installation could not start.') }
     finally { setBusy(false) }

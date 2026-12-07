@@ -17,7 +17,7 @@ async function start(message) {
     run.context = new AudioContext()
     await run.context.audioWorklet.addModule('pcm-worklet.js')
     const source = run.context.createMediaStreamSource(run.stream)
-    run.node = new AudioWorkletNode(run.context, 'vinxa-tab-pcm')
+    run.node = new AudioWorkletNode(run.context, 'voxora-tab-pcm')
     source.connect(run.node); run.node.connect(run.context.destination)
     // tabCapture suppresses normal tab playback; restore it for the attendee.
     source.connect(run.context.destination)
@@ -28,7 +28,7 @@ async function start(message) {
       run.chain = run.chain.then(async () => {
         if (current !== run) return
         const response = await fetch(url.origin + '/audio', { method: 'POST', headers: { ...headers, 'Content-Type': 'application/octet-stream', 'X-Session': message.session, 'X-Sequence': String(sequence) }, body: event.data, signal: run.abort.signal })
-        if (!response.ok) throw Error('Vinxa is no longer accepting this tab.')
+        if (!response.ok) throw Error('Voxora is no longer accepting this tab.')
       }).catch(() => { if (current === run) void stop() }).finally(() => { run.pending-- })
     }
     run.stream.getAudioTracks()[0].onended = () => { if (current === run) void stop() }

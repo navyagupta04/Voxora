@@ -22,7 +22,7 @@ def acquire(url, checksum):
 
 
 def install(destination=None):
-    destination = Path(destination or Path(os.environ['LOCALAPPDATA']) / 'Vinxa' / 'diarization')
+    destination = Path(destination or Path(os.environ['LOCALAPPDATA']) / 'Voxora' / 'diarization')
     destination.mkdir(parents=True, exist_ok=True)
     embedding = destination / EMBEDDING
     if not embedding.is_file() or hashlib.sha256(embedding.read_bytes()).hexdigest() != EMBEDDING_SHA:

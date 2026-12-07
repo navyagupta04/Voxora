@@ -15,5 +15,5 @@ if(existsSync(pnpm))for(const entry of readdirSync(pnpm)){
  }
 }
 mkdirSync(output,{recursive:true})
-writeFileSync(join(output,'node-inventory.json'),JSON.stringify({generatedAt:new Date().toISOString(),format:'Vinxa dependency inventory v1',vulnerabilityAuditPerformed:false,packages:packages.sort((a,b)=>String(a.name).localeCompare(String(b.name)))},null,2))
+writeFileSync(join(output,'node-inventory.json'),JSON.stringify({generatedAt:new Date().toISOString(),format:'Voxora dependency inventory v1',vulnerabilityAuditPerformed:false,packages:packages.sort((a,b)=>String(a.name).localeCompare(String(b.name)))},null,2))
 console.log(`Wrote inventory for ${packages.length} installed Node package versions to release/dependency-review. Review missing licenses; run pnpm audit separately.`)

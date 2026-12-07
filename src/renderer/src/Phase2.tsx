@@ -18,7 +18,7 @@ import { AudioCard, ModeBadge, SessionControls, ShortcutHints, StatusBadge } fro
 import { useDuration, useSession } from './ui/session'
 import type { CommandHandler } from './ui/session'
 import { MicrophoneControl } from './ui/MicrophoneControl'
-import { AskVinxaPage } from './ui/AskVinxa'
+import { AskVoxoraPage } from './ui/AskVoxora'
 
 function CopyLines({ snapshot, command }: { snapshot: Phase2Snapshot; command: CommandHandler }) {
   const [copied, setCopied] = useState(false)
@@ -57,7 +57,7 @@ function Overlay({
       <header className="overlay-drag">
         <span className="overlay-brand">
           <Icon name="wave" />
-          <strong>Vinxa</strong>
+          <strong>Voxora</strong>
         </span>
         <ModeBadge snapshot={snapshot} />
         <StatusBadge snapshot={snapshot} />
@@ -141,8 +141,8 @@ function Dashboard({
   useEffect(()=>{
     if(snapshot.state!=='completed'||!snapshot.sessionId){setSavedMeeting(null);return}
     let active=true
-    const refresh=async()=>{try{const result=await window.vinxaMeetings.list();if(active)setSavedMeeting(result.meetings.find(meeting=>meeting.id===snapshot.sessionId)??null)}catch{if(active)setSavedMeeting(null)}}
-    void refresh();const off=window.vinxaMeetings.onChange(()=>void refresh())
+    const refresh=async()=>{try{const result=await window.voxoraMeetings.list();if(active)setSavedMeeting(result.meetings.find(meeting=>meeting.id===snapshot.sessionId)??null)}catch{if(active)setSavedMeeting(null)}}
+    void refresh();const off=window.voxoraMeetings.onChange(()=>void refresh())
     return()=>{active=false;off()}
   },[snapshot.state,snapshot.sessionId])
   return (
@@ -155,7 +155,7 @@ function Dashboard({
           {snapshot.state==='completed'&&savedMeeting&&<button className="primary" onClick={()=>openMeeting(savedMeeting.id)}>Open meeting</button>}
           <SessionControls snapshot={snapshot} command={command} busy={busy}/>
           {['recording','paused'].includes(snapshot.state)&&<button onClick={()=>void command({type:'show-overlay'})}><Icon name="overlay"/>Show overlay</button>}
-          {snapshot.state==='recording'&&<button disabled={busy} onClick={()=>void window.vinxaPhase5.request({type:'bookmark'}).then(result=>setBookmarkMessage(result.message)).catch(()=>setBookmarkMessage('Bookmark could not be added.'))}><Icon name="bookmark"/>Bookmark moment</button>}
+          {snapshot.state==='recording'&&<button disabled={busy} onClick={()=>void window.voxoraPhase5.request({type:'bookmark'}).then(result=>setBookmarkMessage(result.message)).catch(()=>setBookmarkMessage('Bookmark could not be added.'))}><Icon name="bookmark"/>Bookmark moment</button>}
         </div>
         {bookmarkMessage&&snapshot.state==='recording'&&<p role="status" className="muted">{bookmarkMessage}</p>}
       </section>
@@ -210,19 +210,19 @@ export function Phase2App() {
   }
   useEffect(()=>{
     const handleNavigation=(event:Event)=>{const target=(event as CustomEvent).detail;if(['dashboard','library','transcription','ai','tools','settings','help','ask'].includes(target))navigate(target)}
-    window.addEventListener('vinxa:navigate',handleNavigation);
+    window.addEventListener('voxora:navigate',handleNavigation);
     const settings=(event:Event)=>{const tab=(event as CustomEvent).detail;if(settingsTabs.some(item=>item.id===tab))dispatchNavigation({type:'go',location:{view:'settings',settingsTab:tab}})}
-    window.addEventListener('vinxa:settings',settings);return()=>{window.removeEventListener('vinxa:navigate',handleNavigation);window.removeEventListener('vinxa:settings',settings)}
+    window.addEventListener('voxora:settings',settings);return()=>{window.removeEventListener('voxora:navigate',handleNavigation);window.removeEventListener('voxora:settings',settings)}
   },[])
   useEffect(()=>{
     if(!snapshot||snapshot.mode==='demo'||window.location.hash)return
     let active=true
-    void window.vinxaPhase5.request({type:'onboarding-status'}).then(result=>{if(active&&result.onboardingSuggested)dispatchNavigation({type:'suggest-help'})}).catch(()=>undefined)
+    void window.voxoraPhase5.request({type:'onboarding-status'}).then(result=>{if(active&&result.onboardingSuggested)dispatchNavigation({type:'suggest-help'})}).catch(()=>undefined)
     return()=>{active=false}
   },[snapshot?.mode])
   useEffect(() => {
-    const offPassage = window.vinxaPhase5.onPassage(target => dispatchNavigation({type:'go',location:{view:'library',passage:target}}))
-    const offTools = window.vinxaPhase5.onOpenTools(() => dispatchNavigation({type:'go',location:{view:'tools'}}))
+    const offPassage = window.voxoraPhase5.onPassage(target => dispatchNavigation({type:'go',location:{view:'library',passage:target}}))
+    const offTools = window.voxoraPhase5.onOpenTools(() => dispatchNavigation({type:'go',location:{view:'tools'}}))
     return () => { offPassage(); offTools() }
   }, [])
   const theme = snapshot?.runtimeSettings?.theme ?? 'light'
@@ -239,7 +239,7 @@ export function Phase2App() {
         <span className="brand-mark">
           <Icon name="wave" />
         </span>
-        <h1>Vinxa</h1>
+        <h1>Voxora</h1>
         {error && <p role="alert">{error}</p>}
       </main>
     )
@@ -258,7 +258,7 @@ export function Phase2App() {
           <span className="brand-mark">
             <Icon name="wave" />
           </span>
-          <strong>Vinxa</strong>
+          <strong>Voxora</strong>
           <button className="sidebar-toggle" aria-label={sidebarCollapsed?'Expand sidebar':'Collapse sidebar'} title={sidebarCollapsed?'Expand sidebar':'Collapse sidebar'} aria-expanded={!sidebarCollapsed} onClick={()=>setSidebarCollapsed(value=>!value)}><Icon name="overlay"/></button>
         </div>
         <div className="sidebar-mode"><ModeBadge snapshot={snapshot} /></div>
@@ -271,7 +271,7 @@ export function Phase2App() {
             { name: 'library', label: 'Meetings', icon: 'library' },
             { name: 'actions', label: 'Actions', icon: 'check' },
             { name: 'teams', label: 'Teams', icon: 'layers' },
-            { name: 'ask', label: 'Ask Vinxa', icon: 'search' },
+            { name: 'ask', label: 'Ask Voxora', icon: 'search' },
             { name: 'tools', label: 'Tools', icon: 'tools' },
             { name: 'settings', label: 'Settings', icon: 'settings' },
             { name: 'help', label: 'Help', icon: 'info' }
@@ -310,16 +310,16 @@ export function Phase2App() {
                 : view === 'actions' ? 'Actions' : view === 'teams' ? 'Teams' : view === 'help' ? 'Help and onboarding'
                 : view === 'settings'
                   ? 'Settings'
-                  : view === 'ask' ? 'Ask Vinxa' : view === 'tools'
+                  : view === 'ask' ? 'Ask Voxora' : view === 'tools'
                     ? 'Meeting tools'
                   : 'Meeting library'}
             </h1>
             <p className="muted">
               {view === 'dashboard'
                 ? 'Stay in the conversation. Keep the words that matter.'
-                : view === 'actions' ? 'Track personal and team actions.' : view === 'teams' ? 'Manage your teams and their shared actions.' : view === 'help' ? 'Set up Vinxa, find answers and troubleshoot your meetings.'
+                : view === 'actions' ? 'Track personal and team actions.' : view === 'teams' ? 'Manage your teams and their shared actions.' : view === 'help' ? 'Set up Voxora, find answers and troubleshoot your meetings.'
                 : view === 'settings'
-                  ? 'Make Vinxa work the way you do.'
+                  ? 'Make Voxora work the way you do.'
                   : view === 'ask' ? 'Answers from your saved meetings, with sources.' : view === 'tools'
                     ? 'Bookmarks, audio imports, and integrations.'
                   : 'A home for your meeting memory.'}
@@ -357,15 +357,15 @@ export function Phase2App() {
         ) : view === 'ask' ? null : (
           <Library snapshot={snapshot} target={passage} />
         )}
-        <div hidden={view!=='ask'}><AskVinxaPage/></div>
+        <div hidden={view!=='ask'}><AskVoxoraPage/></div>
         <footer className="app-footer">
           <span>
             <Icon name="shield" />
             {snapshot.mode === 'demo'
               ? 'Demo mode uses sample text and does not open audio devices.'
-              : 'Meeting-app mute does not mute Vinxa. Use Pause or Stop to end capture.'}
+              : 'Meeting-app mute does not mute Voxora. Use Pause or Stop to end capture.'}
           </span>
-          <span>Vinxa Desktop · Local meeting memory</span>
+          <span>Voxora Desktop · Local meeting memory</span>
         </footer>
       </main>
     </div>

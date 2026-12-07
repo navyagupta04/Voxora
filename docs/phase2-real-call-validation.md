@@ -18,16 +18,16 @@ Complete implementation and merge the required Developer A recording flow before
 
 Use a fresh Teams, Zoom or Meet call with another participant. Use headphones, route the call through Windows default output, and tell the participant before recording. The existing diagnostic asks for consent and stops after 30 seconds.
 
-Run these commands from D:/vinxa/Vinxa in PowerShell. The chosen directory is new for each run so earlier recordings remain available.
+Run these commands from D:/voxora/Voxora in PowerShell. The chosen directory is new for each run so earlier recordings remain available.
 
     pnpm build
-    $taskRunDir = Join-Path $env:TEMP ('vinxa-phase2-call-' + (Get-Date -Format 'yyyyMMdd-HHmmss'))
+    $taskRunDir = Join-Path $env:TEMP ('voxora-phase2-call-' + (Get-Date -Format 'yyyyMMdd-HHmmss'))
     New-Item -ItemType Directory -Path $taskRunDir | Out-Null
-    $env:VINXA_CAPTURE_TEST = 'both'
-    $env:VINXA_CAPTURE_SPEECH = '1'
-    $env:VINXA_CAPTURE_DEBUG = '1'
-    $env:VINXA_DIAGNOSTICS_DIR = $taskRunDir
-    $env:VINXA_CAPTURE_DIR = $taskRunDir
+    $env:VOXORA_CAPTURE_TEST = 'both'
+    $env:VOXORA_CAPTURE_SPEECH = '1'
+    $env:VOXORA_CAPTURE_DEBUG = '1'
+    $env:VOXORA_DIAGNOSTICS_DIR = $taskRunDir
+    $env:VOXORA_CAPTURE_DIR = $taskRunDir
     pnpm exec electron .
 
 Select Start audio test in the consent dialog. Wait for the recording dialog. Alternate five seconds of your own speech and five seconds of remote speech, include one short interruption, and play video audio through the call or default output. Let the diagnostic finish after 30 seconds. Choose Quit from the tray to flush the sidecar and main-process numeric reports, then inspect both WAVs and the numeric diagnostics.
@@ -36,7 +36,7 @@ The diagnostic forwards real transcript events into the existing main-window tra
 
 After the diagnostic process exits, clear its environment flags before the next normal app launch.
 
-    Remove-Item Env:VINXA_CAPTURE_TEST,Env:VINXA_CAPTURE_SPEECH,Env:VINXA_CAPTURE_DEBUG,Env:VINXA_CAPTURE_DIR,Env:VINXA_DIAGNOSTICS_DIR -ErrorAction SilentlyContinue
+    Remove-Item Env:VOXORA_CAPTURE_TEST,Env:VOXORA_CAPTURE_SPEECH,Env:VOXORA_CAPTURE_DEBUG,Env:VOXORA_CAPTURE_DIR,Env:VOXORA_DIAGNOSTICS_DIR -ErrorAction SilentlyContinue
 
 ## Physical call checklist
 
@@ -69,7 +69,7 @@ Send the date, meeting app, output device, whether the remote call included vide
 
 Installed builds need a bundled sidecar runtime or an explicit source and interpreter configuration. The current installer configuration has no sidecar resource entry. A developer-installed build can use these explicit external paths after its main bundle has been rebuilt.
 
-    $env:VINXA_SIDECAR_SOURCE = 'D:/vinxa/Vinxa'
-    $env:VINXA_SIDECAR_PYTHON = 'D:/vinxa/Vinxa/.venv/Scripts/python.exe'
+    $env:VOXORA_SIDECAR_SOURCE = 'D:/voxora/Voxora'
+    $env:VOXORA_SIDECAR_PYTHON = 'D:/voxora/Voxora/.venv/Scripts/python.exe'
 
 A clean-machine bundled runtime and model install remains an integration check. The backend service emits a safe error status when the runtime or cached model is unavailable.

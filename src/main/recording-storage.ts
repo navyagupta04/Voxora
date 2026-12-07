@@ -20,9 +20,9 @@ export async function validateRecordingFolder(input:string):Promise<string> {
   if (/(?:^|[\\/])(?:Windows|Program Files(?: \(x86\))?)(?:[\\/]|$)/i.test(path)) throw new Error('Choose a folder outside Windows and Program Files.')
   if (!(await stat(path)).isDirectory()) throw new Error('The recording location must be a directory.')
   if (join(path,'meetings','0'.repeat(36),'Meeting_remote.wav').length>=260) throw new Error('Choose a shorter folder path so recording paths stay under 260 characters.')
-  const probe=join(path,'.vinxa-write-test-'+randomUUID())
+  const probe=join(path,'.voxora-write-test-'+randomUUID())
   const handle=await open(probe,'wx')
-  try {await handle.writeFile('Vinxa write test')} finally {await handle.close();await unlink(probe)}
+  try {await handle.writeFile('Voxora write test')} finally {await handle.close();await unlink(probe)}
   return path
 }
 export async function recordingDriveWarning(path:string):Promise<string> {

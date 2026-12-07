@@ -140,9 +140,9 @@ export interface RecordingBackend {
 
 export const consentStatementVersion = 'phase2-v1'
 export const recordingConsentTitle = 'Before You Start Recording'
-export const recordingConsentBody = 'Vinxa is about to record and transcribe this meeting to generate meeting notes, summaries, decisions and action items. Depending on your recording and AI processing settings, audio and transcript information may be processed locally or sent to configured cloud service providers. Please ensure that all required meeting participants have been informed and have provided their necessary consent before recording begins.'
-export const announcement = 'I would like to use Vinxa to record microphone and meeting audio locally for a transcript and meeting notes. Please confirm your consent.'
-export const demoAnnouncement = 'I am demonstrating Vinxa using a written sample transcript. No microphone or meeting audio is being recorded.'
+export const recordingConsentBody = 'Voxora is about to record and transcribe this meeting to generate meeting notes, summaries, decisions and action items. Depending on your recording and AI processing settings, audio and transcript information may be processed locally or sent to configured cloud service providers. Please ensure that all required meeting participants have been informed and have provided their necessary consent before recording begins.'
+export const announcement = 'I would like to use Voxora to record microphone and meeting audio locally for a transcript and meeting notes. Please confirm your consent.'
+export const demoAnnouncement = 'I am demonstrating Voxora using a written sample transcript. No microphone or meeting audio is being recorded.'
 
 export interface ConsentRecord {
   sessionId: string
@@ -154,4 +154,4 @@ export interface ConsentRecord {
   announcementCopied: boolean
 }
 
-export const onlineAnnouncement = 'I would like to use Vinxa to record this meeting and send the selected microphone and meeting audio to Deepgram for cloud transcription and speaker labeling. Recordings and transcripts are also saved on this laptop. Please confirm your consent.'
+export const onlineAnnouncement = 'I would like to use Voxora to record this meeting and send the selected microphone and meeting audio to Deepgram for cloud transcription and speaker labeling. Recordings and transcripts are also saved on this laptop. Please confirm your consent.'

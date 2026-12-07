@@ -35,7 +35,7 @@ import { installPhase5 } from './phase5/install'
 import { discoverMeetingAudio, launchMeetingBrowser } from './audio/meeting-targets'
 import { meetingAudioStatus, subscribeMeetingAudio } from './audio/meeting-audio-state'
 import { meetingAudioChannels, meetingBrowserRequestSchema } from '../shared/meeting-audio'
-import { vinxaMicrophone } from './audio/microphone-state'
+import { voxoraMicrophone } from './audio/microphone-state'
 import { microphoneMuteHotkey } from '../shared/microphone'
 
 function statusIcon(red: number, green: number, blue: number): Electron.NativeImage {
@@ -56,7 +56,7 @@ export function installPhase2(
   tray: Tray,
   openLibrary: () => void,
   store?: MeetingStore,
-  backend: RecordingBackend = process.env.VINXA_BACKEND === 'demo' ? createDemoBackend() : new SpeechConnection(app.getPath('userData')).mode === 'online' ? createDeepgramBackend(library) : createSpeechBackend(library),
+  backend: RecordingBackend = process.env.VOXORA_BACKEND === 'demo' ? createDemoBackend() : new SpeechConnection(app.getPath('userData')).mode === 'online' ? createDeepgramBackend(library) : createSpeechBackend(library),
   offerOnReady = false
 ): () => Promise<void> {
   let overlay: BrowserWindow | undefined
@@ -116,7 +116,7 @@ export function installPhase2(
     storage:meetings.storage,
     openLibrary, requestStart: () => run({ type: 'start' }), changed: meetings.changed, exclusive: meetings.exclusive,
     runBackground: operation => meetings.runBackground(operation) }) : undefined
-  const powerSafety=store&&!process.env.VINXA_SMOKE_USER_DATA?new PowerSafety(powerMonitor,{
+  const powerSafety=store&&!process.env.VOXORA_SMOKE_USER_DATA?new PowerSafety(powerMonitor,{
     active:()=>['recording','paused'].includes(controller.getState()),
     stopAndMark:async()=>{
       const id=controller.snapshot().sessionId
@@ -171,7 +171,7 @@ export function installPhase2(
       ...session, error: session.error ?? commandError, busy: session.busy || settings.busy,
       revision, ready, hotkeys: { ...hotkeys }, activeHotkeys: shortcuts.active(),
       hotkeyErrors: [...hotkeyErrors], collapsed, opacity, engine, meetingAudio: meetingAudioStatus(),
-      microphone: vinxaMicrophone.snapshot(), microphoneDisclosure, runtimeSettings: settings.snapshot(theme),
+      microphone: voxoraMicrophone.snapshot(), microphoneDisclosure, runtimeSettings: settings.snapshot(theme),
       overlayFullscreen: !!overlay && !overlay.isDestroyed() && overlay.isFullScreen()
     }
   }
@@ -194,7 +194,7 @@ export function installPhase2(
     if (nativeStatus !== status) {
       nativeStatus = status
       tray.setImage(badge ?? idleIcon)
-      tray.setToolTip(`Vinxa ${value.mode === 'demo' ? 'Demo ' : ''}— ${value.state}${bookmarkShortcut ? ' · Bookmark Ctrl+Alt+B' : ''}`)
+      tray.setToolTip(`Voxora ${value.mode === 'demo' ? 'Demo ' : ''}— ${value.state}${bookmarkShortcut ? ' · Bookmark Ctrl+Alt+B' : ''}`)
     }
     for (const window of windows()) {
       if (windowStatus.get(window) !== status) {
@@ -207,7 +207,7 @@ export function installPhase2(
     if (menuStatus === nextMenuStatus) return
     menuStatus = nextMenuStatus
     tray.setContextMenu(Menu.buildFromTemplate([
-      { label: value.microphone?.micMuted || value.microphone?.blocked ? 'Unmute Vinxa Microphone' : 'Mute Vinxa Microphone',
+      { label: value.microphone?.micMuted || value.microphone?.blocked ? 'Unmute Voxora Microphone' : 'Mute Voxora Microphone',
         click: () => run({ type: 'toggle-microphone-mute' }) },
       { label: 'Start', enabled: ready && (engine.ready || !!engine.captureWhilePreparing) && !value.busy && ['idle', 'completed', 'error'].includes(value.state), click: () => run({ type: 'start' }) },
       { label: value.state === 'paused' ? 'Resume' : 'Pause', enabled: active && !value.busy, click: () => run({ type: 'pause-resume' }) },
@@ -249,7 +249,7 @@ export function installPhase2(
       : window.loadFile(join(__dirname, '../renderer/index.html'), { hash: route })
     void loading.catch(() => {
       if (disposed) return
-      commandError = `The ${route} window could not load. Restart Vinxa.`
+      commandError = `The ${route} window could not load. Restart Voxora.`
       publish()
     })
     return window
@@ -285,7 +285,7 @@ export function installPhase2(
     }
     overlayLoaded = false
     overlay = createWindow('overlay', {
-      title: 'Vinxa Transcript', width: 600, height: collapsed ? 180 : expandedHeight, useContentSize: true,
+      title: 'Voxora Transcript', width: 600, height: collapsed ? 180 : expandedHeight, useContentSize: true,
       minWidth: 440, minHeight: collapsed ? 180 : 360,
       frame: true, titleBarStyle: 'default', autoHideMenuBar: true, icon: idleIcon,
       alwaysOnTop: true, resizable: true, minimizable: true, maximizable: true, closable: true, fullscreenable: true
@@ -327,7 +327,7 @@ export function installPhase2(
     openLibrary()
     if (setup && !setup.isDestroyed()) { if (setup.isMinimized()) setup.restore(); setup.show(); setup.focus(); return }
     setup = createWindow('setup', {
-      title: 'Vinxa — Setup and Consent', width: 660, height: Math.min(860, screen.getPrimaryDisplay().workAreaSize.height - 30),
+      title: 'Voxora — Setup and Consent', width: 660, height: Math.min(860, screen.getPrimaryDisplay().workAreaSize.height - 30),
       minWidth: 500, minHeight: 440, alwaysOnTop: true, parent: library, modal: true, frame: true,
       titleBarStyle: 'default', autoHideMenuBar: true
     })
@@ -344,7 +344,7 @@ export function installPhase2(
     commandError = null
     try {
       switch (command.type) {
-        case 'toggle-microphone-mute': await vinxaMicrophone.toggleMicMuted(); break
+        case 'toggle-microphone-mute': await voxoraMicrophone.toggleMicMuted(); break
         case 'ack-mic-disclosure':
           store?.setSetting('aud01-disclosure-seen', 'true'); microphoneDisclosure = false; break
         case 'appearance': await settings.change('appearance', command.value); break
@@ -459,9 +459,9 @@ export function installPhase2(
   })
   const unsubscribeEngine = routing.onEngine?.((value) => { engine = value; publish() })
   const unsubscribeMeetingAudio = subscribeMeetingAudio(publish)
-  let lastMicEpoch = vinxaMicrophone.snapshot().epoch
-  const unsubscribeMicrophone = vinxaMicrophone.subscribe(() => {
-    const state = vinxaMicrophone.snapshot()
+  let lastMicEpoch = voxoraMicrophone.snapshot().epoch
+  const unsubscribeMicrophone = voxoraMicrophone.subscribe(() => {
+    const state = voxoraMicrophone.snapshot()
     if (state.epoch !== lastMicEpoch) { lastMicEpoch = state.epoch; controller.discardMicrophonePartials() }
     publish()
   })
@@ -501,15 +501,15 @@ export function installPhase2(
       hotkeyErrors.push(error instanceof Error ? error.message : 'Hotkeys could not be registered. Use the tray menu.')
     }
     if (!shortcuts.registerIndependent(microphoneMuteHotkey, () => run({ type: 'toggle-microphone-mute' }))) {
-      const message = `${microphoneMuteHotkey} is unavailable for Vinxa Microphone mute. Use the overlay or tray control.`
+      const message = `${microphoneMuteHotkey} is unavailable for Voxora Microphone mute. Use the overlay or tray control.`
       console.warn(message); hotkeyErrors.push(message); controller.announce(message)
     }
     ready = true
     publish()
     if (offerOnReady) run({ type: 'start' })
-    if (store && !store.setting('first-run-complete') && !process.env.VINXA_SMOKE_USER_DATA) {
-      void dialog.showMessageBox(library, { type: 'info', title: 'Welcome to Vinxa', message: 'Start a meeting from the dashboard or tray.',
-        detail: 'Open Help in the sidebar for the onboarding guide and FAQ. Confirm participant consent before capture. Meeting-app mute does not mute Vinxa. Pause suspends capture; Stop saves it. Closing the overlay only hides it. Open Library or Tools from the sidebar. Ctrl+Alt+B bookmarks a moment while recording.', buttons: ['Got it'] })
+    if (store && !store.setting('first-run-complete') && !process.env.VOXORA_SMOKE_USER_DATA) {
+      void dialog.showMessageBox(library, { type: 'info', title: 'Welcome to Voxora', message: 'Start a meeting from the dashboard or tray.',
+        detail: 'Open Help in the sidebar for the onboarding guide and FAQ. Confirm participant consent before capture. Meeting-app mute does not mute Voxora. Pause suspends capture; Stop saves it. Closing the overlay only hides it. Open Library or Tools from the sidebar. Ctrl+Alt+B bookmarks a moment while recording.', buttons: ['Got it'] })
         .then(() => { if (!disposed) store.setSetting('first-run-complete', 'true') }).catch(() => undefined)
     }
   })()

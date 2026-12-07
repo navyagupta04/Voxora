@@ -170,7 +170,7 @@ int wmain(int argc, wchar_t** argv) {
     if (argc == 2 && std::wstring(argv[1]) == L"--list") {
         try { listProcesses(); CoUninitialize(); return 0; } catch (...) { CoUninitialize(); return 1; }
     }
-    if (argc == 2 && std::wstring(argv[1]) == L"--version") { std::cout << "vinxa-meeting-audio 1.0.0 protocol=1\n"; CoUninitialize(); return 0; }
+    if (argc == 2 && std::wstring(argv[1]) == L"--version") { std::cout << "voxora-meeting-audio 1.0.0 protocol=1\n"; CoUninitialize(); return 0; }
     wchar_t* end = nullptr;
     unsigned long pid = (argc == 3 || argc == 5) && std::wstring(argv[1]) == L"--pid" && argv[2][0] >= L'1' && argv[2][0] <= L'9' ? wcstoul(argv[2], &end, 10) : 0;
     if (!pid || !end || *end) { CoUninitialize(); return 2; }

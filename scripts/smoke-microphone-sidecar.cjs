@@ -8,8 +8,8 @@ async function main() {
   const directory = resolve(process.argv[2] ?? 'build/sidecar')
   const runtime = JSON.parse(readFileSync(join(directory, 'runtime.json'), 'utf8'))
   const errors = [], statuses = []
-  const manager = new SidecarManager({ runtime: { command: join(directory, 'vinxa-sidecar.exe'), args: [], cwd: directory,
-    env: { VINXA_SPEECH_MODEL_PATH: join(directory, runtime.modelPath), VINXA_CPU_THREADS: '2' } },
+  const manager = new SidecarManager({ runtime: { command: join(directory, 'voxora-sidecar.exe'), args: [], cwd: directory,
+    env: { VOXORA_SPEECH_MODEL_PATH: join(directory, runtime.modelPath), VOXORA_CPU_THREADS: '2' } },
     protocolVersion: 2, readyMs: 120000, startupMs: 30000,
     onError: error => errors.push(error.code), onStatus: status => statuses.push(status.status),
     onTranscript: () => { throw new Error('Silence must not produce a transcript') } })

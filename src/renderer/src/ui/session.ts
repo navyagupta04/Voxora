@@ -17,9 +17,9 @@ export function useSession() {
   const [error, setError] = useState('')
   const [pending, setPending] = useState(0)
   useEffect(() => {
-    const api = window.vinxaPhase2
+    const api = window.voxoraPhase2
     if (!api) {
-      setError('Desktop bridge unavailable. Restart Vinxa.')
+      setError('Desktop bridge unavailable. Restart Voxora.')
       return
     }
     let cancelled = false
@@ -32,7 +32,7 @@ export function useSession() {
       .snapshot()
       .then(accept)
       .catch(() => {
-        if (!cancelled) setError('Could not load the session. Restart Vinxa.')
+        if (!cancelled) setError('Could not load the session. Restart Voxora.')
       })
     return () => {
       cancelled = true
@@ -44,7 +44,7 @@ export function useSession() {
     setPending((previous) => previous + 1)
     setError('')
     try {
-      await window.vinxaPhase2.command(value)
+      await window.voxoraPhase2.command(value)
       return true
     } catch {
       setError('The action could not be completed. Check the session message or try again.')

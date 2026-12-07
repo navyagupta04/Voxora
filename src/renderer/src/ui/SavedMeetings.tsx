@@ -44,7 +44,7 @@ export function SavedMeetings({ openTarget }: { openTarget?: SearchResult | null
     const sequence = ++request.current
     if (foreground) { setLoading(true); setError('') }
     try {
-      const [data, saved] = await Promise.all([window.vinxaMeetings.list(), selectedId ? window.vinxaMeetings.get(selectedId) : Promise.resolve(null)])
+      const [data, saved] = await Promise.all([window.voxoraMeetings.list(), selectedId ? window.voxoraMeetings.get(selectedId) : Promise.resolve(null)])
       if (sequence !== request.current) return
       setLibrary(data); setDetail(saved); setError('')
     } catch (error) { if (sequence === request.current) setError(message(error)) }
@@ -52,14 +52,14 @@ export function SavedMeetings({ openTarget }: { openTarget?: SearchResult | null
   }, [])
   useEffect(() => {
     void refresh(true)
-    const off = window.vinxaMeetings.onChange(() => void refresh())
+    const off = window.voxoraMeetings.onChange(() => void refresh())
     return () => { request.current++; off() }
   }, [refresh, selected])
   async function command(value: MeetingCommand): Promise<boolean> {
     if (busy) return false
     setBusy(true); setError('')
     setBusyLabel(['notes', 'refinement'].includes(value.type) ? '' : 'Updating the meeting…')
-    try { await window.vinxaMeetings.command(value); await refresh(); return true }
+    try { await window.voxoraMeetings.command(value); await refresh(); return true }
     catch (error) { setError(message(error)); return false }
     finally { setBusy(false) }
   }
@@ -69,10 +69,10 @@ export function SavedMeetings({ openTarget }: { openTarget?: SearchResult | null
     setBusyLabel(kind === 'delete' ? 'Deleting the meeting…' : kind === 'recover' ? 'Recovering the meeting…' : 'Exporting the meeting…')
     try{
       if(kind==='delete'){
-        const result=await window.vinxaMeetings.deleteMeeting(id)
+        const result=await window.voxoraMeetings.deleteMeeting(id)
         if(!result.cancelled){if(selection.current===id){selection.current=null;setSelected(null);setDetail(null);setTarget(null);setQuery('')}setNotice('Meeting permanently deleted.');await refresh()}
-      }else if(kind==='recover'){await window.vinxaMeetings.recoverMeeting(id);await refresh();setNotice('Committed meeting data recovered. Review any missing-data warnings.')}
-      else{const result=await window.vinxaMeetings.exportMeeting({id,format:kind});if(!result.cancelled)setNotice('Export saved: '+result.path)}
+      }else if(kind==='recover'){await window.voxoraMeetings.recoverMeeting(id);await refresh();setNotice('Committed meeting data recovered. Review any missing-data warnings.')}
+      else{const result=await window.voxoraMeetings.exportMeeting({id,format:kind});if(!result.cancelled)setNotice('Export saved: '+result.path)}
     }catch(error){await refresh();setError(message(error))}
     finally{setBusy(false)}
   }

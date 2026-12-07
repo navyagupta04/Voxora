@@ -18,7 +18,7 @@ it.each(['local', 'online'] as const)('groups transcription and AI provider tabs
   expect(html).not.toContain('aria-label="AI provider"')
   expect(html).not.toContain('aria-label="Notes provider"')
   expect(html).not.toContain('<h2>Speech configuration</h2>')
-  expect(html).toContain('Vinxa Microphone')
+  expect(html).toContain('Voxora Microphone')
   expect(html).toContain('Meeting detection hints')
   expect(html).toContain('Notifications')
   expect(html.match(/role="tab"/g)).toHaveLength(5)

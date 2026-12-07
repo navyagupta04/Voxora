@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-export const me = 'demo@vinxa.example'
+export const me = 'demo@voxora.example'
 export type Role = 'Admin' | 'Member'
 export type Member = { email: string; name: string; role: Role }
 export type Team = {
@@ -25,7 +25,7 @@ export type Task = {
 }
 export const self: Member = { email: me, name: 'Me', role: 'Member' }
 const navya: Member = {
-  email: 'navya@vinxa.example',
+  email: 'navya@voxora.example',
   name: 'Navya',
   role: 'Admin'
 }

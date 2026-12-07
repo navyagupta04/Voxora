@@ -6,7 +6,7 @@ import { expect, it } from 'vitest'
 import type { SidecarStatus } from '../shared/contracts'
 import { SidecarManager, resolveSidecarRuntime } from './sidecar-manager'
 
-it.runIf(process.env.VINXA_RUN_SIDECAR_SMOKE === '1')('reuses a real warmed model for two timed sessions and rewarms after restart', async () => {
+it.runIf(process.env.VOXORA_RUN_SIDECAR_SMOKE === '1')('reuses a real warmed model for two timed sessions and rewarms after restart', async () => {
   const statuses: SidecarStatus[] = []
   const errors: unknown[] = []
   const runtime = resolveSidecarRuntime({ appPath: resolve('.'), resourcesPath: resolve('resources'), packaged: false })

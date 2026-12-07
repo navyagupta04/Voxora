@@ -8,13 +8,13 @@ Settings has one **AI Provider** selector: Ollama (Local), Groq (Cloud), Claude 
 
 `AIProcessingOrchestrator` resolves one immutable configuration for a generation job. Existing prompts, evidence references, grounding, chunk consolidation, output validation, editing rules and save behavior remain in the shared insights pipeline. Existing Ollama and OpenAI adapters are reused; Groq uses JSON chat completions and Claude uses a forced structured tool response. Requests never fall back to a different provider. Changing configuration during a job stops that job before another request or save can use the stale configuration; previously saved insights remain available.
 
-Saving a provider configuration does not queue regeneration of completed meetings. Future generation and explicitly requested regeneration read the new selection. The model and separate encrypted credential for each provider survive restarts. Legacy Ollama/OpenAI insight settings are read when no global configuration has been saved yet. The legacy Ask Vinxa configuration remains separate.
+Saving a provider configuration does not queue regeneration of completed meetings. Future generation and explicitly requested regeneration read the new selection. The model and separate encrypted credential for each provider survive restarts. Legacy Ollama/OpenAI insight settings are read when no global configuration has been saved yet. The legacy Ask Voxora configuration remains separate.
 
 ## Credentials and onboarding
 
 Cloud onboarding offers the requested Yes/No API-key question and fixed official key-creation links. Keys are entered/pasted into a native Windows Forms masked text box, outside React, and returned over a private pipe to Electron main. The renderer sends commands, provider/model selection and consent; it receives only configuration/status flags.
 
-Draft credentials expire after five minutes; draft references are cleared on expiry and shutdown. Test Connection exercises a small structured-generation request with synthetic content and no meeting transcript. Save Configuration requires a recent successful test of the exact provider, model, consent and key. Keys are encrypted using Electron `safeStorage` before database storage. Replacement, removal, secure-storage failure, decryption failure and rejected authentication are handled without returning or logging raw keys. Removing a meeting-insights OpenAI key does not delete an existing credential used separately by Ask Vinxa.
+Draft credentials expire after five minutes; draft references are cleared on expiry and shutdown. Test Connection exercises a small structured-generation request with synthetic content and no meeting transcript. Save Configuration requires a recent successful test of the exact provider, model, consent and key. Keys are encrypted using Electron `safeStorage` before database storage. Replacement, removal, secure-storage failure, decryption failure and rejected authentication are handled without returning or logging raw keys. Removing a meeting-insights OpenAI key does not delete an existing credential used separately by Ask Voxora.
 
 Cloud model catalogs are fetched with the selected provider's credentials; Claude catalogs support bounded pagination. Ollama checks its fixed loopback endpoint, lists downloaded local models, excludes remote aliases, and reports missing models or an unavailable service with installation/startup guidance. Connection testing confirms structured generation support before a configuration is saved.
 
@@ -40,8 +40,8 @@ Commands/results:
 - `pnpm test` with default parallelism was interrupted after unrelated tests timed out under resource contention. `pnpm exec vitest run --maxWorkers=2 --reporter=dot` — **418 passed, four existing skips**. Log: `tmp/ai-provider-tests.log`.
 - After the final catalog pagination and guard changes, `pnpm exec vitest run src/main/insights/ai-provider.test.ts src/main/network-guard.test.ts --maxWorkers=2` — **22 passed**, including the additional pagination test.
 - `pnpm build` — passed.
-- `pnpm exec electron-builder --win --x64 --dir --config.directories.output=release/ai-provider` — passed; unsigned Windows x64 unpacked application at `release/ai-provider/win-unpacked/Vinxa Desktop.exe`.
-- `node scripts/smoke-ai-provider.cjs "release/ai-provider/win-unpacked/Vinxa Desktop.exe"` — passed with real packaged main/preload/React, native masked dialogs, Windows encryption, SQLite, application restart and synthetic provider transports. Report/screenshot: `tmp/ai-provider-smoke/packaged/`.
+- `pnpm exec electron-builder --win --x64 --dir --config.directories.output=release/ai-provider` — passed; unsigned Windows x64 unpacked application at `release/ai-provider/win-unpacked/Voxora Desktop.exe`.
+- `node scripts/smoke-ai-provider.cjs "release/ai-provider/win-unpacked/Voxora Desktop.exe"` — passed with real packaged main/preload/React, native masked dialogs, Windows encryption, SQLite, application restart and synthetic provider transports. Report/screenshot: `tmp/ai-provider-smoke/packaged/`.
 - `node scripts/smoke-phase3.cjs` — passed. Report: `release/phase3-ui/report.json`.
 - `git diff --check` — passed.
 

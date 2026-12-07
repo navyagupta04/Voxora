@@ -6,12 +6,12 @@ export function useLocalTeam() {
   const [error,setError]=useState('')
   const [busy,setBusy]=useState(false)
   const refresh=useCallback(async()=>{
-    try {setView(await window.vinxaLocalTeam.command({type:'view'}))} catch(error){setError(error instanceof Error?error.message:String(error))}
+    try {setView(await window.voxoraLocalTeam.command({type:'view'}))} catch(error){setError(error instanceof Error?error.message:String(error))}
   },[])
   useEffect(()=>{if(window.location.hash)return;void refresh();const timer=setInterval(()=>void refresh(),2000);return()=>clearInterval(timer)},[refresh])
   const run=async(command:TeamCommand)=>{
     setBusy(true);setError('')
-    try{setView(await window.vinxaLocalTeam.command(command));return true}
+    try{setView(await window.voxoraLocalTeam.command(command));return true}
     catch(error){setError(error instanceof Error?error.message:String(error));return false}
     finally{setBusy(false)}
   }
@@ -42,7 +42,7 @@ export function LocalTeam({model}:{model:LocalTeamModel}) {
   const [name,setName]=useState(''),[email,setEmail]=useState(''),[password,setPassword]=useState('')
   const [sample,setSample]=useState('Navra will have to complete the integration by September.')
   const [meetings,setMeetings]=useState<{id:string;title:string}[]>([]),[meeting,setMeeting]=useState('')
-  useEffect(()=>{if(view?.user?.role==='manager')void window.vinxaMeetings.list().then(result=>setMeetings(result.meetings)).catch(()=>setMeetings([]))},[view?.user?.id])
+  useEffect(()=>{if(view?.user?.role==='manager')void window.voxoraMeetings.list().then(result=>setMeetings(result.meetings)).catch(()=>setMeetings([]))},[view?.user?.id])
   if(!view)return <p role="status">{error||'Loading local team…'}</p>
   const manager=view.user?.role==='manager'
   const create=signup||view.firstAccount

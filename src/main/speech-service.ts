@@ -38,15 +38,15 @@ export class SpeechService {
       if (this.publishStatus && !this.target.isDestroyed()) this.target.webContents.send(channel, payload)
     }
     const speechRuntime: SidecarRuntime = { ...runtime, env: { ...runtime.env,
-      VINXA_POST_RECORDING_REFINEMENT: twoStage ? '1' : '0',
+      VOXORA_POST_RECORDING_REFINEMENT: twoStage ? '1' : '0',
       // One canonical live policy for UI and environment-selected language.
-      VINXA_LIVE_TEXT_ONLY: twoStage ? '1' : '0',
-      VINXA_SPEECH_HOTWORDS: this.startupTuning.hotwords,
-      VINXA_CPU_THREADS: this.startupTuning.cpuThreads, VINXA_BEAM_SIZE: this.startupTuning.beamSize,
-      VINXA_STREAM_INTERVAL_SECONDS: this.startupTuning.intervalSeconds,
-      VINXA_STREAM_WINDOW_SECONDS: this.startupTuning.windowSeconds,
-      VINXA_ENCODER_CONTEXT_SECONDS: this.startupTuning.encoderContextSeconds,
-      VINXA_VAD_THRESHOLD: this.startupTuning.vadThreshold, VINXA_VAD_RELEASE: this.startupTuning.vadRelease
+      VOXORA_LIVE_TEXT_ONLY: twoStage ? '1' : '0',
+      VOXORA_SPEECH_HOTWORDS: this.startupTuning.hotwords,
+      VOXORA_CPU_THREADS: this.startupTuning.cpuThreads, VOXORA_BEAM_SIZE: this.startupTuning.beamSize,
+      VOXORA_STREAM_INTERVAL_SECONDS: this.startupTuning.intervalSeconds,
+      VOXORA_STREAM_WINDOW_SECONDS: this.startupTuning.windowSeconds,
+      VOXORA_ENCODER_CONTEXT_SECONDS: this.startupTuning.encoderContextSeconds,
+      VOXORA_VAD_THRESHOLD: this.startupTuning.vadThreshold, VOXORA_VAD_RELEASE: this.startupTuning.vadRelease
     } }
     // Keep the displayed configuration and restarted child processes aligned.
     this.manager = new SidecarManager({ runtime: speechRuntime, keepWarm: true, protocolVersion: 2,
@@ -166,21 +166,21 @@ export async function initializeAppSpeech(window: BrowserWindow, preference = 'd
       statusHandlerRegistered = true
     }
     if (appSpeech) { initializing = appSpeech; await initializing.initialize(); return }
-    const sourceRoot = process.env.VINXA_SIDECAR_SOURCE ?? app.getAppPath()
+    const sourceRoot = process.env.VOXORA_SIDECAR_SOURCE ?? app.getAppPath()
     const twoStage = fallbackBase || speechTuning(app.getPath('userData')).twoStage
     // applySpeechTuning has already resolved UI settings into absent environment
     // values. A legacy model stored with notes must not override this choice.
-    const model = fallbackBase ? 'base' : twoStage ? 'base' : process.env.VINXA_SPEECH_MODEL || (preference === 'default' ? 'base.en' : preference)
+    const model = fallbackBase ? 'base' : twoStage ? 'base' : process.env.VOXORA_SPEECH_MODEL || (preference === 'default' ? 'base.en' : preference)
     const runtime = resolveSidecarRuntime({ appPath: sourceRoot,
-      resourcesPath: process.resourcesPath, packaged: app.isPackaged && !process.env.VINXA_SIDECAR_SOURCE },
-      process.env.VINXA_SIDECAR_PYTHON, model)
+      resourcesPath: process.resourcesPath, packaged: app.isPackaged && !process.env.VOXORA_SIDECAR_SOURCE },
+      process.env.VOXORA_SIDECAR_PYTHON, model)
     if (twoStage || preference !== 'default') {
       const path = installedSpeechModel(process.resourcesPath, model)
       if (!path) throw new Error('Selected speech model is no longer installed.')
-      runtime.env = { ...runtime.env, VINXA_SPEECH_MODEL_PATH: path }
+      runtime.env = { ...runtime.env, VOXORA_SPEECH_MODEL_PATH: path }
     }
     appSpeech = new SpeechService(runtime, window, model,
-      resolveSpeechLanguage(model, process.env.VINXA_SPEECH_LANGUAGE ?? 'en'), twoStage)
+      resolveSpeechLanguage(model, process.env.VOXORA_SPEECH_LANGUAGE ?? 'en'), twoStage)
     initializing = appSpeech
     setWarmBridgeFactory((owner, target) => appSpeech!.createBridge(owner, target))
     await appSpeech.initialize()

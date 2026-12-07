@@ -71,7 +71,7 @@ export class AIProviderConfiguration {
     this.busy = true
     try {
       if (command.type === 'open-key-page') {
-        await this.openPage(apiKeyPages[command.provider]); return { view: this.settings.view(), message: 'Create an API key in your browser, then return to Vinxa and enter it securely.' }
+        await this.openPage(apiKeyPages[command.provider]); return { view: this.settings.view(), message: 'Create an API key in your browser, then return to Voxora and enter it securely.' }
       }
       if (command.type === 'enter-key') {
         if (!this.settings.view().secureStorageAvailable) throw new Error('Windows secure key storage is unavailable. A key cannot be saved safely.')

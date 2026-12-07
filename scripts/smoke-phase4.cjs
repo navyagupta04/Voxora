@@ -10,7 +10,7 @@ const {MeetingStore}=require('../src/main/db/repository.ts')
 const {MeetingAudioSpool}=require('../src/main/audio/spool.ts')
 async function main(){
  const packaged=process.argv.includes('--packaged')
- const profile=mkdtempSync(join(tmpdir(),'vinxa-phase4-ui-')),artifacts=resolve(packaged?'release/phase4-packaged':'release/phase4-ui')
+ const profile=mkdtempSync(join(tmpdir(),'voxora-phase4-ui-')),artifacts=resolve(packaged?'release/phase4-packaged':'release/phase4-ui')
  mkdirSync(artifacts,{recursive:true})
  const id=randomUUID(),crash=randomUUID(),store=new MeetingStore(profile),checks=[],errors=[]
  const config={title:'Phase 4 café नमस्ते fixture',microphoneEnabled:true,systemAudioEnabled:true,microphoneDeviceId:null}
@@ -24,13 +24,13 @@ async function main(){
  store.saveFinal({id:'committed',meetingId:crash,source:'mic',speakerId:'you',text:'Committed recovery sentence.',startMs:0,endMs:3000,isFinal:true})
  store.close()
  writeFileSync(join(profile,'phase2-hotkeys.json'),JSON.stringify({start:'Ctrl+Alt+7',pause:'Ctrl+Alt+8',stop:'Ctrl+Alt+9'}))
- const env={...process.env,VINXA_BACKEND:'local',VINXA_SMOKE_USER_DATA:profile,HF_HUB_OFFLINE:'1'}
- for(const key of ['ELECTRON_RUN_AS_NODE','ELECTRON_RENDERER_URL','VINXA_CAPTURE_TEST'])delete env[key]
+ const env={...process.env,VOXORA_BACKEND:'local',VOXORA_SMOKE_USER_DATA:profile,HF_HUB_OFFLINE:'1'}
+ for(const key of ['ELECTRON_RUN_AS_NODE','ELECTRON_RENDERER_URL','VOXORA_CAPTURE_TEST'])delete env[key]
  let desktop
- if(packaged)delete env.VINXA_SIDECAR_SOURCE
+ if(packaged)delete env.VOXORA_SIDECAR_SOURCE
  const report={packaged,passed:false,profile,checks,errors,notes:'Real SQLite and Electron; synthetic persisted fixture; native dialogs replaced only in this test; no hardware/offline acceptance claim.'}
  try{
- desktop=await _electron.launch({executablePath:packaged?resolve('release/win-unpacked/Vinxa Desktop.exe'):require('electron'),args:packaged?['--user-data-dir='+profile]:[resolve('.')],env,timeout:30000})
+ desktop=await _electron.launch({executablePath:packaged?resolve('release/win-unpacked/Voxora Desktop.exe'):require('electron'),args:packaged?['--user-data-dir='+profile]:[resolve('.')],env,timeout:30000})
  assert.equal(realpathSync.native(await desktop.evaluate(({app})=>app.getPath('userData'))),realpathSync.native(profile))
  const page=await desktop.firstWindow();page.on('pageerror',e=>errors.push(e.message))
  await page.getByRole('button',{name:'Meetings',exact:true}).click()
@@ -62,7 +62,7 @@ async function main(){
  assert.match(readFileSync(md,'utf8'),/नमस्ते/);assert.match(readFileSync(md,'utf8'),/Navigationneedle/)
  assert.match(readFileSync(pdf).subarray(0,8).toString(),/^%PDF-/)
  checks.push('Real Markdown save and Electron printToPDF save')
- const before=await page.evaluate(()=>window.vinxaMeetings.status())
+ const before=await page.evaluate(()=>window.voxoraMeetings.status())
  const blocked=await desktop.evaluate(async({session})=>{
   const results=[]
   for(const url of ['http://example.test/phase4','https://example.test/phase4']){
@@ -71,26 +71,26 @@ async function main(){
   return results
  })
  assert.deepEqual(blocked,[true,true])
- const after=await page.evaluate(()=>window.vinxaMeetings.status())
+ const after=await page.evaluate(()=>window.voxoraMeetings.status())
  assert.equal(after.blocked,before.blocked+2);assert.equal(after.allowedCloud,0);assert.equal(after.localOnly,true)
  checks.push('Real Electron interception blocks HTTP and HTTPS and increments persistent counter')
  await desktop.evaluate(({dialog})=>{dialog.showMessageBox=async()=>({response:0,checkboxChecked:false})})
  await page.locator('.meeting-header summary').filter({hasText:/^Meeting options/}).click()
  await page.getByRole('button',{name:'Delete meeting',exact:true}).click()
- assert.equal((await page.evaluate(id=>window.vinxaMeetings.get(id),id)).transcript.length,220)
+ assert.equal((await page.evaluate(id=>window.voxoraMeetings.get(id),id)).transcript.length,220)
  await desktop.evaluate(({dialog})=>{dialog.showMessageBox=async()=>({response:1,checkboxChecked:false})})
  await page.locator('.meeting-header summary').filter({hasText:/^Meeting options/}).click()
  await page.getByRole('button',{name:'Delete meeting',exact:true}).click()
  await page.getByText('Meeting permanently deleted.',{exact:true}).waitFor()
  assert.equal(existsSync(join(profile,'meetings',id)),false)
- assert.deepEqual(await page.evaluate(()=>window.vinxaMeetings.search('cafe')),[])
+ assert.deepEqual(await page.evaluate(()=>window.voxoraMeetings.search('cafe')),[])
  checks.push('Cancel preserves data; confirmed delete removes managed files, DB and search')
  await page.getByRole('button',{name:'Open meeting',exact:true}).click()
  await page.getByText('Recording interrupted · Notes pending',{exact:true}).waitFor()
  await page.locator('.meeting-header summary').filter({hasText:/^Meeting options/}).click()
  await page.getByRole('button',{name:'Recover meeting',exact:true}).click()
  await page.getByText(/Committed meeting data recovered/).waitFor()
- const recovered=await page.evaluate(id=>window.vinxaMeetings.get(id),crash)
+ const recovered=await page.evaluate(id=>window.voxoraMeetings.get(id),crash)
  assert.equal(recovered.meeting.recordingStatus,'completed');assert.equal(recovered.transcript.length,1)
  assert.match(recovered.meeting.error,/No audio files/)
  checks.push('Interrupted meeting recovery UI preserves committed text and missing-audio warning')
@@ -110,7 +110,7 @@ async function main(){
  await page.getByLabel('Transcript characters per chunk',{exact:true}).fill('5000')
  await page.getByRole('button',{name:'Save notes settings'}).click()
  await page.getByText('Notes settings saved.').waitFor()
- assert.equal((await page.evaluate(()=>window.vinxaMeetings.settings())).notesLanguage,'en')
+ assert.equal((await page.evaluate(()=>window.voxoraMeetings.settings())).notesLanguage,'en')
  assert.deepEqual(errors,[])
  await desktop.close();desktop=undefined
  const saved=new MeetingStore(profile)

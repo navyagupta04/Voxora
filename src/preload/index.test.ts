@@ -23,7 +23,7 @@ describe('sidecar preload boundary', () => {
   })
 
   it('preserves numeric capture counters and rejects additional diagnostic payloads', async () => {
-    const bridge = fake.apis.get('vinxaCapture')
+    const bridge = fake.apis.get('voxoraCapture')
     const frame = new ArrayBuffer(3201)
     const counters = { sequence: 4, producedSamples: 8000, rendererFrames: 5, ipcFrames: 5 }
     await bridge.frame(frame, undefined, counters)
@@ -35,7 +35,7 @@ describe('sidecar preload boundary', () => {
 
   it('validates engine events and removes the exact subscription on unsubscribe', () => {
     const listener = vi.fn()
-    const unsubscribe = fake.apis.get('vinxa').onEngineStatus(listener)
+    const unsubscribe = fake.apis.get('voxora').onEngineStatus(listener)
     const handler = fake.handlers.get(ipcChannels.engineStatus)
     handler({}, { type: 'status', ...identity, status: 'starting' })
     handler({}, { type: 'status', ...identity, status: 'fake-ready' })
@@ -49,11 +49,11 @@ describe('sidecar preload boundary', () => {
     const status = { type: 'status', ...identity, status: 'ready' }
     fake.invoke.mockResolvedValueOnce(status)
     const listener = vi.fn()
-    fake.apis.get('vinxa').onEngineStatus(listener)
+    fake.apis.get('voxora').onEngineStatus(listener)
     await vi.waitFor(() => expect(listener).toHaveBeenCalledWith(status))
     fake.invoke.mockResolvedValueOnce(status)
     const cancelled = vi.fn()
-    const unsubscribe = fake.apis.get('vinxa').onEngineStatus(cancelled)
+    const unsubscribe = fake.apis.get('voxora').onEngineStatus(cancelled)
     unsubscribe()
     await Promise.resolve()
     expect(cancelled).not.toHaveBeenCalled()
@@ -61,7 +61,7 @@ describe('sidecar preload boundary', () => {
 
   it('accepts only validated error events on the error channel', () => {
     const listener = vi.fn()
-    const unsubscribe = fake.apis.get('vinxa').onError(listener)
+    const unsubscribe = fake.apis.get('voxora').onError(listener)
     const handler = fake.handlers.get(ipcChannels.errorRaised)
     handler({}, { type: 'error', ...identity, code: 'TEST', message: 'Safe error', recoverable: false })
     handler({}, { type: 'error', ...identity, code: 'TEST', message: 'Missing recoverability' })
@@ -72,7 +72,7 @@ describe('sidecar preload boundary', () => {
   })
 
   it('preserves tagged Phase 1 calls and validates optional live timing', async () => {
-    const bridge = fake.apis.get('vinxaCapture')
+    const bridge = fake.apis.get('voxoraCapture')
     const frame = new ArrayBuffer(3201)
     await bridge.frame(frame)
     expect(fake.invoke).toHaveBeenLastCalledWith(ipcChannels.captureFrame, frame)

@@ -29,7 +29,7 @@ def _load_transport():
     _transport_loaded = True
 
 # WebSocket library debug/error output can contain peer data. Use safe errors only.
-_logger = logging.Logger("vinxa.sidecar.transport")
+_logger = logging.Logger("voxora.sidecar.transport")
 _logger.addHandler(logging.NullHandler())
 _logger.propagate = False
 _DEFAULT_PIPELINE = object()
@@ -241,7 +241,7 @@ class SidecarServer:
                         raise
                 if control["type"] == "reconfigure":
                     result = self.reconfiguration.acknowledge(control["revision"], control["fingerprint"],
-                                                            os.environ.get("VINXA_SETTINGS_FINGERPRINT"), self.standby)
+                                                            os.environ.get("VOXORA_SETTINGS_FINGERPRINT"), self.standby)
                     if result is not None:
                         event = self.session.status_event(control["requestId"])
                         event["reconfigure"] = result
@@ -312,7 +312,7 @@ class SidecarServer:
                             except asyncio.CancelledError:
                                 raise
                             except Exception:
-                                await self._error(socket, "MIC_STATE_FAILED", "Vinxa Microphone policy could not be applied", True, True)
+                                await self._error(socket, "MIC_STATE_FAILED", "Voxora Microphone policy could not be applied", True, True)
                         self._mic_task = asyncio.create_task(apply_mic_policy(control, previous, pipeline))
                         continue
                     elif kind in ("source-start", "source-gap"):
@@ -368,9 +368,9 @@ class SidecarServer:
 
 async def run_from_environment():
     # Pop the token so future child processes cannot inherit it accidentally.
-    token = os.environ.pop("VINXA_SIDECAR_TOKEN", "")
-    session_id = os.environ.get("VINXA_SIDECAR_SESSION_ID", "")
-    generation_text = os.environ.get("VINXA_SIDECAR_GENERATION", "")
+    token = os.environ.pop("VOXORA_SIDECAR_TOKEN", "")
+    session_id = os.environ.get("VOXORA_SIDECAR_SESSION_ID", "")
+    generation_text = os.environ.get("VOXORA_SIDECAR_GENERATION", "")
     # Cheap rejection before loading transport/schema dependencies. The server
     # still performs full wire-schema validation before binding a socket.
     if (re.fullmatch(r"[0-9a-f]{64}", token) is None or

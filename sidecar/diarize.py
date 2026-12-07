@@ -12,11 +12,11 @@ def main():
     try:
         import numpy as np
         import sherpa_onnx as so
-        segmentation = Path(os.environ["VINXA_DIARIZATION_SEGMENTATION"])
-        embedding = Path(os.environ["VINXA_DIARIZATION_EMBEDDING"])
+        segmentation = Path(os.environ["VOXORA_DIARIZATION_SEGMENTATION"])
+        embedding = Path(os.environ["VOXORA_DIARIZATION_EMBEDDING"])
         if not segmentation.is_file() or not embedding.is_file():
             raise ValueError("Missing models")
-        with wave.open(os.environ["VINXA_DIARIZATION_WAV"], "rb") as wav:
+        with wave.open(os.environ["VOXORA_DIARIZATION_WAV"], "rb") as wav:
             if (wav.getnchannels(), wav.getframerate(), wav.getsampwidth()) != (1, 16000, 2):
                 raise ValueError("Unsupported recording")
             # Bound memory: long recordings retain Remote channel labels.
@@ -39,7 +39,7 @@ def main():
         result = [{"startMs": round(t.start * 1000), "endMs": round(t.end * 1000), "speaker": int(t.speaker)} for t in turns]
         if len(result) > 20000:
             raise ValueError("Too many turns")
-        if os.environ.get('VINXA_DIARIZATION_CENTROIDS') == '1':
+        if os.environ.get('VOXORA_DIARIZATION_CENTROIDS') == '1':
             from sidecar.live_diarization import Embeddings
             embed = Embeddings(embedding)
             # Clean, long turns stabilize identities across reruns. Cluster IDs

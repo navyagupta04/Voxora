@@ -61,7 +61,7 @@ def test_descriptor_restoration_on_failure():
 
 
 def test_engine_shortens_live_lazy_encoding_and_keeps_wav_path_unmodified(tmp_path, monkeypatch):
-    monkeypatch.delenv('VINXA_ENCODER_CONTEXT_SECONDS', raising=False)
+    monkeypatch.delenv('VOXORA_ENCODER_CONTEXT_SECONDS', raising=False)
     native = object()
     model = SimpleNamespace(model=native, encode=Mock(return_value=object()),
                             generate_with_fallback=Mock(), find_alignment=Mock())

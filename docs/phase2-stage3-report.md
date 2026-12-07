@@ -66,11 +66,11 @@ The full Python command was .venv/Scripts/python.exe -m pytest -q sidecar harnes
 
 The eight added tests cover overlapping inference coverage and retirement, a blocked mic VAD worker with continuing system ingestion, explicit input overflow, a blocked model with continuing ingestion, pause conservation, stalled event delivery, safe VAD failure, failed sender backpressure, concurrent shutdown with failed drop reporting, and releasing an abandoned snapshot after the native worker returns. Some tests exercise multiple related conditions.
 
-With VINXA_RUN_SIDECAR_SMOKE=1, node_modules/.bin/vitest.cmd run --reporter=dot produced 137 passed across 15 files in 11.81s. After shutdown hardening, the real sidecar test was rerun separately and produced 1 passed in 8.38s. Existing assertions remain in place.
+With VOXORA_RUN_SIDECAR_SMOKE=1, node_modules/.bin/vitest.cmd run --reporter=dot produced 137 passed across 15 files in 11.81s. After shutdown hardening, the real sidecar test was rerun separately and produced 1 passed in 8.38s. Existing assertions remain in place.
 
 node_modules/.bin/tsc.cmd --noEmit exited 0. node_modules/.bin/electron-vite.cmd build exited 0 and built main, preload and renderer. git diff --check passed. Vite emitted its existing config-loader compatibility warning.
 
-Commands ran from D:/vinxa/Vinxa. Each replay used the command below with N set to 1, 2, 3 and 4.
+Commands ran from D:/voxora/Voxora. Each replay used the command below with N set to 1, 2, 3 and 4.
 
     .venv/Scripts/python.exe -m harness.replay --mic test_recordings/phase1-real-call-20261126-204045/microphone.wav --system test_recordings/phase1-real-call-20261126-204045/system_audio.wav --report tmp/phase2-stage3-20261127-001703/run-N.json
 
@@ -97,7 +97,7 @@ All replay commands exited 0. Successful replay completion is recorded separatel
 
 The Stage 3 source changes are sidecar/streaming.py, sidecar/server.py, sidecar/diagnostics.py, harness/latency.py and harness/replay.py. New source files are sidecar/sample_accounting.py and sidecar/test_ingestion.py. This report is the Stage 3 checkpoint artifact.
 
-The pre-stage diff, index diff and all untracked files were saved outside the repository at D:/vinxa/navya-stage3-backup-20261127-000834. Earlier work is preserved. No commit or push was made.
+The pre-stage diff, index diff and all untracked files were saved outside the repository at D:/voxora/navya-stage3-backup-20261127-000834. Earlier work is preserved. No commit or push was made.
 
 Proposed commit messages are Decouple sidecar ingestion from VAD and event delivery and Account for input drops and unique inference coverage.
 
@@ -107,11 +107,11 @@ Stage 4 requires a reviewed timing protocol and clock-offset proposal before the
 
 ## Reports
 
-- D:/vinxa/Vinxa/tmp/phase2-stage3-20261127-001703/run-1.json
-- D:/vinxa/Vinxa/tmp/phase2-stage3-20261127-001703/run-2.json
-- D:/vinxa/Vinxa/tmp/phase2-stage3-20261127-001703/run-3.json
-- D:/vinxa/Vinxa/tmp/phase2-stage3-20261127-001703/run-4.json
-- D:/vinxa/Vinxa/tmp/phase2-stage3-20261127-001703/aggregate.json
+- D:/voxora/Voxora/tmp/phase2-stage3-20261127-001703/run-1.json
+- D:/voxora/Voxora/tmp/phase2-stage3-20261127-001703/run-2.json
+- D:/voxora/Voxora/tmp/phase2-stage3-20261127-001703/run-3.json
+- D:/voxora/Voxora/tmp/phase2-stage3-20261127-001703/run-4.json
+- D:/voxora/Voxora/tmp/phase2-stage3-20261127-001703/aggregate.json
 
 ## Current changed and untracked files
 

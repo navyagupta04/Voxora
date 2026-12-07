@@ -10,7 +10,7 @@ import Database from 'better-sqlite3'
 const folders: string[] = []
 const stores: MeetingStore[] = []
 it('upgrades the suvir version-10 progress schema without losing progress or omitting main workspace tables',()=>{
-  const folder=mkdtempSync(join(tmpdir(),'vinxa-suvir-v10-'));folders.push(folder)
+  const folder=mkdtempSync(join(tmpdir(),'voxora-suvir-v10-'));folders.push(folder)
   const db=new Database(join(folder,'meetings.sqlite3'))
   db.exec('CREATE TABLE schema_migrations(version INTEGER PRIMARY KEY,appliedAt INTEGER NOT NULL)')
   for(const migration of migrations.slice(0,9)){db.exec(migration.sql);db.prepare('INSERT INTO schema_migrations VALUES (?,0)').run(migration.version)}
@@ -23,7 +23,7 @@ it('upgrades the suvir version-10 progress schema without losing progress or omi
   for(const name of ['meeting_participants','action_owners','participant_fts','claim_evidence','ask_conversations','transcript_versions','workspace_transcript_fts','workspace_action_fts'])expect(store.db.prepare('SELECT name FROM sqlite_master WHERE name=?').get(name)).toEqual({name})
   expect(store.db.prepare('SELECT MAX(version) version FROM schema_migrations').get()).toEqual({version:migrations.at(-1)!.version})
 })
-function open(folder = mkdtempSync(join(tmpdir(), 'vinxa-db-'))) {
+function open(folder = mkdtempSync(join(tmpdir(), 'voxora-db-'))) {
   if (!folders.includes(folder)) folders.push(folder)
   const store = new MeetingStore(folder)
   stores.push(store)
@@ -44,7 +44,7 @@ it('persists measured processing progress across reopening and validates impossi
 afterEach(() => { for (const s of stores.splice(0)) if (s.db.open) s.close(); for (const f of folders.splice(0)) rmSync(f, { recursive: true, force: true }) })
 describe('SQLite meeting repository (real SQLite)', () => {
   it('upgrades a database that used main branch migration 6 without losing refinement jobs', () => {
-    const folder = mkdtempSync(join(tmpdir(), 'vinxa-merge-migration-')); folders.push(folder)
+    const folder = mkdtempSync(join(tmpdir(), 'voxora-merge-migration-')); folders.push(folder)
     const db = new Database(join(folder, 'meetings.sqlite3'))
     db.exec('CREATE TABLE schema_migrations(version INTEGER PRIMARY KEY,appliedAt INTEGER NOT NULL)')
     for (const migration of migrations.slice(0, 5)) {
@@ -69,7 +69,7 @@ describe('SQLite meeting repository (real SQLite)', () => {
     expect(upgraded.db.prepare('SELECT MAX(version) AS version FROM schema_migrations').get()).toEqual({ version: migrations.at(-1)!.version })
   })
   it('upgrades existing version-one records and rolls back a failed migration', () => {
-    const folder = mkdtempSync(join(tmpdir(), 'vinxa-migration-')); folders.push(folder)
+    const folder = mkdtempSync(join(tmpdir(), 'voxora-migration-')); folders.push(folder)
     const db = new Database(join(folder,'meetings.sqlite3'))
     db.exec('CREATE TABLE schema_migrations(version INTEGER PRIMARY KEY,appliedAt INTEGER NOT NULL)')
     db.exec(migrations[0].sql)

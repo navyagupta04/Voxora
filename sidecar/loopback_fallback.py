@@ -107,7 +107,7 @@ def run_dialog(action, seconds):
     from tkinter import ttk
 
     root = tk.Tk()
-    root.title("Vinxa selected-output audio test")
+    root.title("Voxora selected-output audio test")
     root.geometry("570x230")
     root.attributes("-topmost", True)
     status = tk.StringVar(value=f"Record the selected earbuds output for {seconds:g} seconds.\n"

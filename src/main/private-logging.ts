@@ -20,7 +20,7 @@ export function installPrivateLogging(root:string):()=>void{
       }
       appendFileSync(file,row,{mode:0o600})
     }catch{/* Logging must not leak the original arguments or stop recording on disk failure. */}
-    previous.get(method)?.call(console,`[Vinxa ${method}] Details redacted; use the visible app error and Copy diagnostics.`)
+    previous.get(method)?.call(console,`[Voxora ${method}] Details redacted; use the visible app error and Copy diagnostics.`)
   }
   return()=>{for(const method of methods)console[method]=previous.get(method)!}
 }

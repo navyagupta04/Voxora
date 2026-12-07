@@ -7,7 +7,7 @@ import {MeetingStore} from './db/repository'
 import {deleteMeeting,deletionPending} from './delete-meeting'
 import {searchMeetings} from './db/search'
 it('retains a retry record after partial failure, then removes DB, FTS and managed files',async()=>{
- const root=mkdtempSync(join(tmpdir(),'vinxa-delete-')),store=new MeetingStore(root),id=randomUUID()
+ const root=mkdtempSync(join(tmpdir(),'voxora-delete-')),store=new MeetingStore(root),id=randomUUID()
  try{
  store.create(id,{title:'Delete fixture',microphoneEnabled:true,systemAudioEnabled:false,microphoneDeviceId:null},1000)
  store.saveFinal({id:randomUUID(),meetingId:id,source:'mic',speakerId:'you',text:'unique deletion token',startMs:0,endMs:1000,isFinal:true})
@@ -28,7 +28,7 @@ it('retains a retry record after partial failure, then removes DB, FTS and manag
  }finally{store.close();rmSync(root,{recursive:true,force:true})}
 })
 it('rejects external paths before deleting any records; tolerates missing files',async()=>{
- const root=mkdtempSync(join(tmpdir(),'vinxa-path-')),store=new MeetingStore(root),id=randomUUID()
+ const root=mkdtempSync(join(tmpdir(),'voxora-path-')),store=new MeetingStore(root),id=randomUUID()
  try{
  store.create(id,{title:'Path',microphoneEnabled:true,systemAudioEnabled:false,microphoneDeviceId:null},0);store.recording(id,'completed',100)
  store.audio(id,{microphoneAudioPath:join(root,'outside.wav'),systemAudioPath:null})

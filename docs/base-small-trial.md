@@ -3,7 +3,7 @@
 The app now has an automatic base-live → small-after-Stop → notes workflow,
 described in [two-model-workflow.md](two-model-workflow.md). This page describes
 the separate manual comparison harness. Its output never modifies the app.
-Quit Vinxa before a manual trial to avoid competing inference. Small is a
+Quit Voxora before a manual trial to avoid competing inference. Small is a
 candidate for better accuracy, not guaranteed ground truth.
 
 ## What was added
@@ -12,7 +12,7 @@ candidate for better accuracy, not guaranteed ground truth.
 read-only SQLite connection. It copies the persisted final live transcript into
 a fresh comparison folder, then processes each source separately with small,
 CPU INT8, four threads, beam 1 by default, English/Hindi restriction and saved
-hotwords. `sidecar/refinement.py` runs Vinxa's Silero endpoint gate on the original
+hotwords. `sidecar/refinement.py` runs Voxora's Silero endpoint gate on the original
 audio, without concatenating speech regions or remapping silence-stripped times.
 Each region is divided into six-second cores with up to 0.3 seconds of neighboring
 context per side (maximum 6.6 seconds of input). The existing bounded live word
@@ -42,13 +42,13 @@ or builds were run by the agent.
 
 ## Run the trial
 
-1. Quit Vinxa and run:
+1. Quit Voxora and run:
 
    ```powershell
    .\.venv\Scripts\python.exe -m pytest sidecar harness -q
    ```
 
-2. Open Vinxa. In Tools select **base** (multilingual, not base.en), **Hinglish**,
+2. Open Voxora. In Tools select **base** (multilingual, not base.en), **Hinglish**,
    and the same hotwords used in your small runs. Save and fully Quit. Note your
    old selection so you can restore it after the trial. This manual selection is
    the only intended app-settings change; the trial command never selects models
@@ -57,8 +57,8 @@ or builds were run by the agent.
 3. Clear model/language/hotword overrides in this PowerShell process and launch:
 
    ```powershell
-   Remove-Item Env:VINXA_SPEECH_MODEL, Env:VINXA_SPEECH_LANGUAGE, Env:VINXA_SPEECH_HOTWORDS -ErrorAction SilentlyContinue
-   $env:VINXA_DIAGNOSTICS_DIR = Join-Path $env:TEMP ('vinxa-base-trial-' + [guid]::NewGuid())
+   Remove-Item Env:VOXORA_SPEECH_MODEL, Env:VOXORA_SPEECH_LANGUAGE, Env:VOXORA_SPEECH_HOTWORDS -ErrorAction SilentlyContinue
+   $env:VOXORA_DIAGNOSTICS_DIR = Join-Path $env:TEMP ('voxora-base-trial-' + [guid]::NewGuid())
    pnpm dev
    ```
 
@@ -79,11 +79,11 @@ or builds were run by the agent.
    completed; it does not silently fall back to an older completed meeting. The
    command prints its meeting ID/title and output directory. Use `--meeting ID`
    for subsequent comparisons of that exact meeting. An optional `--profile PATH`
-   selects a non-default profile; default is `%APPDATA%\vinxa-desktop`.
+   selects a non-default profile; default is `%APPDATA%\voxora-desktop`.
 
 ## Inspect results
 
-The newly created `%TEMP%\vinxa-base-small-trial-...` folder contains:
+The newly created `%TEMP%\voxora-base-small-trial-...` folder contains:
 
 - `saved-live-transcript.txt`: persisted final transcript from the live run.
 - `small-refined-transcript.txt`: small's separate source-labelled output.
@@ -117,7 +117,7 @@ be written in Latin or Devanagari; decide your preferred convention separately.
 For live performance after quitting:
 
 ```powershell
-node scripts/report-transcript-latency.cjs "$env:VINXA_DIAGNOSTICS_DIR"
+node scripts/report-transcript-latency.cjs "$env:VOXORA_DIAGNOSTICS_DIR"
 ```
 
 The saved meeting does not persist its model identity, so verify base in Active

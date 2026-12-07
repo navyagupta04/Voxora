@@ -8,16 +8,16 @@ const { _electron } = require('playwright-core')
 const { MeetingStore } = require('../src/main/db/repository.ts')
 
 async function main() {
-  const profile = mkdtempSync(join(tmpdir(), 'vinxa-shell-ui-'))
+  const profile = mkdtempSync(join(tmpdir(), 'voxora-shell-ui-'))
   const artifacts = resolve('release/shell-ui')
   mkdirSync(artifacts, { recursive: true })
   const store = new MeetingStore(profile), id = randomUUID()
   store.create(id, { title: 'Shared navigation fixture', microphoneEnabled: true, systemAudioEnabled: false, microphoneDeviceId: null }, Date.now() - 10000)
   store.recording(id, 'completed', Date.now())
   store.close()
-  const env = { ...process.env, VINXA_BACKEND: 'local', VINXA_SMOKE_USER_DATA: profile, HF_HUB_OFFLINE: '1' }
-  for (const key of ['ELECTRON_RUN_AS_NODE', 'ELECTRON_RENDERER_URL', 'VINXA_CAPTURE_TEST']) delete env[key]
-  const pages = ['Home', 'Meetings', 'Actions', 'Teams', 'Ask Vinxa', 'Tools', 'Settings', 'Help']
+  const env = { ...process.env, VOXORA_BACKEND: 'local', VOXORA_SMOKE_USER_DATA: profile, HF_HUB_OFFLINE: '1' }
+  for (const key of ['ELECTRON_RUN_AS_NODE', 'ELECTRON_RENDERER_URL', 'VOXORA_CAPTURE_TEST']) delete env[key]
+  const pages = ['Home', 'Meetings', 'Actions', 'Teams', 'Ask Voxora', 'Tools', 'Settings', 'Help']
   const errors = [], checks = []
   let desktop
   try {

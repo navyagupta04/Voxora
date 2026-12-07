@@ -11,9 +11,9 @@ were run for this review. Existing uncommitted changes were preserved.
 
 ## Sources and scope
 
-- `D:/DOCS/Escape Velocity/Vinxa_Improvement_Roadmap_and_Solution_Plan.docx`,
+- `D:/DOCS/Escape Velocity/Voxora_Improvement_Roadmap_and_Solution_Plan.docx`,
   improvement register 3.1 and 3.4–3.10, error catalogue 6.3.
-- `D:/DOCS/Escape Velocity/Vinxa Desktop Project Plan - Parallel Build.docx`,
+- `D:/DOCS/Escape Velocity/Voxora Desktop Project Plan - Parallel Build.docx`,
   Phase 5 and Appendix A: FR19 meeting detection, FR20 encryption, FR21 CRM are
   stretch features.
 - User-selected scope: AUD-08/09/10/11/13; LIB-03; BKM-01/02;
@@ -110,7 +110,7 @@ Other existing fallback/preservation paths are distinct:
 - Failed refinement keeps live text and offers review/retry/use-live choices.
 - Failed notes generation preserves saved transcript/notes. Missing providers
   can leave jobs pending; notes do not automatically switch providers.
-- Ask Vinxa can show exact retrieved evidence when its answer provider is
+- Ask Voxora can show exact retrieved evidence when its answer provider is
   unavailable; it must not invent an answer without supporting evidence.
 - The tray controls remain available when hotkey registration conflicts.
 

@@ -31,21 +31,21 @@ fresh pre-gain measurements to distinguish.
 
 Use headphones for isolation. Select the intended input/output in Windows before
 launch. Inform participants. Use a new local scenario directory so old WAVs remain
-untouched. Quit other Vinxa instances. The existing diagnostic lasts at most
+untouched. Quit other Voxora instances. The existing diagnostic lasts at most
 30 seconds, stops both sources together and does not establish a synchronized
 meeting timeline.
 
-The finalization adds VINXA_MIC_GAIN (default 0.75; 0.1–1.0),
-VINXA_CAPTURE_DIR and VINXA_CAPTURE_ACCEPTANCE=1. The latest changes passed 69
+The finalization adds VOXORA_MIC_GAIN (default 0.75; 0.1–1.0),
+VOXORA_CAPTURE_DIR and VOXORA_CAPTURE_ACCEPTANCE=1. The latest changes passed 69
 TypeScript tests, typecheck and production build. Launch from the repository root:
 
 ```powershell
 pnpm build
-$env:VINXA_CAPTURE_TEST = 'both'
-$env:VINXA_MIC_GAIN = '0.75'
-$env:VINXA_CAPTURE_DEBUG = '1'
-$env:VINXA_CAPTURE_ACCEPTANCE = '1'
-$env:VINXA_CAPTURE_DIR = Join-Path $PWD ('test_recordings/acceptance-' + (Get-Date -Format 'yyyyMMdd-HHmmss'))
+$env:VOXORA_CAPTURE_TEST = 'both'
+$env:VOXORA_MIC_GAIN = '0.75'
+$env:VOXORA_CAPTURE_DEBUG = '1'
+$env:VOXORA_CAPTURE_ACCEPTANCE = '1'
+$env:VOXORA_CAPTURE_DIR = Join-Path $PWD ('test_recordings/acceptance-' + (Get-Date -Format 'yyyyMMdd-HHmmss'))
 & .\node_modules\electron\dist\electron.exe .
 ```
 
@@ -57,9 +57,9 @@ Retain capture-debug.log locally for aggregate pre-gain statistics, not transcri
 content. Do not upload or commit recordings/logs.
 
 ```powershell
-node scripts/validate-wav.mjs "$env:VINXA_CAPTURE_DIR/microphone.wav"
-node scripts/validate-wav.mjs "$env:VINXA_CAPTURE_DIR/system_audio.wav"
-Remove-Item Env:VINXA_CAPTURE_TEST,Env:VINXA_MIC_GAIN,Env:VINXA_CAPTURE_DEBUG,Env:VINXA_CAPTURE_ACCEPTANCE,Env:VINXA_CAPTURE_DIR
+node scripts/validate-wav.mjs "$env:VOXORA_CAPTURE_DIR/microphone.wav"
+node scripts/validate-wav.mjs "$env:VOXORA_CAPTURE_DIR/system_audio.wav"
+Remove-Item Env:VOXORA_CAPTURE_TEST,Env:VOXORA_MIC_GAIN,Env:VOXORA_CAPTURE_DEBUG,Env:VOXORA_CAPTURE_ACCEPTANCE,Env:VOXORA_CAPTURE_DIR
 ```
 
 A lower output peak alone does not establish repaired input audio. If raw input
@@ -115,7 +115,7 @@ test/playback procedure are described by [Microsoft](https://support.microsoft.c
   test_recordings/phase1-permission-denial-20261126-213138. microphone.wav is
   exactly 44 bytes: RIFF length 36, data length 0, zero samples, 16kHz/mono/16-bit.
   The debug log reaches requesting stream but never stream acquired or audio
-  context running. The app process remained alive with the Vinxa Desktop window.
+  context running. The app process remained alive with the Voxora Desktop window.
   This empty header is expected denial evidence, not a successful audio WAV.
   User then confirmed desktop microphone access restored On.
 - **Status:** **PASS** for the tested Windows desktop-access denial and cleanup.

@@ -129,7 +129,7 @@ alongside any explicitly selected additional model, increasing installer size.
 ## Checks to run
 
 The agent has not executed tests, builds or model inference for this change.
-From the repository in PowerShell, with Vinxa fully quit:
+From the repository in PowerShell, with Voxora fully quit:
 
 ```powershell
 pnpm typecheck

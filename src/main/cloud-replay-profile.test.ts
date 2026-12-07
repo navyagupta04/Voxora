@@ -8,7 +8,7 @@ const folders: string[] = []
 afterEach(() => { for (const folder of folders.splice(0)) rmSync(folder, { recursive: true, force: true }) })
 
 it('copies only encrypted Windows key state before startup without changing the original profile', () => {
-  const root = mkdtempSync(join(tmpdir(), 'vinxa-replay-profile-')); folders.push(root)
+  const root = mkdtempSync(join(tmpdir(), 'voxora-replay-profile-')); folders.push(root)
   const original = join(root, 'original'), replay = join(root, 'replay')
   mkdirSync(original)
   const state = { os_crypt: { encrypted_key: 'encrypted-fixture', unrelated: 'PRIVATE_CANARY' }, private: 'PRIVATE_CANARY' }
@@ -25,7 +25,7 @@ it('copies only encrypted Windows key state before startup without changing the 
 })
 
 it('refuses to invent a replacement encryption key or clean a directory outside replay ownership', () => {
-  const root = mkdtempSync(join(tmpdir(), 'vinxa-replay-profile-')); folders.push(root)
+  const root = mkdtempSync(join(tmpdir(), 'voxora-replay-profile-')); folders.push(root)
   const original = join(root, 'original'), replay = join(root, 'replay')
   mkdirSync(original); writeFileSync(join(original, 'Local State'), '{}')
   expect(() => prepareCryptoProfile(replay, original)).toThrow('no Windows encryption state')

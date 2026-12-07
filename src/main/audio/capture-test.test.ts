@@ -62,7 +62,7 @@ afterEach(async () => {
 })
 
 async function start(mode: 'mic' | 'system' | 'both') {
-  fake.directory = await mkdtemp(join(tmpdir(), 'vinxa-capture-'))
+  fake.directory = await mkdtemp(join(tmpdir(), 'voxora-capture-'))
   fake.dialog.mockImplementation((_owner, options) => options.title === 'Audio capture test'
     ? Promise.resolve({ response: 1 }) : options.title === 'Audio recording'
       ? new Promise(() => {}) : Promise.resolve({ response: 0 }))
@@ -79,7 +79,7 @@ async function finishAll() {
 
 describe('capture coordinator source isolation', () => {
   it('routes an explicitly enabled speech diagnostic through consent, timing, finalization and the warmed bridge', async () => {
-    vi.stubEnv('VINXA_CAPTURE_SPEECH', '1')
+    vi.stubEnv('VOXORA_CAPTURE_SPEECH', '1')
     const bridge = { active: false, start: vi.fn(async () => { bridge.active = true }),
       taggedFrame: vi.fn().mockReturnValue(true), sourceEnd: vi.fn().mockResolvedValue(undefined),
       stop: vi.fn(async () => { bridge.active = false }) }
@@ -145,7 +145,7 @@ describe('capture coordinator source isolation', () => {
   })
 
   it('passes microphone gain separately while system gain remains unity', async () => {
-    vi.stubEnv('VINXA_MIC_GAIN', '0.5')
+    vi.stubEnv('VOXORA_MIC_GAIN', '0.5')
     const { test } = await start('both')
     expect(fake.windows[0].loadFile.mock.calls[0][1].query).toEqual({ source: 'mic', micGain: '0.5' })
     expect(fake.windows[1].loadFile.mock.calls[0][1].query).toEqual({ source: 'system', micGain: '1' })
@@ -154,7 +154,7 @@ describe('capture coordinator source isolation', () => {
   })
 
   it('rejects invalid microphone gain without opening files or capture windows', async () => {
-    vi.stubEnv('VINXA_MIC_GAIN', '2')
+    vi.stubEnv('VOXORA_MIC_GAIN', '2')
     const { test } = await start('mic')
     expect(test).toBeUndefined()
     expect(fake.windows).toHaveLength(0)
@@ -170,9 +170,9 @@ describe('capture coordinator source isolation', () => {
   })
 
   it('uses acceptance filenames and preserves an existing recording in a configured directory', async () => {
-    const directory = await mkdtemp(join(tmpdir(), 'vinxa-acceptance-'))
-    vi.stubEnv('VINXA_CAPTURE_DIR', directory)
-    vi.stubEnv('VINXA_CAPTURE_ACCEPTANCE', '1')
+    const directory = await mkdtemp(join(tmpdir(), 'voxora-acceptance-'))
+    vi.stubEnv('VOXORA_CAPTURE_DIR', directory)
+    vi.stubEnv('VOXORA_CAPTURE_ACCEPTANCE', '1')
     try {
       const { test } = await start('both')
       await finishAll()
@@ -267,7 +267,7 @@ describe('capture coordinator source isolation', () => {
   })
 
   it('writes diagnostics to a file even when the launch terminal pipe is broken', async () => {
-    vi.stubEnv('VINXA_CAPTURE_DEBUG', '1')
+    vi.stubEnv('VOXORA_CAPTURE_DEBUG', '1')
     const consoleInfo = vi.spyOn(console, 'info').mockImplementation(() => { throw new Error('EPIPE: broken pipe, write') })
     const { test } = await start('system')
     const system = fake.windows[0]

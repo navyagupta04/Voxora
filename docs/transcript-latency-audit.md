@@ -15,7 +15,7 @@ The user subsequently reported that base was initially faster but later lagged,
 with poorer Hindi/name recognition than small. The run used both audio sources
 on charger power; example names were Navya, Devansh and Aniket. The current
 saved settings were verified as base + Hinglish. No diagnostic directories
-matching `vinxa-latency-*` were found in the standard temporary location.
+matching `voxora-latency-*` were found in the standard temporary location.
 
 A warning calculation bug was found: audio accumulated during inference was
 converted to an age and inference duration was added again. That can count the
@@ -25,7 +25,7 @@ unavailable. It no longer declares a measured word-to-screen deadline failure
 or repeatedly recommends base when base is already in use. This fixes the
 estimate; it does not establish that perceived delay is solved.
 
-Optional `VINXA_SPEECH_HOTWORDS` now supplies at most 200 characters of vocabulary
+Optional `VOXORA_SPEECH_HOTWORDS` now supplies at most 200 characters of vocabulary
 to [faster-whisper's documented hotwords option](https://github.com/SYSTRAN/faster-whisper/blob/master/faster_whisper/transcribe.py).
 It is a decoder hint, not a transcript replacement or a guarantee of names,
 script, or general Hindi accuracy. Names are not hardcoded or included in numeric
@@ -39,14 +39,14 @@ spilled final counts and filtered segment counts, separately for mic/system.
 These help distinguish CPU overload from buffering or filtered hypotheses.
 No inference, tests or builds were executed for this follow-up.
 
-After the validation commands below, Quit Vinxa and start this temporary
+After the validation commands below, Quit Voxora and start this temporary
 configuration from the project directory (settings saved in Tools are unchanged):
 
 ```powershell
-$env:VINXA_SPEECH_MODEL = 'small'
-$env:VINXA_SPEECH_LANGUAGE = 'hinglish'
-$env:VINXA_SPEECH_HOTWORDS = 'Navya, Devansh, Aniket'
-$env:VINXA_DIAGNOSTICS_DIR = Join-Path $env:TEMP ('vinxa-latency-' + [guid]::NewGuid())
+$env:VOXORA_SPEECH_MODEL = 'small'
+$env:VOXORA_SPEECH_LANGUAGE = 'hinglish'
+$env:VOXORA_SPEECH_HOTWORDS = 'Navya, Devansh, Aniket'
+$env:VOXORA_DIAGNOSTICS_DIR = Join-Path $env:TEMP ('voxora-latency-' + [guid]::NewGuid())
 pnpm dev
 ```
 
@@ -60,7 +60,7 @@ comparison, restart with a new diagnostic directory for each source configuratio
 After testing, remove temporary overrides or close that PowerShell window:
 
 ```powershell
-Remove-Item Env:VINXA_SPEECH_MODEL, Env:VINXA_SPEECH_LANGUAGE, Env:VINXA_SPEECH_HOTWORDS, Env:VINXA_DIAGNOSTICS_DIR -ErrorAction SilentlyContinue
+Remove-Item Env:VOXORA_SPEECH_MODEL, Env:VOXORA_SPEECH_LANGUAGE, Env:VOXORA_SPEECH_HOTWORDS, Env:VOXORA_DIAGNOSTICS_DIR -ErrorAction SilentlyContinue
 ```
 
 The original initial-audit findings follow. Their base recommendation was a
@@ -132,7 +132,7 @@ for this CPU setup; its Hindi accuracy and actual latency still need evaluation.
 
 ## User-run validation
 
-Quit Vinxa from its tray first. From `D:\Python Workspace\Vinxa`:
+Quit Voxora from its tray first. From `D:\Python Workspace\Voxora`:
 
 ```powershell
 pnpm typecheck
@@ -149,14 +149,14 @@ candidate, download once (this does not select it automatically):
 ```
 
 Select **multilingual base** and **Hinglish (English + Hindi only)** in Tools,
-save, then Quit and restart. Check for `VINXA_SPEECH_MODEL`,
-`VINXA_SPEECH_LANGUAGE` or `VINXA_STREAM_INTERVAL_SECONDS` environment overrides
+save, then Quit and restart. Check for `VOXORA_SPEECH_MODEL`,
+`VOXORA_SPEECH_LANGUAGE` or `VOXORA_STREAM_INTERVAL_SECONDS` environment overrides
 if behavior differs from the saved settings. Do not use `base.en` for Hindi.
 
 For each measured run, launch with a new numeric diagnostic directory:
 
 ```powershell
-$env:VINXA_DIAGNOSTICS_DIR = Join-Path $env:TEMP ('vinxa-latency-' + [guid]::NewGuid())
+$env:VOXORA_DIAGNOSTICS_DIR = Join-Path $env:TEMP ('voxora-latency-' + [guid]::NewGuid())
 pnpm dev
 ```
 
@@ -168,8 +168,8 @@ as separate results. Verify source labels, final text, saved audio and Stop.
 After Stop, Quit from the tray so diagnostics flush, then:
 
 ```powershell
-node scripts/report-transcript-latency.cjs "$env:VINXA_DIAGNOSTICS_DIR"
-Remove-Item Env:VINXA_DIAGNOSTICS_DIR
+node scripts/report-transcript-latency.cjs "$env:VOXORA_DIAGNOSTICS_DIR"
+Remove-Item Env:VOXORA_DIAGNOSTICS_DIR
 ```
 
 The report prints counts, median, p95, maximum and the number above 3000 ms for

@@ -14,7 +14,7 @@ import sys
 import time
 
 # The optional speaker wheels live outside the transcription environment.
-packages = Path(os.environ.get('LOCALAPPDATA', '.'))/'Vinxa/diarization/packages'
+packages = Path(os.environ.get('LOCALAPPDATA', '.'))/'Voxora/diarization/packages'
 if packages.is_dir():
     sys.path.insert(0, str(packages))
 

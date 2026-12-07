@@ -10,7 +10,7 @@ async function waitForOverlay(desktop, predicate) {
   let latest
   for (let attempt = 0; attempt < 60; attempt++) {
     const state = await desktop.evaluate(({ BrowserWindow }) => {
-      const window = BrowserWindow.getAllWindows().find((entry) => entry.getTitle() === 'Vinxa Transcript')
+      const window = BrowserWindow.getAllWindows().find((entry) => entry.getTitle() === 'Voxora Transcript')
       return { minimized: window.isMinimized(), maximized: window.isMaximized(), fullscreen: window.isFullScreen(), visible: window.isVisible(),
         bounds: window.getBounds(), content: window.getContentBounds(), minimum: window.getMinimumSize() }
     })
@@ -22,18 +22,18 @@ async function waitForOverlay(desktop, predicate) {
 }
 
 async function main() {
-  const profile = await mkdtemp(join(tmpdir(), 'vinxa-stitch-ui-'))
+  const profile = await mkdtemp(join(tmpdir(), 'voxora-stitch-ui-'))
   const artifacts = resolve('release/stitch-ui')
   await mkdir(artifacts, { recursive: true })
-  const testBindings = process.env.VINXA_SMOKE_HOTKEYS
-    ? JSON.parse(process.env.VINXA_SMOKE_HOTKEYS)
+  const testBindings = process.env.VOXORA_SMOKE_HOTKEYS
+    ? JSON.parse(process.env.VOXORA_SMOKE_HOTKEYS)
     : { start: 'Ctrl+Alt+7', pause: 'Ctrl+Alt+8', stop: 'Ctrl+Alt+9' }
   await writeFile(join(profile, 'phase2-hotkeys.json'), JSON.stringify(testBindings))
-  const environment = { ...process.env, VINXA_BACKEND: 'demo', VINXA_SMOKE_USER_DATA: profile }
+  const environment = { ...process.env, VOXORA_BACKEND: 'demo', VOXORA_SMOKE_USER_DATA: profile }
   for (const key of [
     'ELECTRON_RUN_AS_NODE',
-    'VINXA_CAPTURE_TEST',
-    'VINXA_DIAGNOSTICS_DIR',
+    'VOXORA_CAPTURE_TEST',
+    'VOXORA_DIAGNOSTICS_DIR',
     'ELECTRON_RENDERER_URL'
   ])
     delete environment[key]
@@ -78,7 +78,7 @@ async function main() {
 
     const navigation = page.getByRole('navigation', { name: 'Main navigation' })
     assert.deepEqual((await navigation.getByRole('button').allTextContents()).map(text => text.trim()),
-      ['Home', 'Meetings', 'Actions', 'Teams', 'Ask Vinxa', 'Tools', 'Settings', 'Help'])
+      ['Home', 'Meetings', 'Actions', 'Teams', 'Ask Voxora', 'Tools', 'Settings', 'Help'])
     await navigation.getByRole('button', { name: 'Help', exact: true }).click()
     await page.getByRole('heading', { name: 'Getting started: onboarding guide', exact: true }).waitFor()
     await page.getByRole('heading', { name: 'Frequently asked questions', exact: true }).waitFor()
@@ -149,7 +149,7 @@ async function main() {
       await setup.getByRole('button', { name: 'Agree and Start Recording', exact: true }).isDisabled(),
       true
     )
-    assert.equal((await page.evaluate(() => window.vinxaPhase2.snapshot())).segments.length, 0)
+    assert.equal((await page.evaluate(() => window.voxoraPhase2.snapshot())).segments.length, 0)
     await setup.getByRole('button',{name:'Refresh microphones',exact:true}).click()
     const micOptions=await setup.getByLabel('Recording microphone').locator('option').allTextContents()
     assert.ok(micOptions.length>1,'Connected microphones should be listed before recording consent')
@@ -160,7 +160,7 @@ async function main() {
     await setup.screenshot({ path: join(artifacts, 'setup-consent.png'), fullPage: true })
     await desktop.evaluate(({ BrowserWindow }) =>
       BrowserWindow.getAllWindows()
-        .find((window) => window.getTitle() === 'Vinxa — Setup and Consent')
+        .find((window) => window.getTitle() === 'Voxora — Setup and Consent')
         .setSize(500, 600)
     )
     await setup.waitForTimeout(100)
@@ -228,22 +228,22 @@ async function main() {
     )
 
     const nativeControls = await desktop.evaluate(({ BrowserWindow }) => {
-      const window = BrowserWindow.getAllWindows().find((entry) => entry.getTitle() === 'Vinxa Transcript')
+      const window = BrowserWindow.getAllWindows().find((entry) => entry.getTitle() === 'Voxora Transcript')
       return { minimize: window.isMinimizable(), maximize: window.isMaximizable(), close: window.isClosable(),
         framed: window.getBounds().height > window.getContentBounds().height }
     })
     assert.deepEqual(nativeControls, { minimize: true, maximize: true, close: true, framed: true })
-    await desktop.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().find(window => window.getTitle() === 'Vinxa Transcript').minimize())
+    await desktop.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().find(window => window.getTitle() === 'Voxora Transcript').minimize())
     await waitForOverlay(desktop, (state) => state.minimized)
     await page.getByRole('button', { name: 'Show overlay', exact: true }).click()
     await waitForOverlay(desktop, (state) => !state.minimized && state.visible)
-    await desktop.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().find((window) => window.getTitle() === 'Vinxa Transcript').maximize())
+    await desktop.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().find((window) => window.getTitle() === 'Voxora Transcript').maximize())
     await waitForOverlay(desktop, (state) => state.maximized)
-    await desktop.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().find((window) => window.getTitle() === 'Vinxa Transcript').unmaximize())
+    await desktop.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().find((window) => window.getTitle() === 'Voxora Transcript').unmaximize())
     await waitForOverlay(desktop, (state) => !state.maximized)
-    await desktop.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().find(window => window.getTitle() === 'Vinxa Transcript').close())
+    await desktop.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().find(window => window.getTitle() === 'Voxora Transcript').close())
     await waitForOverlay(desktop, (state) => !state.visible)
-    assert.equal((await page.evaluate(() => window.vinxaPhase2.snapshot())).state, 'recording')
+    assert.equal((await page.evaluate(() => window.voxoraPhase2.snapshot())).state, 'recording')
     await page.getByRole('button', { name: 'Pause', exact: true }).click()
     await waitForSnapshot(page, (value) => value.state === 'paused')
     await waitForOverlay(desktop, (state) => !state.visible)
@@ -256,7 +256,7 @@ async function main() {
 
     const beforeDrag = await desktop.evaluate(({ BrowserWindow }) =>
       BrowserWindow.getAllWindows()
-        .find((window) => window.getTitle() === 'Vinxa Transcript')
+        .find((window) => window.getTitle() === 'Voxora Transcript')
         .getBounds()
     )
     // CDP mouse input does not move the Windows cursor read by Electron.
@@ -280,7 +280,7 @@ async function main() {
     await overlay.waitForTimeout(100)
     const afterDrag = await desktop.evaluate(({ BrowserWindow }) =>
       BrowserWindow.getAllWindows()
-        .find((window) => window.getTitle() === 'Vinxa Transcript')
+        .find((window) => window.getTitle() === 'Voxora Transcript')
         .getBounds()
     )
     await desktop.evaluate(() => {
@@ -294,7 +294,7 @@ async function main() {
     await overlay.screenshot({ path: join(artifacts, 'overlay-expanded.png') })
     await desktop.evaluate(({ BrowserWindow }) =>
       BrowserWindow.getAllWindows()
-        .find((window) => window.getTitle() === 'Vinxa Transcript')
+        .find((window) => window.getTitle() === 'Voxora Transcript')
         .setSize(440, 360)
     )
     await overlay.waitForTimeout(100)
@@ -302,7 +302,7 @@ async function main() {
     await overlay.screenshot({ path: join(artifacts, 'overlay-minimum-size.png') })
     await desktop.evaluate(({ BrowserWindow }) =>
       BrowserWindow.getAllWindows()
-        .find((window) => window.getTitle() === 'Vinxa Transcript')
+        .find((window) => window.getTitle() === 'Voxora Transcript')
         .setSize(600, 500)
     )
     await overlay.getByRole('button', { name: 'Collapse', exact: true }).click()
@@ -330,14 +330,14 @@ async function main() {
     await waitForSnapshot(overlay, (value) => value.opacity === 0.75)
     const opacity = await desktop.evaluate(({ BrowserWindow }) =>
       BrowserWindow.getAllWindows()
-        .find((window) => window.getTitle() === 'Vinxa Transcript')
+        .find((window) => window.getTitle() === 'Voxora Transcript')
         .getOpacity()
     )
     assert.ok(Math.abs(opacity - 0.75) < 0.02)
     assert.equal(
       await desktop.evaluate(({ BrowserWindow }) =>
         BrowserWindow.getAllWindows()
-          .find((window) => window.getTitle() === 'Vinxa Transcript')
+          .find((window) => window.getTitle() === 'Voxora Transcript')
           .isAlwaysOnTop()
       ),
       true
@@ -357,7 +357,7 @@ async function main() {
     pass('minimum window sizes and cross-window opacity synchronization')
     await overlay.getByRole('button', { name: 'Stop', exact: true }).click()
     await overlay.locator('.status.completed').waitFor()
-    const finished = await page.evaluate(() => window.vinxaPhase2.snapshot())
+    const finished = await page.evaluate(() => window.voxoraPhase2.snapshot())
     assert.equal(typeof finished.startedAtMs, 'number')
     assert.ok(finished.endedAtMs >= finished.startedAtMs)
     assert.equal(finished.pauses.length, 7)
@@ -373,7 +373,7 @@ async function main() {
     await page.screenshot({ path: join(artifacts, 'meeting-details.png'), fullPage: true })
     pass('Stop, frozen session duration, pause timeline, current-session details, honest future tabs')
     await navigation.getByRole('button', { name: 'Home', exact: true }).click()
-    const retainedSegments = (await page.evaluate(() => window.vinxaPhase2.snapshot())).segments.length
+    const retainedSegments = (await page.evaluate(() => window.voxoraPhase2.snapshot())).segments.length
     assert.ok(retainedSegments > 0)
     await page.getByRole('button', { name: 'Reset transcript', exact: true }).click()
     assert.equal(await page.locator('.transcript-panel .segment, .transcript-panel .pause-gap').count(), 0)
@@ -382,20 +382,20 @@ async function main() {
     await navigation.getByRole('button', { name: 'Tools', exact: true }).click()
     await navigation.getByRole('button', { name: 'Home', exact: true }).click()
     assert.equal(await page.locator('.transcript-panel .segment, .transcript-panel .pause-gap').count(), 0)
-    assert.equal((await page.evaluate(() => window.vinxaPhase2.snapshot())).segments.length, retainedSegments)
+    assert.equal((await page.evaluate(() => window.voxoraPhase2.snapshot())).segments.length, retainedSegments)
     pass('Reset transcript empties Home, survives navigation and retains recorded session data')
 
     // Test the application close handler. Native X/accelerator dispatch remains
     // a separately tracked Windows issue and is not certified by this smoke.
     await desktop.evaluate(({ BrowserWindow }) =>
       BrowserWindow.getAllWindows()
-        .find((window) => window.getTitle() !== 'Vinxa Transcript')
+        .find((window) => window.getTitle() !== 'Voxora Transcript')
         .emit('close', { preventDefault() {} })
     )
     for (let attempt = 0; attempt < 40; attempt++) {
       const visible = await desktop.evaluate(({ BrowserWindow }) =>
         BrowserWindow.getAllWindows().some(
-          (window) => window.isVisible() && window.getTitle() !== 'Vinxa Transcript'
+          (window) => window.isVisible() && window.getTitle() !== 'Voxora Transcript'
         )
       )
       if (!visible) break
@@ -404,7 +404,7 @@ async function main() {
     assert.equal(
       await desktop.evaluate(({ BrowserWindow }) =>
         BrowserWindow.getAllWindows().some(
-          (window) => window.isVisible() && window.getTitle() !== 'Vinxa Transcript'
+          (window) => window.isVisible() && window.getTitle() !== 'Voxora Transcript'
         )
       ),
       false
@@ -425,7 +425,7 @@ async function main() {
     for (let attempt = 0; attempt < 40; attempt++) {
       const visible = await desktop.evaluate(({ BrowserWindow }) =>
         BrowserWindow.getAllWindows().some(
-          (window) => window.isVisible() && window.getTitle() !== 'Vinxa Transcript'
+          (window) => window.isVisible() && window.getTitle() !== 'Voxora Transcript'
         )
       )
       if (visible) break
@@ -434,7 +434,7 @@ async function main() {
     assert.equal(
       await desktop.evaluate(({ BrowserWindow }) =>
         BrowserWindow.getAllWindows().some(
-          (window) => window.isVisible() && window.getTitle() !== 'Vinxa Transcript'
+          (window) => window.isVisible() && window.getTitle() !== 'Voxora Transcript'
         )
       ),
       true

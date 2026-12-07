@@ -29,11 +29,11 @@ export function registerLiveSpeech(manager: SettingsManager, window: BrowserWind
           if (!installedSpeechModel(process.resourcesPath, required)) throw new Error(`Install the ${required} model locally before applying speech settings.`)
         }
         const fingerprint = createHash('sha256').update(JSON.stringify(value)).digest('hex')
-        const runtime = resolveSidecarRuntime({ appPath: process.env.VINXA_SIDECAR_SOURCE ?? app.getAppPath(),
-          resourcesPath: process.resourcesPath, packaged: app.isPackaged && !process.env.VINXA_SIDECAR_SOURCE }, process.env.VINXA_SIDECAR_PYTHON, model)
-        runtime.env = { ...runtime.env, VINXA_SPEECH_MODEL_PATH: installedSpeechModel(process.resourcesPath, model)!,
-          VINXA_SPEECH_MODEL: model, VINXA_SPEECH_LANGUAGE: value.language, VINXA_SPEECH_HOTWORDS: value.hotwords,
-          VINXA_VAD_THRESHOLD: String(value.vadThreshold), VINXA_VAD_RELEASE: String(value.vadRelease), VINXA_SETTINGS_FINGERPRINT: fingerprint }
+        const runtime = resolveSidecarRuntime({ appPath: process.env.VOXORA_SIDECAR_SOURCE ?? app.getAppPath(),
+          resourcesPath: process.resourcesPath, packaged: app.isPackaged && !process.env.VOXORA_SIDECAR_SOURCE }, process.env.VOXORA_SIDECAR_PYTHON, model)
+        runtime.env = { ...runtime.env, VOXORA_SPEECH_MODEL_PATH: installedSpeechModel(process.resourcesPath, model)!,
+          VOXORA_SPEECH_MODEL: model, VOXORA_SPEECH_LANGUAGE: value.language, VOXORA_SPEECH_HOTWORDS: value.hotwords,
+          VOXORA_VAD_THRESHOLD: String(value.vadThreshold), VOXORA_VAD_RELEASE: String(value.vadRelease), VOXORA_SETTINGS_FINGERPRINT: fingerprint }
         candidate = new SpeechService(runtime, window, model, resolveSpeechLanguage(model, value.language), value.twoStage, false)
         await candidate.initialize()
         await candidate.manager.reconfigure(revision, fingerprint)

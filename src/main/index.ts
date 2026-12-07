@@ -17,13 +17,13 @@ import type { RecordingBackend } from '../shared/phase2'
 import { applyRequestedEncryption } from './phase5/encryption'
 import { applySpeechTuning } from './phase5/speech'
 
-protocol.registerSchemesAsPrivileged([{scheme:'vinxa-audio', privileges:{standard:true, secure:true, supportFetchAPI:true, stream:true}}])
+protocol.registerSchemesAsPrivileged([{scheme:'voxora-audio', privileges:{standard:true, secure:true, supportFetchAPI:true, stream:true}}])
 
 // UI smoke tests use an isolated profile so they cannot change real shortcuts
 // or consent receipts, or take over an already running development instance.
-if (!app.isPackaged && process.env.VINXA_SMOKE_USER_DATA) {
-  if (!isAbsolute(process.env.VINXA_SMOKE_USER_DATA)) throw new Error('Smoke profile must be an absolute path')
-  app.setPath('userData', process.env.VINXA_SMOKE_USER_DATA)
+if (!app.isPackaged && process.env.VOXORA_SMOKE_USER_DATA) {
+  if (!isAbsolute(process.env.VOXORA_SMOKE_USER_DATA)) throw new Error('Smoke profile must be an absolute path')
+  app.setPath('userData', process.env.VOXORA_SMOKE_USER_DATA)
 }
 
 let mainWindow: BrowserWindow | undefined
@@ -34,7 +34,7 @@ let fixturePlayer: FixturePlayer | undefined
 let captureTest: Awaited<ReturnType<typeof startCaptureTest>>
 let removeNativeCloseHooks: (() => void) | undefined
 let disposePhase2: (() => Promise<void>) | undefined
-const requestedCaptureMode = process.env.VINXA_CAPTURE_TEST
+const requestedCaptureMode = process.env.VOXORA_CAPTURE_TEST
 const captureMode: CaptureTestMode | undefined = requestedCaptureMode === 'mic' || requestedCaptureMode === 'system' || requestedCaptureMode === 'both'
   ? requestedCaptureMode : undefined
 
@@ -63,7 +63,7 @@ function createTray(): void {
     ? join(process.resourcesPath, 'tray.ico')
     : join(app.getAppPath(), 'resources', 'tray.ico')
   tray = new Tray(iconPath)
-  tray.setToolTip('Vinxa Desktop — Idle')
+  tray.setToolTip('Voxora Desktop — Idle')
   tray.setContextMenu(Menu.buildFromTemplate([
     { label: 'Start', enabled: false },
     { label: 'Pause', enabled: false },
@@ -167,23 +167,23 @@ if (!hasLock) {
   app.whenReady().then(async () => {
     try {
       if(await applyProfileReset(app.getPath('userData'))){await session.defaultSession.clearStorageData();await session.defaultSession.clearCache();await completeProfileReset(app.getPath('userData'))}
-    }catch{dialog.showErrorBox('Vinxa reset did not finish','Some managed data may already have been removed. Check profile permissions and restart to finish the requested reset. Exported copies outside the profile are unchanged.');app.quit();return}
+    }catch{dialog.showErrorBox('Voxora reset did not finish','Some managed data may already have been removed. Check profile permissions and restart to finish the requested reset. Exported copies outside the profile are unchanged.');app.quit();return}
     try { await applyRequestedEncryption(app.getPath('userData')) }
-    catch (error) { dialog.showErrorBox('Vinxa encryption was not completed', error instanceof Error ? error.message : 'Profile encryption failed.') }
+    catch (error) { dialog.showErrorBox('Voxora encryption was not completed', error instanceof Error ? error.message : 'Profile encryption failed.') }
     try { installPrivateLogging(app.getPath('userData')) } catch { dialog.showErrorBox('Private logs unavailable','Log setup failed. Check profile permissions; no transcript or keys will be written by the private logger.') }
     try { applySpeechTuning(app.getPath('userData')) }
     catch { dialog.showErrorBox('Saved speech configuration is invalid', 'Startup defaults will be used. Open Tools in the sidebar and save a valid speech configuration.') }
     // Raw pending inference snapshots stay with their managed meeting files,
     // including deletion/EFS coverage; never put private queue audio in Git.
-    process.env.VINXA_INFERENCE_SPOOL_ROOT = join(app.getPath('userData'), 'meetings')
+    process.env.VOXORA_INFERENCE_SPOOL_ROOT = join(app.getPath('userData'), 'meetings')
     networkGuard.install(session.defaultSession)
     session.defaultSession.setPermissionRequestHandler((_contents,_permission,callback)=>callback(false))
     session.defaultSession.setPermissionCheckHandler(()=>false)
     app.on('session-created',created=>networkGuard.install(created))
     createTray()
     createMainWindow()
-    const store = !captureMode && process.env.VINXA_BACKEND !== 'demo' ? new MeetingStore(app.getPath('userData')) : undefined
-    if (mainWindow && new SpeechConnection(app.getPath('userData')).mode === 'offline' && (process.env.VINXA_BACKEND !== 'demo' || (captureMode && process.env.VINXA_CAPTURE_SPEECH === '1'))) {
+    const store = !captureMode && process.env.VOXORA_BACKEND !== 'demo' ? new MeetingStore(app.getPath('userData')) : undefined
+    if (mainWindow && new SpeechConnection(app.getPath('userData')).mode === 'offline' && (process.env.VOXORA_BACKEND !== 'demo' || (captureMode && process.env.VOXORA_CAPTURE_SPEECH === '1'))) {
       void initializeAppSpeech(mainWindow, store && savedNotesSettings(store).speechModel)
     }
     fixturePlayer = new FixturePlayer(
@@ -203,7 +203,7 @@ if (!hasLock) {
     })
     if (!mainWindow || !tray) throw new Error('Desktop shell was not initialized')
     if (captureMode) {
-      tray.setToolTip('Vinxa — Audio diagnostic mode')
+      tray.setToolTip('Voxora — Audio diagnostic mode')
       let consentOwner: Parameters<NonNullable<RecordingBackend['bindOwner']>>[0] | undefined
       const diagnostic: RecordingBackend = { mode: 'local',
         bindOwner: owner => { consentOwner = owner },
@@ -222,7 +222,7 @@ if (!hasLock) {
       disposePhase2 = installPhase2(mainWindow, tray, openLibrary, store)
     }
   }).catch((error: unknown) => {
-    console.error('Vinxa startup failed', error)
+    console.error('Voxora startup failed', error)
     app.exit(1)
   })
 }

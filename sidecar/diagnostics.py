@@ -11,7 +11,7 @@ from uuid import uuid4
 
 class Diagnostics:
     def __init__(self, path=None, limit=50000):
-        self.path = path or os.environ.get("VINXA_DIAGNOSTICS_PATH")
+        self.path = path or os.environ.get("VOXORA_DIAGNOSTICS_PATH")
         self.limit = limit
         self.events = []
         self.counters = defaultdict(lambda: defaultdict(int))

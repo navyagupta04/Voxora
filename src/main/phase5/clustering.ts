@@ -36,7 +36,7 @@ export function speakerAssignments(segments: TranscriptSegment[], turns: z.infer
 export async function clusterMeeting(store: MeetingStore, id: string, signal?: AbortSignal): Promise<number> {
   assertMeetingIdle(store, id)
   if(store.db.prepare('SELECT 1 FROM diarization_sessions WHERE meetingId=?').get(id)){
-    return refineSpeakers(store,id,process.env.VINXA_SIDECAR_SOURCE || app.getAppPath(),signal)
+    return refineSpeakers(store,id,process.env.VOXORA_SIDECAR_SOURCE || app.getAppPath(),signal)
   }
   if (store.db.prepare("SELECT 1 FROM meetings WHERE recordingStatus IN ('recording','paused','stopping','processing')").get()) {
     throw new Error('Stop the active recording before clustering speakers so it does not slow live transcription.')
@@ -45,16 +45,16 @@ export async function clusterMeeting(store: MeetingStore, id: string, signal?: A
   if (!wav) throw new Error('This meeting has no system audio. Microphone audio is not remotely clustered.')
   const files = await managedFiles(store.userData, id, [wav])
   if (!files.files.includes(wav)) throw new Error('Saved system WAV is missing.')
-  const segmentation = process.env.VINXA_DIARIZATION_SEGMENTATION, embedding = process.env.VINXA_DIARIZATION_EMBEDDING
+  const segmentation = process.env.VOXORA_DIARIZATION_SEGMENTATION, embedding = process.env.VOXORA_DIARIZATION_EMBEDDING
   if (!segmentation || !embedding || !existsSync(segmentation) || !existsSync(embedding)) {
-    throw new Error('Configure local VINXA_DIARIZATION_SEGMENTATION and VINXA_DIARIZATION_EMBEDDING ONNX files before launching Vinxa. See docs/phase5.md.')
+    throw new Error('Configure local VOXORA_DIARIZATION_SEGMENTATION and VOXORA_DIARIZATION_EMBEDDING ONNX files before launching Voxora. See docs/phase5.md.')
   }
-  const runtime = resolveSidecarRuntime({ appPath: process.env.VINXA_SIDECAR_SOURCE || app.getAppPath(),
-    resourcesPath: process.resourcesPath, packaged: app.isPackaged && !process.env.VINXA_SIDECAR_SOURCE }, process.env.VINXA_SIDECAR_PYTHON)
+  const runtime = resolveSidecarRuntime({ appPath: process.env.VOXORA_SIDECAR_SOURCE || app.getAppPath(),
+    resourcesPath: process.resourcesPath, packaged: app.isPackaged && !process.env.VOXORA_SIDECAR_SOURCE }, process.env.VOXORA_SIDECAR_PYTHON)
   const args = runtime.args.map(arg => arg === 'sidecar.server' ? 'sidecar.entrypoint' : arg).concat('--cluster')
   const output = await new Promise<string>((resolve,reject) => {
     execFile(runtime.command, args, { cwd: runtime.cwd, windowsHide: true, timeout: 600000, signal, maxBuffer: 2 * 1024 * 1024,
-      env: { ...process.env, ...runtime.env, VINXA_DIARIZATION_WAV: wav, HF_HUB_OFFLINE: '1', TRANSFORMERS_OFFLINE: '1' } },
+      env: { ...process.env, ...runtime.env, VOXORA_DIARIZATION_WAV: wav, HF_HUB_OFFLINE: '1', TRANSFORMERS_OFFLINE: '1' } },
     (error,stdout) => error ? reject(new Error('Local clustering failed. Check optional sherpa-onnx installation, model compatibility, and one-hour limit. Channel labels were retained.')) : resolve(stdout))
   })
   const turns = turnsSchema.parse(JSON.parse(output))

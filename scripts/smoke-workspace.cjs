@@ -2,7 +2,7 @@ require('./register-typescript.cjs')
 const assert=require('node:assert/strict'),fs=require('node:fs'),{join,resolve}=require('node:path'),{tmpdir}=require('node:os'),{randomUUID}=require('node:crypto')
 const {_electron}=require('playwright-core'),{MeetingStore}=require('../src/main/db/repository.ts')
 async function main(){
-  const profile=fs.mkdtempSync(join(tmpdir(),'vinxa-workspace-ui-')),artifacts=resolve('release/workspace-ui'),id=randomUUID(),versionId=randomUUID()
+  const profile=fs.mkdtempSync(join(tmpdir(),'voxora-workspace-ui-')),artifacts=resolve('release/workspace-ui'),id=randomUUID(),versionId=randomUUID()
   fs.mkdirSync(artifacts,{recursive:true})
   const store=new MeetingStore(profile),config={title:'Workspace acceptance',microphoneEnabled:true,systemAudioEnabled:true,microphoneDeviceId:null}
   store.create(id,config,Date.now()-60000)
@@ -14,8 +14,8 @@ async function main(){
   store.db.prepare("INSERT INTO transcript_versions(id,meetingId,kind,model,status,createdAt,updatedAt,segments) VALUES (?,?,'enhanced','small.en','completed',?,?,?)").run(versionId,id,Date.now(),Date.now(),JSON.stringify([{id:'enhanced-line',meetingId:id,source:'mic',speakerId:'you',text:'Enhanced API clarity',startMs:0,endMs:1000,isFinal:true}]))
   store.close()
   fs.writeFileSync(join(profile,'phase2-hotkeys.json'),JSON.stringify({start:'Ctrl+Alt+7',pause:'Ctrl+Alt+8',stop:'Ctrl+Alt+9'}))
-  const env={...process.env,VINXA_SMOKE_USER_DATA:profile,VINXA_SIDECAR_PYTHON:join(profile,'no-capture-python.exe'),HF_HUB_OFFLINE:'1',TRANSFORMERS_OFFLINE:'1'}
-  delete env.ELECTRON_RUN_AS_NODE;delete env.ELECTRON_RENDERER_URL;delete env.VINXA_BACKEND
+  const env={...process.env,VOXORA_SMOKE_USER_DATA:profile,VOXORA_SIDECAR_PYTHON:join(profile,'no-capture-python.exe'),HF_HUB_OFFLINE:'1',TRANSFORMERS_OFFLINE:'1'}
+  delete env.ELECTRON_RUN_AS_NODE;delete env.ELECTRON_RENDERER_URL;delete env.VOXORA_BACKEND
   const executable=process.argv[2]&&resolve(process.argv[2])
   async function launch(){return _electron.launch({executablePath:executable || require('electron'),args:executable?['--user-data-dir='+profile]:[resolve('.')],env,timeout:30000})}
   const report={passed:false,profile,checks:[],unverified:['Physical audio capture and live enhancement inference; enhanced text is a fixture.']}
@@ -42,16 +42,16 @@ async function main(){
     await page.getByRole('tab',{name:'Bookmarks',exact:true}).click();await page.getByText('Navya: Original API review',{exact:true}).waitFor()
     report.checks.push('Participants, duplicate validation, transcript labels, action owners and bookmarks')
     await page.getByLabel('Transcript version',{exact:true}).selectOption(versionId)
-    let results=await page.evaluate(()=>window.vinxaMeetings.search('Enhanced'))
+    let results=await page.evaluate(()=>window.voxoraMeetings.search('Enhanced'))
     assert.ok(results.some(r=>r.segmentId==='enhanced-line'))
     await page.getByLabel('Transcript version',{exact:true}).selectOption(originalId)
-    results=await page.evaluate(()=>window.vinxaMeetings.search('Enhanced'))
+    results=await page.evaluate(()=>window.voxoraMeetings.search('Enhanced'))
     assert.equal(results.filter(r=>r.category==='Transcript').length,0)
     await page.getByLabel('Transcript version',{exact:true}).selectOption(versionId)
-    await page.getByRole('navigation',{name:'Main navigation'}).getByRole('button',{name:'Ask Vinxa',exact:true}).click()
-    const ask=page.getByRole('region',{name:'Ask Vinxa',exact:true})
+    await page.getByRole('navigation',{name:'Main navigation'}).getByRole('button',{name:'Ask Voxora',exact:true}).click()
+    const ask=page.getByRole('region',{name:'Ask Voxora',exact:true})
     await ask.getByRole('textbox',{name:'Ask question',exact:true}).fill('Obsidian')
-    await ask.getByRole('button',{name:'Ask Vinxa',exact:true}).click()
+    await ask.getByRole('button',{name:'Ask Voxora',exact:true}).click()
     await ask.locator('.ask-turn .segment button').first().waitFor()
     assert.match(await ask.locator('.ask-turn .segment button').first().innerText(),/Summary/)
     await ask.screenshot({path:join(artifacts,'ask-summary-source.png')})
@@ -59,10 +59,10 @@ async function main(){
     assert.equal(await page.getByRole('tab',{name:'Summary',exact:true}).getAttribute('aria-selected'),'true')
     report.checks.push('Selectable active transcript search; sourced Ask answer opens Summary')
     await desktop.close();desktop=await launch();page=await desktop.firstWindow()
-    await page.getByRole('navigation',{name:'Main navigation'}).getByRole('button',{name:'Ask Vinxa',exact:true}).click()
+    await page.getByRole('navigation',{name:'Main navigation'}).getByRole('button',{name:'Ask Voxora',exact:true}).click()
     await page.locator('.ask-turn').waitFor()
     assert.equal(await page.locator('.ask-turn').count(),1)
-    const persisted=await page.evaluate(meetingId=>window.vinxaMeetings.get(meetingId),id)
+    const persisted=await page.evaluate(meetingId=>window.voxoraMeetings.get(meetingId),id)
     assert.equal(persisted.enhancement.selectedVersionId,versionId);assert.equal(persisted.speakers.you,'Navya')
     report.checks.push('Conversation, speaker names and active transcript selection survive restart');report.passed=true
   }finally{await desktop?.close();fs.writeFileSync(join(artifacts,executable?'packaged-report.json':'report.json'),JSON.stringify(report,null,2))}

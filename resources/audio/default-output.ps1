@@ -22,7 +22,7 @@ interface IMMDevice
     [PreserveSig] int GetId([MarshalAs(UnmanagedType.LPWStr)] out string id);
 }
 
-public static class VinxaDefaultOutput
+public static class VoxoraDefaultOutput
 {
     static volatile bool stopping;
 
@@ -84,7 +84,7 @@ public static class VinxaDefaultOutput
     }
 }
 '@
-    exit ([VinxaDefaultOutput]::Run())
+    exit ([VoxoraDefaultOutput]::Run())
 }
 catch {
     [Console]::Out.WriteLine('error')

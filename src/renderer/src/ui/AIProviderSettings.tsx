@@ -16,12 +16,12 @@ export function AIProviderSettings() {
   const [keyDialogOpen, setKeyDialogOpen] = useState(false)
   const [message, setMessage] = useState(''), [error, setError] = useState('')
   useModuleLoading(!view && !error, 'Loading AI provider settings…')
-  const refresh = async () => { setView((await window.vinxaMeetings.aiProvider({ type: 'view' })).view) }
+  const refresh = async () => { setView((await window.voxoraMeetings.aiProvider({ type: 'view' })).view) }
   useAppliedSetting('ai', refresh)
   useAppliedSetting('ai-key-removal', refresh)
   useEffect(() => {
     let active = true
-    void window.vinxaMeetings.aiProvider({ type: 'view' }).then(result => {
+    void window.voxoraMeetings.aiProvider({ type: 'view' }).then(result => {
       if (!active) return
       setView(result.view); setProvider(result.view.provider); setModel(result.view.model); setConsent(result.view.cloudConsent)
     }).catch(() => { if (active) setError('AI Provider settings could not be loaded. Reopen AI Provider and try again.') })
@@ -32,14 +32,14 @@ export function AIProviderSettings() {
     setBusy(true); setError(''); setMessage('')
     if (command.type !== 'save') setTested(false)
     try {
-      const result = await window.vinxaMeetings.aiProvider(command)
+      const result = await window.voxoraMeetings.aiProvider(command)
       setView(result.view); setMessage(result.message)
       if (result.models) { setModels(result.models); setModelSizes(result.modelSizes ?? {}) }
       if (result.tested !== undefined) setTested(command.type === 'save' ? false : result.tested)
       if (result.draftKey !== undefined) setDrafts(previous => ({ ...previous, [provider]: result.draftKey }))
     } catch (reason) {
       setTested(false); setError(reason instanceof Error ? reason.message : 'AI provider connection failed. Try again.')
-      await window.vinxaMeetings.aiProvider({ type: 'view' }).then(result => setView(result.view)).catch(() => undefined)
+      await window.voxoraMeetings.aiProvider({ type: 'view' }).then(result => setView(result.view)).catch(() => undefined)
     }
     finally { setBusy(false); setKeyDialogOpen(false) }
   }
@@ -79,7 +79,7 @@ export function AIProviderSettings() {
     {message&&<p role="status" className="notice">{message}</p>}
     <details className="settings-details"><summary>Provider setup and data sharing</summary>
       {cloud?<p>API access and credit may be billed separately from ChatGPT or Claude subscriptions. A connection test sends a small test request, without meeting content, and may incur a charge.</p>:<p>Ollama must be running on this computer. Download a local model with <code>ollama pull &lt;model-name&gt;</code>, then reload models. Remote Ollama models are excluded.</p>}
-      <p>Changes apply to future generation and explicit regeneration. Saved insights remain until regeneration succeeds. Vinxa never falls back to a different notes provider. Transcription and CRM credentials are configured separately; Ask Vinxa uses the global AI provider.</p>
+      <p>Changes apply to future generation and explicit regeneration. Saved insights remain until regeneration succeeds. Voxora never falls back to a different notes provider. Transcription and CRM credentials are configured separately; Ask Voxora uses the global AI provider.</p>
     </details>
   </section>
 }
@@ -88,8 +88,8 @@ export function ActiveAIProvider() {
   const [view, setView] = useState<AIProviderView | null>(null)
   useEffect(() => {
     let active = true
-    const refresh = (): void => { void window.vinxaMeetings.aiProvider?.({ type: 'view' }).then(result => { if (active) setView(result.view) }).catch(() => { if (active) setView(null) }) }
-    refresh(); const off = window.vinxaMeetings.onChange(refresh)
+    const refresh = (): void => { void window.voxoraMeetings.aiProvider?.({ type: 'view' }).then(result => { if (active) setView(result.view) }).catch(() => { if (active) setView(null) }) }
+    refresh(); const off = window.voxoraMeetings.onChange(refresh)
     return () => { active = false; off() }
   }, [])
   return <p className="field-help">{view ? <>Next generation: <strong>{aiProviderLabels[view.provider]}</strong> · {view.model || 'Select a model in AI Provider'}. {view.provider === 'ollama' ? 'Meeting insights stay local.' : 'Transcript content is sent to this cloud provider.'}</> : 'Configure Settings → AI & Notes before generating meeting insights.'}</p>

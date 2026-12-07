@@ -84,7 +84,7 @@ function DemoLibrary({ snapshot }: { snapshot: Phase2Snapshot }) {
         </section>
         <p className="notice">
           <Icon name="info" />
-          This session is held in memory. It is replaced when a new session starts and is cleared when Vinxa
+          This session is held in memory. It is replaced when a new session starts and is cleared when Voxora
           quits.
         </p>
       </div>
@@ -109,7 +109,7 @@ function DemoLibrary({ snapshot }: { snapshot: Phase2Snapshot }) {
           <div>
             <p className="eyebrow">CURRENT SESSION · NOT SAVED</p>
             <h2>{snapshot.config.title}</h2>
-            <p className="muted">{snapshot.segments.length} entries · Available while Vinxa remains open</p>
+            <p className="muted">{snapshot.segments.length} entries · Available while Voxora remains open</p>
           </div>
           <button
             onClick={() => {

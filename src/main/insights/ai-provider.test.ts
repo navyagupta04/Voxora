@@ -17,7 +17,7 @@ import { networkGuard } from '../network-guard'
 const stores: MeetingStore[] = [], folders: string[] = []
 afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers(); networkGuard.detach(); for (const s of stores.splice(0)) if (s.db.open) s.close(); for (const f of folders.splice(0)) rmSync(f, { recursive: true, force: true }) })
 function fixture() {
-  const folder = mkdtempSync(join(tmpdir(), 'vinxa-ai-')); folders.push(folder)
+  const folder = mkdtempSync(join(tmpdir(), 'voxora-ai-')); folders.push(folder)
   const store = new MeetingStore(folder); stores.push(store)
   const encryption = { isEncryptionAvailable: () => true, encryptString: (key: string) => Buffer.from(key.split('').reverse().join('')), decryptString: (key: Buffer) => key.toString().split('').reverse().join('') }
   const settings = new NotesSettingsStore(store, encryption)

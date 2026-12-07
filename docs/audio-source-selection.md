@@ -5,19 +5,19 @@
 The browser flow below replaces the extension setup instructions in the historical
 implementation notes that follow.
 
-1. Select **One browser tab** in Vinxa recording setup.
+1. Select **One browser tab** in Voxora recording setup.
 2. Choose Chrome, Brave or Microsoft Edge and click **Open browser**.
-3. Confirm consent and start recording in Vinxa. The browser page waits until then.
+3. Confirm consent and start recording in Voxora. The browser page waits until then.
 4. In that page click **Choose tab to record**, select the actual tab, enable
    **Share tab audio**, and confirm in the browser picker.
-5. Keep the Vinxa browser page open. After Pause/Resume, choose the tab again.
+5. Keep the Voxora browser page open. After Pause/Resume, choose the tab again.
 
 Pairing is automatic using a single-use, expiring local handoff. The browser page
 does not show or request connection text. It uses your normal browser profile;
-joining through a separate Vinxa profile is unnecessary. Microphone capture stays
+joining through a separate Voxora profile is unnecessary. Microphone capture stays
 independent: disable or mute it for tab audio alone.
 
-The browser describes its prompt as tab sharing. Vinxa accepts only a browser-tab
+The browser describes its prompt as tab sharing. Voxora accepts only a browser-tab
 surface with audio, immediately discards the video track, and sends PCM audio.
 Screens/windows and selections without shared tab audio are rejected. Starting a
 new tab stream revokes the previous stream; Stop/Pause rejects stale packets.
@@ -39,18 +39,18 @@ Recording setup now defaults to **All system audio**, independent of meeting
 discovery, active playback or a joined call. **Selected app** lists existing
 Chrome, Brave, Edge, Zoom and Teams process trees, including idle browsers with
 ordinary page titles. Calls are joined normally; setup no longer presents the
-separate Vinxa-browser meeting-link workflow.
+separate Voxora-browser meeting-link workflow.
 
-**One browser tab** uses the bundled Vinxa Tab Audio extension. Load the extension
-once in the desired browser, copy the connection from Vinxa, start a consented
+**One browser tab** uses the bundled Voxora Tab Audio extension. Load the extension
+once in the desired browser, copy the connection from Voxora, start a consented
 tab-mode recording, then invoke the extension on the chosen tab. See
 [extension setup and usage](../browser-extension/README.md).
 
 App-level browser capture can include multiple tabs/windows in the process tree.
 The extension uses Chrome's tabCapture API and an offscreen document to isolate
-one tab. Audio is downmixed/resampled to 16 kHz PCM and delivered to Vinxa over an
+one tab. Audio is downmixed/resampled to 16 kHz PCM and delivered to Voxora over an
 authenticated loopback HTTP connection. No microphone or video is captured by
-the extension. Vinxa microphone capture remains an independent source.
+the extension. Voxora microphone capture remains an independent source.
 
 The bridge only accepts audio during a consented tab-mode capture lifetime.
 Pause/Stop revokes that lifetime before capture cleanup; stale packets are

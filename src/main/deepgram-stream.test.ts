@@ -1,7 +1,7 @@
 import { afterEach, expect, it, vi } from 'vitest'
 import { DeepgramStream, deepgramUrl } from './deepgram-stream'
 import type { AudioFrameMetadata, TranscriptSegment } from '../shared/contracts'
-import { VinxaMicrophone } from './audio/microphone-state'
+import { VoxoraMicrophone } from './audio/microphone-state'
 import { cloudSpeakerDiagnosticsSchema } from '../shared/cloud-speaker-diagnostics'
 
 class Socket extends EventTarget {
@@ -162,7 +162,7 @@ it('does not resurrect pre-mute words from delayed cloud results after the micro
   stream.abort()
 })
 async function microphone() {
-  const policy = new VinxaMicrophone()
+  const policy = new VoxoraMicrophone()
   policy.recording(true); policy.available(true)
   await policy.synchronize()
   const target = fixture({ source: 'mic', personalMic: true, permitsMicrophoneEpoch: epoch => policy.permitsEpoch(epoch) })

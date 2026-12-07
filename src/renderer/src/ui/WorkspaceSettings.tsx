@@ -9,19 +9,19 @@ export function WorkspaceSettings({section='storage'}:{section?:'storage'|'diagn
   const [view,setView]=useState<WorkspaceView>(),[error,setError]=useState(''),[message,setMessage]=useState(''),[busy,setBusy]=useState(false)
   const [days,setDays]=useState(0),[confirmation,setConfirmation]=useState('')
   useModuleLoading(section!=='reset'&&!view&&!error,'Loading workspace diagnostics and storage…')
-  useEffect(()=>{if(section==='reset')return undefined;let active=true;void window.vinxaPhase5.request({type:'workspace',request:{action:'inspect'}}).then(result=>{if(active&&result.workspace){setView(result.workspace);setDays(result.workspace.retentionDays)}}).catch(error=>{if(active)setError(errorText(error))});return()=>{active=false}},[section])
+  useEffect(()=>{if(section==='reset')return undefined;let active=true;void window.voxoraPhase5.request({type:'workspace',request:{action:'inspect'}}).then(result=>{if(active&&result.workspace){setView(result.workspace);setDays(result.workspace.retentionDays)}}).catch(error=>{if(active)setError(errorText(error))});return()=>{active=false}},[section])
   async function run(request:WorkspaceRequest){
     if(busy)return;setBusy(true);setError('');setMessage('')
-    try{const result=await window.vinxaPhase5.request({type:'workspace',request});setMessage(result.message);if(result.workspace)setView(result.workspace)}catch(error){setError(errorText(error))}finally{setBusy(false)}
+    try{const result=await window.voxoraPhase5.request({type:'workspace',request});setMessage(result.message);if(result.workspace)setView(result.workspace)}catch(error){setError(errorText(error))}finally{setBusy(false)}
   }
   const feedback=<>{error&&<p className="error" role="alert">{error}</p>}{message&&<p className="notice" role="status">{message}</p>}{busy&&<LoadingIndicator label="Updating workspace settings…"/>}</>
   if(section==='reset')return <div>{feedback}<details className="panel settings-danger"><summary>Reset application data</summary><p>Removes managed meetings, settings, credentials, consent records and backups on next launch, including known custom recording folders. Exported copies and downloaded models remain. This cannot be undone.</p>
-    <label>Type DELETE ALL VINXA DATA<input type="text" autoComplete="off" value={confirmation} disabled={busy} onChange={event=>setConfirmation(event.target.value)}/></label>
-    <div className="form-actions"><button disabled={busy||confirmation!=='DELETE ALL VINXA DATA'} onClick={()=>void run({action:'reset',confirmation:'DELETE ALL VINXA DATA'})}>Review full profile reset</button></div>
+    <label>Type DELETE ALL VOXORA DATA<input type="text" autoComplete="off" value={confirmation} disabled={busy} onChange={event=>setConfirmation(event.target.value)}/></label>
+    <div className="form-actions"><button disabled={busy||confirmation!=='DELETE ALL VOXORA DATA'} onClick={()=>void run({action:'reset',confirmation:'DELETE ALL VOXORA DATA'})}>Review full profile reset</button></div>
   </details></div>
   if(section==='diagnostics')return <section className="panel support-diagnostics" aria-labelledby="support-diagnostics"><h2 id="support-diagnostics">Diagnostics and support</h2>
     <p>Share a safe status report when troubleshooting. Reports exclude transcripts, keys, titles, hotwords, device identifiers and file paths.</p>{feedback}
-    {view&&<><p className="settings-readout">Vinxa {view.version} · {view.totalMeetings} meetings</p><p><strong>Local diarization: {view.diarization.ready?'Configured':'Not ready'}</strong> — {view.diarization.message}</p><details className="settings-details"><summary>Preview diagnostics</summary><pre className="diagnostics-preview">{view.diagnostics}</pre></details></>}
+    {view&&<><p className="settings-readout">Voxora {view.version} · {view.totalMeetings} meetings</p><p><strong>Local diarization: {view.diarization.ready?'Configured':'Not ready'}</strong> — {view.diarization.message}</p><details className="settings-details"><summary>Preview diagnostics</summary><pre className="diagnostics-preview">{view.diagnostics}</pre></details></>}
     <div className="form-actions"><button disabled={busy} onClick={()=>void run({action:'copy-diagnostics'})}>Copy diagnostics</button><button disabled={busy} onClick={()=>void run({action:'inspect'})}>Refresh diagnostics</button></div>
     <details className="settings-details"><summary>Recovery tools</summary><div className="form-actions"><button disabled={busy} onClick={()=>void run({action:'restart-speech'})}>Restart local speech engine</button><button disabled={busy} onClick={()=>void run({action:'microphone-privacy'})}>Windows microphone permissions</button></div></details>
   </section>
@@ -44,10 +44,10 @@ export function WorkspaceSettings({section='storage'}:{section?:'storage'|'diagn
 
 export function LibraryStorageMetrics(){
   const [view,setView]=useState<WorkspaceView>(),[error,setError]=useState('')
-  const refresh=useCallback(async()=>{try{const result=await window.vinxaPhase5.request({type:'workspace',request:{action:'inspect'}});setView(result.workspace);setError('')}catch{setError('Storage totals could not be refreshed. Open Settings to retry.')}},[])
+  const refresh=useCallback(async()=>{try{const result=await window.voxoraPhase5.request({type:'workspace',request:{action:'inspect'}});setView(result.workspace);setError('')}catch{setError('Storage totals could not be refreshed. Open Settings to retry.')}},[])
   useEffect(()=>{let active=true,timer:ReturnType<typeof setTimeout>|undefined
     const load=()=>{if(active)void refresh()};load()
-    const off=window.vinxaMeetings.onChange(()=>{clearTimeout(timer);timer=setTimeout(load,1500)})
+    const off=window.voxoraMeetings.onChange(()=>{clearTimeout(timer);timer=setTimeout(load,1500)})
     return()=>{active=false;clearTimeout(timer);off()}
   },[refresh])
   return <p className="muted">{view?`${(view.recordedMs/3600_000).toFixed(2)} recorded hours · ${bytes(view.storage.audioBytes+view.storage.databaseBytes+view.storage.backupBytes+view.storage.otherBytes)} profile storage · ${bytes(view.storage.modelBytes)} model storage (up to 10s old)`:error||'Storage totals are being read…'}</p>

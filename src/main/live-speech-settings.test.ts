@@ -28,7 +28,7 @@ vi.mock('./network-guard', () => ({ networkGuard: { authorizeDeepgram: fake.auth
 vi.mock('./deepgram-stream', () => ({ deepgramUrl: () => 'wss://api.deepgram.com/v1/listen', DeepgramStream: class {
   open = async () => { if (fake.onlineReject) throw new Error('Credential validation failed') }; abort = vi.fn()
 } }))
-beforeEach(() => { fake.root = mkdtempSync(join(tmpdir(), 'vinxa-live-settings-')); fake.services = []; fake.reject = fake.onlineReject = false; fake.current = { shutdown: vi.fn(async () => {}), restore: vi.fn(async () => {}) }; vi.clearAllMocks() })
+beforeEach(() => { fake.root = mkdtempSync(join(tmpdir(), 'voxora-live-settings-')); fake.services = []; fake.reject = fake.onlineReject = false; fake.current = { shutdown: vi.fn(async () => {}), restore: vi.fn(async () => {}) }; vi.clearAllMocks() })
 afterEach(() => { rmSync(fake.root, { recursive: true, force: true }) })
 function fixture() {
   let active = false
@@ -42,7 +42,7 @@ it('prepares an existing model choice and sidecar revision before swapping, rele
   await f.manager.change('speech', value)
   const candidate = fake.services[0]
   expect(candidate.model).toBe('small'); expect(candidate.language).toBe('hi')
-  expect(candidate.runtime.env).toMatchObject({ VINXA_SPEECH_HOTWORDS: 'Test name', VINXA_VAD_THRESHOLD: '.6'.replace(/^\./, '0.') })
+  expect(candidate.runtime.env).toMatchObject({ VOXORA_SPEECH_HOTWORDS: 'Test name', VOXORA_VAD_THRESHOLD: '.6'.replace(/^\./, '0.') })
   expect(candidate.manager.reconfigure).toHaveBeenCalledWith(1, expect.stringMatching(/^[a-f0-9]{64}$/))
   expect(fake.current).toBe(candidate); expect(old.shutdown).toHaveBeenCalledOnce(); expect(speechTuning(fake.root)).toEqual(value)
 })

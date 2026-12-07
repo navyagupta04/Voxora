@@ -29,7 +29,7 @@ from sidecar.audio_utils import read_wav
 from sidecar.local_agreement import Word
 from sidecar.protocol import validate, pack_timed_frame
 
-_logger = logging.Logger("vinxa.harness.socket")
+_logger = logging.Logger("voxora.harness.socket")
 _logger.addHandler(logging.NullHandler())
 _logger.propagate = False
 
@@ -132,10 +132,10 @@ async def paced_send(socket, packets, measurements, clock=monotonic, sleep=async
 
 async def replay(inputs, references, *, model="base.en", language="en", leading=2, trailing=2):
     session_id, token = str(uuid.uuid4()), secrets.token_hex(32)
-    diagnostic_dir = tempfile.TemporaryDirectory(prefix="vinxa-stage1-")
+    diagnostic_dir = tempfile.TemporaryDirectory(prefix="voxora-stage1-")
     diagnostic_path = Path(diagnostic_dir.name) / "sidecar.json"
-    environment = {**os.environ, "VINXA_SIDECAR_TOKEN": token, "VINXA_SIDECAR_SESSION_ID": session_id,
-                   "VINXA_SIDECAR_GENERATION": "0", "VINXA_DIAGNOSTICS_PATH": str(diagnostic_path)}
+    environment = {**os.environ, "VOXORA_SIDECAR_TOKEN": token, "VOXORA_SIDECAR_SESSION_ID": session_id,
+                   "VOXORA_SIDECAR_GENERATION": "0", "VOXORA_DIAGNOSTICS_PATH": str(diagnostic_path)}
     python = sys.executable
     if os.name == "nt":
         python = sys._base_executable
@@ -299,9 +299,9 @@ def main():
             "logical_cpus": psutil.cpu_count(), "physical_cpus": psutil.cpu_count(logical=False),
             "ram_gib": psutil.virtual_memory().total / 1024 ** 3,
             "versions": {name: version(name) for name in ("faster-whisper", "ctranslate2", "onnxruntime", "websockets")}}
-        result["configuration"] = {"model": args.model, "language": args.language, "cpu_threads": int(os.environ.get("VINXA_CPU_THREADS", "4")),
-            "beam_size": int(os.environ.get("VINXA_BEAM_SIZE", "1")), "interval_seconds": float(os.environ.get("VINXA_STREAM_INTERVAL_SECONDS", "1")),
-            "window_seconds": float(os.environ.get("VINXA_STREAM_WINDOW_SECONDS", "6")), "short_encoder": False,
+        result["configuration"] = {"model": args.model, "language": args.language, "cpu_threads": int(os.environ.get("VOXORA_CPU_THREADS", "4")),
+            "beam_size": int(os.environ.get("VOXORA_BEAM_SIZE", "1")), "interval_seconds": float(os.environ.get("VOXORA_STREAM_INTERVAL_SECONDS", "1")),
+            "window_seconds": float(os.environ.get("VOXORA_STREAM_WINDOW_SECONDS", "6")), "short_encoder": False,
             "plain_decode": False}
         battery = psutil.sensors_battery()
         result["environment"]["power_plugged_reported_by_os"] = battery.power_plugged if battery else None

@@ -105,7 +105,7 @@ export function AudioCard({ source, snapshot }: { source: 'mic' | 'system'; snap
           {!enabled ? 'Off' : micMuted ? 'Muted' : unavailable ? 'Unavailable' : live ? 'Live' : snapshot.state === 'paused' ? 'Paused' : 'Inactive'}
         </span>
       </div>
-      {mic && <MicrophoneControl snapshot={snapshot} command={value => window.vinxaPhase2.command(value).then(() => true).catch(() => false)} />}
+      {mic && <MicrophoneControl snapshot={snapshot} command={value => window.voxoraPhase2.command(value).then(() => true).catch(() => false)} />}
       {!mic && snapshot.state === 'recording' && snapshot.meetingAudio?.state === 'fallback' &&
         <p className="notice" role="alert">{snapshot.meetingAudio.message}</p>}
       <div className="meter-line">

@@ -4,7 +4,7 @@ Stage 1 collection is DONE. Stage 2 diagnosis is PARTIAL for the historical run 
 
 ## Preservation and scope
 
-Branch navya was verified. The original diff, index diff and two untracked documents were saved in D:/vinxa/navya-stage1-backup-20261126-235140. Initial state was nine modified files and two untracked documents. Existing work is preserved.
+Branch navya was verified. The original diff, index diff and two untracked documents were saved in D:/voxora/navya-stage1-backup-20261126-235140. Initial state was nine modified files and two untracked documents. Existing work is preserved.
 
 This stage adds bounded numeric observations and event records. The current model, VAD thresholds, window size, beam setting, scheduling policy and LocalAgreement behavior retain their existing settings. Transcript text is redacted under the privacy rule.
 
@@ -80,7 +80,7 @@ Worker start/completion and emission-send completion timestamps stay in the side
 
 Event-to-frame association uses model-aligned audio end positions and received frame ordinal. Capture timestamps, exact acquisition times, sequence verification across the legacy WebSocket, and clock offsets remain unavailable. Event-end-frame latency is an explicitly labelled proxy. Its pooled distributions include empty events.
 
-The worklet, capture IPC, WAV writer, recording bridge and sidecar manager have opt-in counters. Set VINXA_DIAGNOSTICS_DIR to a writable directory before an Electron diagnostic run. Numeric snapshots are saved on capture or manager shutdown. Python replay traces are embedded in each report.
+The worklet, capture IPC, WAV writer, recording bridge and sidecar manager have opt-in counters. Set VOXORA_DIAGNOSTICS_DIR to a writable directory before an Electron diagnostic run. Numeric snapshots are saved on capture or manager shutdown. Python replay traces are embedded in each report.
 
 Replay bypasses Electron capture hops. Their runtime verification and Developer A overlay delivery remain REQUIRES MANUAL TEST.
 
@@ -97,10 +97,10 @@ Model changes require user approval. Further fixes are BLOCKED pending approval 
 
 ## Validation commands and actual output
 
-Commands were run from D:/vinxa/Vinxa.
+Commands were run from D:/voxora/Voxora.
 
 - .venv/Scripts/python.exe -m pytest -q sidecar harness produced 178 passed in 28.64s.
-- With VINXA_RUN_SIDECAR_SMOKE=1, node_modules/.bin/vitest.cmd run --reporter=dot produced 137 passed across 15 files in 10.93s.
+- With VOXORA_RUN_SIDECAR_SMOKE=1, node_modules/.bin/vitest.cmd run --reporter=dot produced 137 passed across 15 files in 10.93s.
 - node_modules/.bin/tsc.cmd --noEmit exited 0.
 - node_modules/.bin/electron-vite.cmd build built main, preload and renderer and exited 0.
 
@@ -112,10 +112,10 @@ The three replay commands each exited 0 and each performance_status remains PART
 
 ## Reports
 
-- D:/vinxa/Vinxa/tmp/phase2-stage1-20261126-235905/run-1.json
-- D:/vinxa/Vinxa/tmp/phase2-stage1-20261126-235905/run-2.json
-- D:/vinxa/Vinxa/tmp/phase2-stage1-20261126-235905/run-3.json
-- D:/vinxa/Vinxa/tmp/phase2-stage1-20261126-235905/aggregate.json
+- D:/voxora/Voxora/tmp/phase2-stage1-20261126-235905/run-1.json
+- D:/voxora/Voxora/tmp/phase2-stage1-20261126-235905/run-2.json
+- D:/voxora/Voxora/tmp/phase2-stage1-20261126-235905/run-3.json
+- D:/voxora/Voxora/tmp/phase2-stage1-20261126-235905/aggregate.json
 
 ## Checkpoint
 

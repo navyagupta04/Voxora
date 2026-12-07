@@ -29,8 +29,8 @@ export function saveSpeechTuning(root: string, input: z.input<typeof speechTunin
 export function applySpeechTuning(root: string): void {
   if (!existsSync(join(root, filename))) return
   const v = speechTuning(root)
-  const defaults = { VINXA_SPEECH_MODEL: v.model, VINXA_SPEECH_LANGUAGE: v.language,
-    VINXA_SPEECH_HOTWORDS: v.hotwords,
-    VINXA_VAD_THRESHOLD: String(v.vadThreshold), VINXA_VAD_RELEASE: String(v.vadRelease) }
+  const defaults = { VOXORA_SPEECH_MODEL: v.model, VOXORA_SPEECH_LANGUAGE: v.language,
+    VOXORA_SPEECH_HOTWORDS: v.hotwords,
+    VOXORA_VAD_THRESHOLD: String(v.vadThreshold), VOXORA_VAD_RELEASE: String(v.vadRelease) }
   for (const [key, value] of Object.entries(defaults)) process.env[key] ??= value
 }

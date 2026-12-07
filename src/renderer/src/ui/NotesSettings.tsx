@@ -12,7 +12,7 @@ export function NotesSettings() {
   useModuleLoading(!loaded && !error, 'Loading notes settings…')
   useEffect(() => {
     let active = true
-    void window.vinxaMeetings.settings().then(value => {
+    void window.voxoraMeetings.settings().then(value => {
       if (active) {
         const { apiKeyConfigured, ...saved } = value
         setSettings(saved); setLoaded(true)
@@ -25,7 +25,7 @@ export function NotesSettings() {
     <p className="muted">Configure generation limits. Uses the provider selected above.</p>
     <form onSubmit={event => {
       event.preventDefault(); setBusy(true); setError(''); setNotice('')
-      void window.vinxaMeetings.saveSettings(settings).then(value => {
+      void window.voxoraMeetings.saveSettings(settings).then(value => {
         const { apiKeyConfigured, ...saved } = value
         setSettings(saved); setNotice('Notes settings saved.')
       }).catch(error => setError(error instanceof Error ? error.message : 'Settings could not be saved.')).finally(() => setBusy(false))

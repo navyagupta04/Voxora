@@ -5,16 +5,16 @@ import { join } from 'node:path'
 import { DiarizationWorker, diarizationRuntime, type Runtime } from './worker'
 
 it('selects the self-contained packaged worker and model',()=>{
-  const folder=mkdtempSync(join(tmpdir(),'vinxa-bundled-speakers-'))
+  const folder=mkdtempSync(join(tmpdir(),'voxora-bundled-speakers-'))
   try{
     const bundled=join(folder,'diarization');mkdirSync(bundled)
-    const command=join(bundled,process.platform==='win32'?'vinxa-diarization.exe':'vinxa-diarization')
+    const command=join(bundled,process.platform==='win32'?'voxora-diarization.exe':'voxora-diarization')
     for(const path of [command,join(bundled,'speaker.onnx'),join(bundled,'vad.onnx')])writeFileSync(path,'fixture')
     const runtime=diarizationRuntime(join(folder,'absent-source'),folder)
     expect(runtime.command).toBe(command)
     expect(runtime.args).toEqual([])
-    expect(runtime.env.VINXA_LIVE_DIARIZATION_MODEL).toBe(join(bundled,'speaker.onnx'))
-    expect(runtime.env.VINXA_LIVE_DIARIZATION_VAD).toBe(join(bundled,'vad.onnx'))
+    expect(runtime.env.VOXORA_LIVE_DIARIZATION_MODEL).toBe(join(bundled,'speaker.onnx'))
+    expect(runtime.env.VOXORA_LIVE_DIARIZATION_VAD).toBe(join(bundled,'vad.onnx'))
   }finally{rmSync(folder,{recursive:true,force:true})}
 })
 
@@ -49,7 +49,7 @@ it('bounds backlog when inference stalls and discards only diarization copies',a
 })
 
 it('restarts an exited worker without accepting old evidence or growing the queue',async()=>{
-  const folder=mkdtempSync(join(tmpdir(),'vinxa-worker-')),script=join(folder,'fake.cjs'),flag=join(folder,'started')
+  const folder=mkdtempSync(join(tmpdir(),'voxora-worker-')),script=join(folder,'fake.cjs'),flag=join(folder,'started')
   writeFileSync(script,`const fs=require('node:fs');const first=!fs.existsSync(process.argv[2]);fs.writeFileSync(process.argv[2],'1');
 console.log(JSON.stringify({type:'ready'}));require('node:readline').createInterface({input:process.stdin}).on('line',line=>{
  if(first)process.exit(1);const r=JSON.parse(line);console.log(JSON.stringify({type:'evidence',requestId:r.requestId,speechMs:0,spans:[],embedding:null,inferenceMs:1}));});`)

@@ -19,7 +19,7 @@ const config = { title: 'Call', microphoneEnabled: true, systemAudioEnabled: fal
 const events: BackendEvents = { transcript: () => {}, levels: () => {}, notice: () => {}, failure: () => {} }
 const services: MeetingNotesService[] = [], stores: MeetingStore[] = [], folders: string[] = []
 it('reports a missing Ollama provider before applying host resource admission and preserves existing notes',async()=>{
-  const folder=mkdtempSync(join(tmpdir(),'vinxa-missing-provider-'));folders.push(folder)
+  const folder=mkdtempSync(join(tmpdir(),'voxora-missing-provider-'));folders.push(folder)
   const store=new MeetingStore(folder);stores.push(store);const id=randomUUID()
   store.create(id,config,1000)
   store.saveFinal({id:'source',meetingId:id,source:'mic',speakerId:'you',text:'Review the plan.',startMs:0,endMs:1000,isFinal:true})
@@ -33,7 +33,7 @@ it('reports a missing Ollama provider before applying host resource admission an
   expect(store.meeting(id).notesMessage).toContain('Previous notes retained')
 })
 function backgroundService() {
-  const folder = mkdtempSync(join(tmpdir(), 'vinxa-background-priority-')); folders.push(folder)
+  const folder = mkdtempSync(join(tmpdir(), 'voxora-background-priority-')); folders.push(folder)
   const store = new MeetingStore(folder); stores.push(store)
   const settings = new NotesSettingsStore(store, { isEncryptionAvailable: () => false, encryptString: () => Buffer.alloc(0), decryptString: () => '' })
   const service = new MeetingNotesService(store, settings, () => {})
@@ -148,7 +148,7 @@ it('releases notes after capture startup failure and retains the destructive-ope
 })
 
 it('aborts the real provider HTTP boundary, preserves saved notes and retries with a fresh signal', async () => {
-  const folder = mkdtempSync(join(tmpdir(), 'vinxa-notes-priority-')); folders.push(folder)
+  const folder = mkdtempSync(join(tmpdir(), 'voxora-notes-priority-')); folders.push(folder)
   const store = new MeetingStore(folder); stores.push(store)
   const id = randomUUID()
   store.create(id, config, 1000)

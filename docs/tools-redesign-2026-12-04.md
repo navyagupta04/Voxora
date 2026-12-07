@@ -1,7 +1,7 @@
 # Tools redesign — December 4, 2026
 
 Implemented in the existing Electron renderer using the prompt and all three PNGs
-from `D:/Downloads/Vinxa_Tools_Redesign/`. The requested
+from `D:/Downloads/Voxora_Tools_Redesign/`. The requested
 `design-reference/tools/` directory was absent, so the supplied download was read
 directly. The images guided layout; their illustrative data and unsupported
 actions were not implemented as product behavior.
@@ -27,7 +27,7 @@ actions were not implemented as product behavior.
 - `src/renderer/src/tools.css`, `main.tsx`, `ui/Icon.tsx`: scoped aqua/white
   styling, consistent controls, spacing, focus treatment, dark theme and icons.
   `Phase2.tsx` passes the existing recording snapshot to the Tools component.
-- `src/renderer/src/workspace.css`: library palette now inherits Vinxa's root
+- `src/renderer/src/workspace.css`: library palette now inherits Voxora's root
   aqua, ink, muted, border and selected-surface colors. This follow-up changes
   library colors only; its existing layout and behavior are retained.
 

@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from 'vitest'
-import { VinxaMicrophone } from './microphone-state'
+import { VoxoraMicrophone } from './microphone-state'
 
-describe('authoritative Vinxa Microphone state', () => {
+describe('authoritative Voxora Microphone state', () => {
   it('starts unmuted and serializes 50 rapid commands from all three controls', async () => {
-    const mic = new VinxaMicrophone(), broadcasts: unknown[] = []
+    const mic = new VoxoraMicrophone(), broadcasts: unknown[] = []
     mic.subscribe(() => broadcasts.push(mic.snapshot()))
     const apply = vi.fn(async () => { await Promise.resolve() }); mic.bind(apply)
     const hotkey = () => mic.toggleMicMuted(), tray = () => mic.toggleMicMuted(), overlay = () => mic.toggleMicMuted()
@@ -14,7 +14,7 @@ describe('authoritative Vinxa Microphone state', () => {
     expect(broadcasts.at(-1)).toEqual(mic.snapshot())
   })
   it('closes admission before awaiting queue invalidation, rejects stale epochs, and reopens after the barrier', async () => {
-    const mic = new VinxaMicrophone(); mic.recording(true); mic.available(true)
+    const mic = new VoxoraMicrophone(); mic.recording(true); mic.available(true)
     const old = mic.snapshot().epoch
     expect(mic.accepts(old)).toBe(true)
     let release!: () => void
@@ -28,7 +28,7 @@ describe('authoritative Vinxa Microphone state', () => {
     expect(mic.accepts(old)).toBe(false); expect(mic.accepts(mic.snapshot().epoch)).toBe(true)
   })
   it('keeps mute across pause, reconnect, new recording, and replica re-sync; checks availability before unmute', async () => {
-    const mic = new VinxaMicrophone(); await mic.setMicMuted(true)
+    const mic = new VoxoraMicrophone(); await mic.setMicMuted(true)
     mic.recording(true); mic.available(true); mic.recording(false); mic.available(false, false)
     mic.recording(true); mic.available(true)
     const replica = vi.fn(); mic.bind(replica); await mic.synchronize()

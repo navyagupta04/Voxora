@@ -3,9 +3,9 @@ import { PassThrough } from 'node:stream'
 import { afterEach, expect, it, vi } from 'vitest'
 const fake = vi.hoisted(() => ({ spawn: vi.fn(), installed: false }))
 vi.mock('node:child_process', () => ({ spawn: fake.spawn }))
-vi.mock('electron', () => ({ app: { getAppPath: () => 'D:/Vinxa', isPackaged: false } }))
+vi.mock('electron', () => ({ app: { getAppPath: () => 'D:/Voxora', isPackaged: false } }))
 vi.mock('./sidecar-manager', () => ({ installedSpeechModel: () => fake.installed ? '/models/base' : undefined,
-  resolveSidecarRuntime: () => ({ command: 'python', args: ['-m', 'sidecar.server'], cwd: 'D:/Vinxa' }) }))
+  resolveSidecarRuntime: () => ({ command: 'python', args: ['-m', 'sidecar.server'], cwd: 'D:/Voxora' }) }))
 import { ModelInstaller } from './model-installer'
 class Child extends EventEmitter { stdout = new PassThrough(); kill = vi.fn(() => true) }
 afterEach(() => { vi.clearAllMocks(); fake.installed = false })

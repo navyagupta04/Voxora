@@ -6,7 +6,7 @@ import {wavHeader} from './audio/wav-writer'
 import {deletionPending} from './delete-meeting'
 export function markInterrupted(store:MeetingStore):number{
  return store.db.transaction(()=>{
-  const result=store.db.prepare("UPDATE meetings SET recordingStatus='interrupted',error='Vinxa closed before recording finished. Recover this meeting to inspect committed transcript and audio.',notesStatus='pending',notesMessage='Recovery required before notes generation.' WHERE recordingStatus IN ('recording','paused','stopping')").run()
+  const result=store.db.prepare("UPDATE meetings SET recordingStatus='interrupted',error='Voxora closed before recording finished. Recover this meeting to inspect committed transcript and audio.',notesStatus='pending',notesMessage='Recovery required before notes generation.' WHERE recordingStatus IN ('recording','paused','stopping')").run()
   store.db.prepare("UPDATE meetings SET recordingStatus='completed',notesStatus=CASE WHEN notesStatus='processing' THEN 'pending' ELSE notesStatus END,notesMessage='Recording saved; notes generation was interrupted and will retry.' WHERE recordingStatus='processing'").run()
   store.db.prepare("UPDATE meetings SET notesStatus='pending',notesMessage='Notes generation was interrupted and will retry.' WHERE recordingStatus='completed' AND notesStatus='processing'").run()
   store.db.prepare("UPDATE meeting_progress SET stage='queued',completed=0,total=NULL,message='Processing was interrupted; queued to resume.' WHERE meetingId IN (SELECT id FROM meetings WHERE recordingStatus='completed' AND notesStatus='pending') AND stage NOT IN ('completed','failed')").run()

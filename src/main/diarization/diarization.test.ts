@@ -20,7 +20,7 @@ const folders:string[]=[],stores:MeetingStore[]=[]
 const vector=(axis:number)=>Array.from({length:32},(_,i)=>i===axis?1:0)
 const config={title:'Speaker test',microphoneEnabled:true,systemAudioEnabled:true,microphoneDeviceId:null}
 afterEach(()=>{for(const s of stores.splice(0))if(s.db.open)s.close();for(const f of folders.splice(0))rmSync(f,{recursive:true,force:true})})
-function fixture(){const folder=mkdtempSync(join(tmpdir(),'vinxa-speakers-'));folders.push(folder);const store=new MeetingStore(folder);stores.push(store);const id=randomUUID();store.create(id,config,0);const data=new DiarizationStore(store,id);data.start('shared');return {store,id,data,folder}}
+function fixture(){const folder=mkdtempSync(join(tmpdir(),'voxora-speakers-'));folders.push(folder);const store=new MeetingStore(folder);stores.push(store);const id=randomUUID();store.create(id,config,0);const data=new DiarizationStore(store,id);data.start('shared');return {store,id,data,folder}}
 function segment(id:string,key='segment',source:'mic'|'system'='system',startMs=0,endMs=2000){return {id:key,meetingId:id,source,speakerId:'provider-123',text:'Friday शुक्रवार unchanged',startMs,endMs,isFinal:true}}
 
 it('persists bounded cloud diagnostics with the meeting and flushes the final connection state', async () => {

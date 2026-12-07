@@ -7,7 +7,7 @@ export function BrowserTabConnection() {
   const [busy, setBusy] = useState(false), [message, setMessage] = useState('')
   async function open() {
     setBusy(true); setMessage('')
-    try { await window.vinxaPhase2.openTabBrowser(browser); setMessage('Browser opened. Start recording in Vinxa, then choose your tab in the browser.') }
+    try { await window.voxoraPhase2.openTabBrowser(browser); setMessage('Browser opened. Start recording in Voxora, then choose your tab in the browser.') }
     catch (error) { setMessage(error instanceof Error ? error.message : 'The browser could not open. Try again.') }
     finally { setBusy(false) }
   }
@@ -27,7 +27,7 @@ export function MeetingAudioPicker({ config, change, busy, ready }: {
   const [discovery, setDiscovery] = useState<MeetingAudioDiscovery>(), [loading, setLoading] = useState(false), [message, setMessage] = useState('')
   async function refresh() {
     setLoading(true)
-    try { const value = await window.vinxaPhase2.discoverMeetingAudio(); setDiscovery(value); setMessage(value.reason) }
+    try { const value = await window.voxoraPhase2.discoverMeetingAudio(); setDiscovery(value); setMessage(value.reason) }
     catch { setMessage('App discovery failed. All system audio and One browser tab are still available.') }
     finally { setLoading(false) }
   }
@@ -51,7 +51,7 @@ export function MeetingAudioPicker({ config, change, busy, ready }: {
       <p>Open Chrome, Brave, Edge, Zoom or Teams normally, then select it here. No call or playing audio is required.</p>
       {selected?.name.match(/chrome|msedge|brave/) && <p className="notice">Selected app captures its process tree, which may include multiple windows and tabs. Choose One browser tab to isolate a tab.</p>}
       {message && <p role="status">{message}</p>}
-      <p>If app capture fails, Vinxa can fall back to all system audio and shows a warning.</p>
+      <p>If app capture fails, Voxora can fall back to all system audio and shows a warning.</p>
     </>}
     {mode === 'tab' && <BrowserTabConnection/>}
   </fieldset>

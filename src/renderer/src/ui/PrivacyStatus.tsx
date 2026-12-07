@@ -6,8 +6,8 @@ export function PrivacyStatus({snapshot}:{snapshot:Phase2Snapshot;command:Comman
  const [status,setStatus]=useState<Phase4Status|null>(null),[error,setError]=useState(''),[busy,setBusy]=useState(false)
  useEffect(()=>{
   let active=true,pending=false
-  const refresh=async()=>{if(pending)return;pending=true;try{const value=await window.vinxaMeetings.status();if(active){setStatus(value);setError('')}}catch{if(active)setError('Privacy and provider status could not be loaded.')}finally{pending=false}}
-  void refresh();const timer=setInterval(()=>void refresh(),15000),off=window.vinxaMeetings.onChange(()=>void refresh())
+  const refresh=async()=>{if(pending)return;pending=true;try{const value=await window.voxoraMeetings.status();if(active){setStatus(value);setError('')}}catch{if(active)setError('Privacy and provider status could not be loaded.')}finally{pending=false}}
+  void refresh();const timer=setInterval(()=>void refresh(),15000),off=window.voxoraMeetings.onChange(()=>void refresh())
   return()=>{active=false;clearInterval(timer);off()}
  },[])
  return <section className="panel notes-settings">
@@ -24,7 +24,7 @@ export function PrivacyStatus({snapshot}:{snapshot:Phase2Snapshot;command:Comman
    <p>Pending or processing notes: {status.pendingNotes}</p>
    <p>Meeting storage: {status.storageLocation}</p></details>
    {status.storageWarning&&<p className="notice" role="alert">{status.storageWarning}</p>}
-   <button disabled={busy} onClick={()=>{setBusy(true);void window.vinxaMeetings.retryPending().catch(()=>setError('Pending notes could not be queued.')).finally(()=>setBusy(false))}}>Retry pending notes</button>
+   <button disabled={busy} onClick={()=>{setBusy(true);void window.voxoraMeetings.retryPending().catch(()=>setError('Pending notes could not be queued.')).finally(()=>setBusy(false))}}>Retry pending notes</button>
   </>}
 
  </section>

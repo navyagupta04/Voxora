@@ -33,7 +33,7 @@ def main():
             raise ValueError("Invalid model installation request")
         import os
         from pathlib import Path
-        cache = Path(os.environ["VINXA_MODEL_DIR"])
+        cache = Path(os.environ["VOXORA_MODEL_DIR"])
         install(sys.argv[2], cache)
         return 0
     except Exception:

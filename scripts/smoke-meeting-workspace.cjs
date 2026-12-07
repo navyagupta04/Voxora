@@ -9,7 +9,7 @@ const {MeetingStore} = require('../src/main/db/repository.ts')
 const {MeetingAudioSpool} = require('../src/main/audio/spool.ts')
 
 async function main() {
-  const profile=mkdtempSync(join(tmpdir(),'vinxa-workspace-'))
+  const profile=mkdtempSync(join(tmpdir(),'voxora-workspace-'))
   const artifacts=resolve('release/meeting-workspace'); mkdirSync(artifacts,{recursive:true})
   const store=new MeetingStore(profile), id=randomUUID()
   const config={title:'Workspace acceptance fixture',microphoneEnabled:true,systemAudioEnabled:true,microphoneDeviceId:null}
@@ -22,8 +22,8 @@ async function main() {
   store.db.prepare('INSERT INTO bookmarks VALUES(?,?,?,?)').run(randomUUID(),id,10000,'Review dependency')
   const before=JSON.stringify(store.get(id).transcript);store.close()
   writeFileSync(join(profile,'phase2-hotkeys.json'),JSON.stringify({start:'Ctrl+Alt+7',pause:'Ctrl+Alt+8',stop:'Ctrl+Alt+9'}))
-  const env={...process.env,VINXA_BACKEND:'local',VINXA_SMOKE_USER_DATA:profile,HF_HUB_OFFLINE:'1'}
-  for(const key of ['ELECTRON_RUN_AS_NODE','ELECTRON_RENDERER_URL','VINXA_CAPTURE_TEST']) delete env[key]
+  const env={...process.env,VOXORA_BACKEND:'local',VOXORA_SMOKE_USER_DATA:profile,HF_HUB_OFFLINE:'1'}
+  for(const key of ['ELECTRON_RUN_AS_NODE','ELECTRON_RENDERER_URL','VOXORA_CAPTURE_TEST']) delete env[key]
   let desktop; const checks=[],errors=[]
   try {
     desktop=await _electron.launch({executablePath:require('electron'),args:[resolve('.')],env,timeout:30000})
@@ -69,7 +69,7 @@ async function main() {
     await page.getByRole('tab',{name:'Bookmarks',exact:true}).click()
     await page.getByRole('button',{name:/Review dependency/}).click()
     await page.waitForFunction(()=>Math.abs(document.querySelector('audio').currentTime-10)<.2)
-    assert.equal(JSON.stringify((await page.evaluate(id=>window.vinxaMeetings.get(id),id)).transcript),before)
+    assert.equal(JSON.stringify((await page.evaluate(id=>window.voxoraMeetings.get(id),id)).transcript),before)
     assert.deepEqual(errors,[])
     checks.push('Transcript search, timestamp seek, play/pause, volume, playback speed, bookmark seek and unchanged saved transcript')
     console.log(JSON.stringify({passed:true,checks,profile},null,2))

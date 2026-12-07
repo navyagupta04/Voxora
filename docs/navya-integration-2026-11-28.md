@@ -34,12 +34,12 @@ out at the default deadline; a short notes test is not equivalent.
 
 ## Commands for the user
 
-Quit existing Vinxa instances from the tray. Reuse the existing Python environment
+Quit existing Voxora instances from the tray. Reuse the existing Python environment
 and cached speech model. Run commands one at a time and resolve errors before
 continuing:
 
 ```powershell
-cd "D:\Python Workspace\Vinxa"
+cd "D:\Python Workspace\Voxora"
 pnpm install --frozen-lockfile
 pnpm typecheck
 pnpm test
@@ -62,7 +62,7 @@ pending. No API key is needed for local notes. Do not enable cloud sharing just
 to test persistence.
 
 ```powershell
-$env:VINXA_BACKEND = 'local'
+$env:VOXORA_BACKEND = 'local'
 pnpm dev
 ```
 
@@ -88,9 +88,9 @@ pnpm dev
 Optional synthetic full-pipeline test after local notes are configured:
 
 ```powershell
-$env:VINXA_SMOKE_NOTES_MODEL = 'your-installed-model-name'
+$env:VOXORA_SMOKE_NOTES_MODEL = 'your-installed-model-name'
 pnpm smoke:ui:live
-Remove-Item Env:VINXA_SMOKE_NOTES_MODEL
+Remove-Item Env:VOXORA_SMOKE_NOTES_MODEL
 ```
 
 This test uses generated speech and an isolated profile, not the physical mic.

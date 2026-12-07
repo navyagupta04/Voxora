@@ -11,7 +11,7 @@ Implementation and hardware verification are tracked separately below.
 
 ## Microphone headroom finalization
 
-VINXA_MIC_GAIN now accepts a finite linear gain from 0.1 through 1.0, default
+VOXORA_MIC_GAIN now accepts a finite linear gain from 0.1 through 1.0, default
 0.75 (approximately -2.50 dB). Main validates it before acquisition, passes it in
 the trusted capture-page query and the renderer forwards it to the worklet.
 PcmEncoder applies it once after resampling and before the unchanged Int16
@@ -35,9 +35,9 @@ pre-gain telemetry was not recorded. Application attenuation creates headroom;
 it cannot reconstruct clipped input. Fresh physical validation and listening
 remain required before calling the microphone quality issue resolved.
 
-VINXA_CAPTURE_DIR selects a local output directory. The default development path
+VOXORA_CAPTURE_DIR selects a local output directory. The default development path
 is unchanged; packaged builds now use userData/test_recordings rather than an
-unwritable path inside app.asar. VINXA_CAPTURE_ACCEPTANCE=1 selects microphone.wav
+unwritable path inside app.asar. VOXORA_CAPTURE_ACCEPTANCE=1 selects microphone.wav
 and system_audio.wav; existing mic.wav/system.wav defaults remain compatible.
 Exclusive creation preserves old files, and failed multi-file setup rolls back
 only empty files created by that attempt. Use a fresh directory for every test.
@@ -121,7 +121,7 @@ pnpm install --frozen-lockfile
 pnpm typecheck
 pnpm test
 pnpm build
-$env:VINXA_CAPTURE_TEST = 'mic'
+$env:VOXORA_CAPTURE_TEST = 'mic'
 pnpm dev
 ```
 
@@ -136,7 +136,7 @@ After stopping, validate and listen locally, then clear the diagnostic flag.
 
 ```powershell
 node scripts/validate-wav.mjs test_recordings/mic.wav
-Remove-Item Env:VINXA_CAPTURE_TEST
+Remove-Item Env:VOXORA_CAPTURE_TEST
 ```
 
 The validator prints metrics only. It exits nonzero for malformed, silent or clipped
@@ -197,10 +197,10 @@ retained as historical diagnostic evidence.
 ## Run the system audio test
 
 Play a video or call through the Windows default output device. After quitting any
-previous Vinxa development instance, launch the system-only diagnostic.
+previous Voxora development instance, launch the system-only diagnostic.
 
 ```powershell
-$env:VINXA_CAPTURE_TEST = 'system'
+$env:VOXORA_CAPTURE_TEST = 'system'
 pnpm dev
 ```
 
@@ -214,7 +214,7 @@ node scripts/validate-wav.mjs test_recordings/system.wav
 ```
 
 For simultaneous capture, archive previous mic.wav and system.wav, then repeat with
-VINXA_CAPTURE_TEST set to both. Use headphones. Speak with video playback paused,
+VOXORA_CAPTURE_TEST set to both. Use headphones. Speak with video playback paused,
 then stay quiet while the video plays. Verify the first interval is audible in mic.wav
 and the second interval in system.wav. The original headphone microphone
 isolation check was confirmed by the user, but that historical mic file has ten
@@ -260,7 +260,7 @@ The first user system test timed out and left a 44-byte header-only system.wav.
 The development log showed Vite optimizing zod and reloading the capture page at
 startup. The renderer configuration now explicitly preloads zod. A capture-page
 reload now finalizes files and reports a specific error. Optional diagnostics,
-enabled with VINXA_CAPTURE_DEBUG set to 1, log permission and startup stage names.
+enabled with VOXORA_CAPTURE_DEBUG set to 1, log permission and startup stage names.
 They contain no audio samples or transcript text.
 
 An earlier diagnostic logger wrote to the launch terminal after its pipe had closed,
@@ -292,15 +292,15 @@ page reloads during recording.
 
 ```powershell
 pnpm build
-$env:VINXA_CAPTURE_TEST = 'system'
+$env:VOXORA_CAPTURE_TEST = 'system'
 & .\node_modules\electron\dist\electron.exe .
 ```
 
 ## Remaining physical acceptance procedure
 
-Use a separate archived WAV pair for each scenario. Quit the current Vinxa
+Use a separate archived WAV pair for each scenario. Quit the current Voxora
 instance, preserve old mic.wav/system.wav, connect the intended devices, build,
-then launch with VINXA_CAPTURE_TEST=both. Confirm Start yourself. Each diagnostic
+then launch with VOXORA_CAPTURE_TEST=both. Confirm Start yourself. Each diagnostic
 lasts at most 30 seconds. Stop explicitly, validate both WAVs, and listen to each
 in isolation. Record failures and error text as well as successful captures.
 

@@ -3,10 +3,10 @@
 Inspected checkout: `5c524ed` (main PR #10), following `54f4d80` (two-model
 transcription). The pull includes editable summary/discussion notes, grounded
 decisions/actions, section regeneration and undo, review status, safe Markdown,
-provider-backed Ask Vinxa, and live local speaker attribution. The existing
+provider-backed Ask Voxora, and live local speaker attribution. The existing
 base-live/small-after-Stop workflow and bounded live caption queue remain.
 
-The integration follow-up places Ask Vinxa in the notes/refinement CPU queue.
+The integration follow-up places Ask Voxora in the notes/refinement CPU queue.
 Questions are serialized with background generation and cancelled before a new
 recording. Cancellation reaches provider availability and generation requests;
 late answers are rejected. Shutdown cancels background work before waiting for
@@ -27,13 +27,13 @@ added for serialization, cancellation, shutdown and late answers.
   `http://127.0.0.1:11434` was unreachable. Actual model readiness is unverified.
 - New `react-markdown` and `remark-gfm` dependencies are absent in node_modules.
 - Optional live diarization runtime is absent. Setup uses dedicated packages and
-  a model under `%LOCALAPPDATA%\Vinxa\diarization`; it does not upgrade the speech
+  a model under `%LOCALAPPDATA%\Voxora\diarization`; it does not upgrade the speech
   environment. Without setup, recording continues with unavailable/Unknown
   speaker attribution as appropriate.
 
 ## User-run setup and checks
 
-Quit Vinxa from the tray. Install the pulled JavaScript dependencies:
+Quit Voxora from the tray. Install the pulled JavaScript dependencies:
 
 ```powershell
 pnpm install --frozen-lockfile
@@ -53,14 +53,14 @@ window and leave it running:
 ollama serve
 ```
 
-In the Vinxa terminal, confirm the local service and model:
+In the Voxora terminal, confirm the local service and model:
 
 ```powershell
 ollama list
 ```
 
 If `llama3:latest` is missing, obtain it with `ollama pull llama3:latest`. The
-interactive `ollama run` command is not required: Vinxa uses Ollama's HTTP API.
+interactive `ollama run` command is not required: Voxora uses Ollama's HTTP API.
 If the port is already occupied by Ollama, use that running instance.
 
 Run these individually and stop on failure:

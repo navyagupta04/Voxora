@@ -58,7 +58,7 @@ up. Changing software cannot guarantee small runs in real time on battery.
 
 ## User-run verification
 
-Quit Vinxa from the tray, then run:
+Quit Voxora from the tray, then run:
 
 ```powershell
 pnpm typecheck
@@ -87,13 +87,13 @@ languages, save, quit from the tray and reopen. Do not select base.en for Hingli
 For numeric timing diagnostics, set this before starting the app:
 
 ```powershell
-$env:VINXA_DIAGNOSTICS_DIR = Join-Path $env:TEMP ('vinxa-latency-' + [guid]::NewGuid())
+$env:VOXORA_DIAGNOSTICS_DIR = Join-Path $env:TEMP ('voxora-latency-' + [guid]::NewGuid())
 pnpm dev
 ```
 
 Stop and quit to flush logs. These traces redact transcript content and separate
 capture age, buffering, queue wait and inference cost. Remove the override with
-`Remove-Item Env:VINXA_DIAGNOSTICS_DIR` in that terminal when finished.
+`Remove-Item Env:VOXORA_DIAGNOSTICS_DIR` in that terminal when finished.
 
 Regression tests were added for Auto arguments, multilingual models, snapshot
 copy/range correctness, final-job coalescing, committed-prefix trimming, warning

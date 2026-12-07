@@ -46,7 +46,7 @@ pnpm build
 .\.venv\Scripts\python.exe -m pip check
 pnpm exec electron-builder install-app-deps
 pnpm package:win
-node scripts/smoke.cjs "release/win-unpacked/Vinxa Desktop.exe"
+node scripts/smoke.cjs "release/win-unpacked/Voxora Desktop.exe"
 ```
 
 The later Google Meet real-call test was recorded at mic gain 0.75 in

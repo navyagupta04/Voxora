@@ -28,7 +28,7 @@ The commands below remain available for subsequent user-run acceptance.
 
 ## User-run commands
 
-Quit Vinxa from its tray before running checks. From `D:\Python Workspace\Vinxa`,
+Quit Voxora from its tray before running checks. From `D:\Python Workspace\Voxora`,
 run each command separately and resolve failures before continuing:
 
 ```powershell
@@ -101,7 +101,7 @@ node scripts/inventory-dependencies.cjs
 .\.venv\Scripts\python.exe scripts/inventory-python.py
 pnpm audit
 node scripts/scan-secrets.cjs
-node scripts/scan-secrets.cjs --logs "$env:APPDATA\vinxa-desktop\logs"
+node scripts/scan-secrets.cjs --logs "$env:APPDATA\voxora-desktop\logs"
 ```
 
 Review `release/dependency-review/`. Also review separately installed diarization
@@ -123,12 +123,12 @@ conversion was performed by this implementation task.
 For Salesforce, ask your administrator to supply an API-enabled sandbox and:
 
 1. An HTTPS `*.my.salesforce.com` instance and supported API version.
-2. A writable object, for example custom `Vinxa_Meeting__c`.
+2. A writable object, for example custom `Voxora_Meeting__c`.
 3. Writable unique Text External ID of at least 64 characters, for example
-   `Vinxa_Key__c`; writable parent lookup, for example `Account__c`; and a large
+   `Voxora_Key__c`; writable parent lookup, for example `Account__c`; and a large
    writable text/long-text content field, for example `Notes__c`.
 4. An API access token with the required object/field permissions. Enter it only
-   in Vinxa's masked secure dialog. There is no OAuth refresh flow; expired tokens
+   in Voxora's masked secure dialog. There is no OAuth refresh flow; expired tokens
    require reconnecting. The example fields are not built-in Salesforce fields.
 
 Tools → Salesforce CRM: set the mapping, securely enter token, verify. Generate
@@ -144,11 +144,11 @@ No organization/credentials were provided, so real delivery is unverified.
 
 ### Local
 
-At inspection, `%LOCALAPPDATA%\Vinxa\diarization\runtime.json` was missing.
+At inspection, `%LOCALAPPDATA%\Voxora\diarization\runtime.json` was missing.
 Local speaker identity cannot be called functional on this laptop until setup and
 inference pass. Source labels (You/Remote) do not prove diarization.
 
-Quit Vinxa and run the existing opt-in setup yourself (installs isolated runtime
+Quit Voxora and run the existing opt-in setup yourself (installs isolated runtime
 packages and downloads verified speaker/VAD models):
 
 ```powershell
@@ -182,7 +182,7 @@ changing words or audio. Setup absence must leave recording/transcription usable
 ### Deepgram
 
 Streaming is configured with `diarize_model=v1`. The provider emits word speaker
-indices, which Vinxa scopes to source and connection. Missing speaker fields now
+indices, which Voxora scopes to source and connection. Missing speaker fields now
 produce a warning/Unknown instead of an invented identity. Cloud speaker evidence
 and manual time corrections are preserved during local post-processing.
 
@@ -201,7 +201,7 @@ Official contract: https://developers.deepgram.com/docs/diarization
 
 1. In Transcription choose Online, configure Deepgram and consent to selected
    audio sharing. Keep multilingual Base installed before testing fallback.
-2. Record real mic/system speech; mute Vinxa mic, Pause/Resume, bookmark speech
+2. Record real mic/system speech; mute Voxora mic, Pause/Resume, bookmark speech
    and silence. Verify source meters and saved audio.
 3. Disconnect the internet. Expect a visible cloud-to-local Base warning and
    warm-up, with no false live-latency guarantee. Capture WAVs remain durable;
@@ -223,7 +223,7 @@ Official contract: https://developers.deepgram.com/docs/diarization
 In a fresh PowerShell window, launch real capture with numeric telemetry:
 
 ```powershell
-$env:VINXA_SOAK_MINUTES = '20'
+$env:VOXORA_SOAK_MINUTES = '20'
 pnpm dev
 ```
 
@@ -231,12 +231,12 @@ Start a real recording promptly; telemetry includes time before capture, and at
 least 90% of samples must be actively recording. Keep speech/known reference
 audio and both sources active for the requested period. After the duration notice,
 Stop, wait for saving and Quit from tray. Locate the newest `soak-*.jsonl` under
-`$env:APPDATA\vinxa-desktop\logs` and run:
+`$env:APPDATA\voxora-desktop\logs` and run:
 
 ```powershell
-$soakReport = Get-ChildItem -LiteralPath "$env:APPDATA\vinxa-desktop\logs" -Filter 'soak-*.jsonl' | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+$soakReport = Get-ChildItem -LiteralPath "$env:APPDATA\voxora-desktop\logs" -Filter 'soak-*.jsonl' | Sort-Object LastWriteTime -Descending | Select-Object -First 1
 node scripts/report-soak.cjs "$($soakReport.FullName)"
-Remove-Item Env:VINXA_SOAK_MINUTES -ErrorAction SilentlyContinue
+Remove-Item Env:VOXORA_SOAK_MINUTES -ErrorAction SilentlyContinue
 ```
 
 Repeat with `120` minutes after the short run passes. Numeric checks cover sample
@@ -249,7 +249,7 @@ Task Manager alongside the report. Preserve failed/incomplete reports.
 For destructive data checks, fully Quit the ordinary instance, then:
 
 ```powershell
-$env:VINXA_SMOKE_USER_DATA = Join-Path $env:TEMP ('vinxa-acceptance-' + [guid]::NewGuid())
+$env:VOXORA_SMOKE_USER_DATA = Join-Path $env:TEMP ('voxora-acceptance-' + [guid]::NewGuid())
 pnpm dev
 ```
 
@@ -257,7 +257,7 @@ Use real capture, not Demo, and create expendable recordings in this new profile
 Quit afterward and remove only the environment override:
 
 ```powershell
-Remove-Item Env:VINXA_SMOKE_USER_DATA -ErrorAction SilentlyContinue
+Remove-Item Env:VOXORA_SMOKE_USER_DATA -ErrorAction SilentlyContinue
 ```
 
 This test override intentionally disables automatic onboarding offers and power

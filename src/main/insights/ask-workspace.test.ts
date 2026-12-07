@@ -7,7 +7,7 @@ import { MeetingStore } from '../db/repository'
 import { answerMeetings, archiveAskTurn, askConversation } from './ask'
 
 it('answers four generated-source questions with title/date/type and retains conversations across reopening',async()=>{
-  const folder=mkdtempSync(join(tmpdir(),'vinxa-ask-workspace-')),id=randomUUID()
+  const folder=mkdtempSync(join(tmpdir(),'voxora-ask-workspace-')),id=randomUUID()
   let store=new MeetingStore(folder)
   try {
     store.create(id,{title:'Source coverage',microphoneEnabled:true,systemAudioEnabled:false,microphoneDeviceId:null},1234)

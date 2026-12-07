@@ -36,14 +36,14 @@ Do not treat the incomplete installer registration as repaired.
 ```powershell
 pnpm exec electron-builder install-app-deps
 pnpm package:win
-node scripts/smoke.cjs "release/win-unpacked/Vinxa Desktop.exe"
+node scripts/smoke.cjs "release/win-unpacked/Voxora Desktop.exe"
 ```
 
 ## Local speech benchmark
 
 First download requires a network connection and enough cache space. After that,
 --offline requires the existing cached model. The default cache is outside Git
-under local application data / Vinxa / models. VINXA_MODEL_DIR or --cache-dir can
+under local application data / Voxora / models. VOXORA_MODEL_DIR or --cache-dir can
 select another directory outside the repository.
 
 ```powershell
@@ -61,7 +61,7 @@ For whisper.cpp, download an official Windows CPU build and matching GGML model,
 keep weights outside the repository, and set runtime paths locally:
 
 ```powershell
-.\.venv\Scripts\python.exe -m sidecar.benchmark_cpp --input test_recordings/mic.wav --binary "$env:VINXA_WHISPER_CPP" --model-path "$env:VINXA_GGML_MODEL" --model-name base.en --threads 4 --runs 3 --language en --output tmp/cpp-metrics.json
+.\.venv\Scripts\python.exe -m sidecar.benchmark_cpp --input test_recordings/mic.wav --binary "$env:VOXORA_WHISPER_CPP" --model-path "$env:VOXORA_GGML_MODEL" --model-name base.en --threads 4 --runs 3 --language en --output tmp/cpp-metrics.json
 ```
 
 The measured recommendation is faster-whisper base.en CPU INT8 for English.
@@ -75,9 +75,9 @@ engine, not the future streaming server.
 Final acceptance procedures and the latest evidence are in
 [the device checklist](docs/phase1-device-compatibility.md) and
 [final acceptance report](docs/phase1-final-acceptance-report.md).
-VINXA_MIC_GAIN defaults to 0.75 (range 0.1–1.0) for new recordings. It adds
+VOXORA_MIC_GAIN defaults to 0.75 (range 0.1–1.0) for new recordings. It adds
 headroom before Int16 conversion; it does not repair upstream clipping.
-VINXA_CAPTURE_DIR selects a fresh directory and VINXA_CAPTURE_ACCEPTANCE=1
+VOXORA_CAPTURE_DIR selects a fresh directory and VOXORA_CAPTURE_ACCEPTANCE=1
 uses microphone.wav/system_audio.wav for the real-call pair. Packaged diagnostics
 default to userData/test_recordings so they can write outside the ASAR archive.
 System capture also requires the bundled Windows default-output monitor and the
@@ -87,14 +87,14 @@ start or stops responding, capture stops with an explicit error. A default
 output change requires a fresh capture on the new route; no seamless migration
 is claimed. See the device checklist for the failed original test and retest.
 
-Quit other Vinxa instances. Preserve previous test WAVs in a new local archive
+Quit other Voxora instances. Preserve previous test WAVs in a new local archive
 directory; the writer intentionally refuses to overwrite them. Connect
 headphones, reduce mic input level if full-scale samples occur, and route meeting
 audio through the Windows default output. Inform participants before recording.
 
 ```powershell
 pnpm build
-$env:VINXA_CAPTURE_TEST = 'both'
+$env:VOXORA_CAPTURE_TEST = 'both'
 & .\node_modules\electron\dist\electron.exe .
 ```
 
@@ -107,7 +107,7 @@ Validate and listen to both files:
 ```powershell
 node scripts/validate-wav.mjs test_recordings/mic.wav
 node scripts/validate-wav.mjs test_recordings/system.wav
-Remove-Item Env:VINXA_CAPTURE_TEST
+Remove-Item Env:VOXORA_CAPTURE_TEST
 ```
 
 Both validators must pass, your voice must be intelligible in mic.wav, and the

@@ -36,7 +36,7 @@ Normal app startup initializes SpeechService asynchronously. Synthetic warm-up p
 
 Session end drains finalization and retains the model. App quit releases capture before shutting down speech. Restart reaps the previous owned process, rotates admission credentials, reloads, re-warms and repeats clock synchronization. Safe failure status is available to late preload subscribers.
 
-The selected model remains base.en CPU INT8 with four threads and beam 1. VINXA_SPEECH_MODEL and VINXA_SPEECH_LANGUAGE configure startup. An explicit external source/interpreter layout supports installed-app integration through VINXA_SIDECAR_SOURCE and VINXA_SIDECAR_PYTHON.
+The selected model remains base.en CPU INT8 with four threads and beam 1. VOXORA_SPEECH_MODEL and VOXORA_SPEECH_LANGUAGE configure startup. An explicit external source/interpreter layout supports installed-app integration through VOXORA_SIDECAR_SOURCE and VOXORA_SIDECAR_PYTHON.
 
 ### Streaming and harness
 
@@ -117,7 +117,7 @@ The real Electron startup smoke reached warmed readiness and exited successfully
 
 ## Final manual validation
 
-The user reported Not tested yet and asked to perform all testing at the end of Phase 2. phase2-real-call-validation.md is the consolidated final checklist. The consent-based diagnostic can exercise live capture, timing and transcript delivery with VINXA_CAPTURE_TEST=both and VINXA_CAPTURE_SPEECH=1.
+The user reported Not tested yet and asked to perform all testing at the end of Phase 2. phase2-real-call-validation.md is the consolidated final checklist. The consent-based diagnostic can exercise live capture, timing and transcript delivery with VOXORA_CAPTURE_TEST=both and VOXORA_CAPTURE_SPEECH=1.
 
 The normal renderer remains the Phase 1 preview shell. Developer A owns the overlay, hotkeys, consent-owner UI and recording indicators. Their integrated fresh-call gate remains open. The existing installer resource list includes tray and audio-monitor resources and needs a speech runtime/model payload or a verified external layout.
 
@@ -125,10 +125,10 @@ Physical-call, Hindi-English accuracy and clean-machine installed speech criteri
 
 ## Commands and artifact paths
 
-Commands run from D:/vinxa/Vinxa.
+Commands run from D:/voxora/Voxora.
 
     .venv/Scripts/python.exe -m pytest -q sidecar harness
-    $env:VINXA_RUN_SIDECAR_SMOKE = '1'
+    $env:VOXORA_RUN_SIDECAR_SMOKE = '1'
     node_modules/.bin/vitest.cmd run --reporter=dot
     node_modules/.bin/tsc.cmd --noEmit
     node_modules/.bin/electron-vite.cmd build
@@ -142,14 +142,14 @@ The startup smoke uses the built app and synthetic warm-up.
 
     node scripts/smoke-speech.cjs tmp/phase2-final-base-20261127-203828/electron-final.json
 
-- D:/vinxa/Vinxa/tmp/phase2-final-base-20261127-203828/run-1.json
-- D:/vinxa/Vinxa/tmp/phase2-final-base-20261127-203828/run-2.json
-- D:/vinxa/Vinxa/tmp/phase2-final-base-20261127-203828/run-3.json
-- D:/vinxa/Vinxa/tmp/phase2-final-base-20261127-203828/aggregate.json
+- D:/voxora/Voxora/tmp/phase2-final-base-20261127-203828/run-1.json
+- D:/voxora/Voxora/tmp/phase2-final-base-20261127-203828/run-2.json
+- D:/voxora/Voxora/tmp/phase2-final-base-20261127-203828/run-3.json
+- D:/voxora/Voxora/tmp/phase2-final-base-20261127-203828/aggregate.json
 
 ## Preservation and proposed commits
 
-Branch navya is retained. The pre-completion diff, index diff and all untracked files were saved outside the repository in D:/vinxa/navya-phase2-completion-backup-20261127-202554. Earlier Stage 1 and Stage 3 backups remain available.
+Branch navya is retained. The pre-completion diff, index diff and all untracked files were saved outside the repository in D:/voxora/navya-phase2-completion-backup-20261127-202554. Earlier Stage 1 and Stage 3 backups remain available.
 
 Changes remain uncommitted. Proposed commits are Add negotiated frame timing and clock translation, Reuse the app-start warmed speech model across sessions, Preserve first live inference and complete event measurements, and Record Phase 2 verification and final manual checklist.
 

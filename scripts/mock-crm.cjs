@@ -2,11 +2,11 @@
 const http = require('node:http')
 const crypto = require('node:crypto')
 const receipts = new Map()
-const port = Number(process.env.VINXA_MOCK_CRM_PORT || 4319)
+const port = Number(process.env.VOXORA_MOCK_CRM_PORT || 4319)
 if (!Number.isInteger(port) || port < 1024 || port > 65535) throw new Error('Invalid mock CRM port')
 http.createServer(async (req, res) => {
   res.setHeader('Content-Type', 'application/json')
-  if (req.method !== 'POST' || req.url !== '/vinxa/decisions') { res.writeHead(404).end('{}'); return }
+  if (req.method !== 'POST' || req.url !== '/voxora/decisions') { res.writeHead(404).end('{}'); return }
   try {
     let bytes = 0; const parts = []
     for await (const chunk of req) { bytes += chunk.length; if (bytes > 1024 * 1024) throw new Error(); parts.push(chunk) }
@@ -19,4 +19,4 @@ http.createServer(async (req, res) => {
     receipts.set(key, true)
     res.end(JSON.stringify({ accepted: true, idempotencyKey: key, duplicate }))
   } catch { res.writeHead(400).end('{}') }
-}).listen(port, '127.0.0.1', () => console.log(`Mock CRM listening on http://127.0.0.1:${port}/vinxa/decisions (memory only)`))
+}).listen(port, '127.0.0.1', () => console.log(`Mock CRM listening on http://127.0.0.1:${port}/voxora/decisions (memory only)`))

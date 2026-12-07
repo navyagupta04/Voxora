@@ -7,5 +7,5 @@ export const settingsTabs = [
 ] as const
 export type SettingsTab = typeof settingsTabs[number]['id']
 export function openSettings(tab: SettingsTab): void {
-  window.dispatchEvent(new CustomEvent('vinxa:settings', { detail: tab }))
+  window.dispatchEvent(new CustomEvent('voxora:settings', { detail: tab }))
 }

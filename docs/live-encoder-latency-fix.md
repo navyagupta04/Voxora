@@ -2,7 +2,7 @@
 
 ## Evidence and limits
 
-Read the existing numeric trace in `vinxa-latency-8a3f9410-c114-4595-8b85-941ecf0d33c2`
+Read the existing numeric trace in `voxora-latency-8a3f9410-c114-4595-8b85-941ecf0d33c2`
 without running a model. Its first microphone snapshot contained 656 ms of audio.
 It waited 1.03 ms in the queue and spent 4470.82 ms in inference. A final snapshot
 of 684 ms then spent 4789.68 ms in inference. The next turn waited 5582.53 ms.
@@ -35,7 +35,7 @@ See [the native encoder shape check](https://github.com/OpenNMT/CTranslate2/blob
   and report the actual maximum encoder context per inference. Old traces show
   unavailable stage measurements as null.
 - Active speech settings show the encoder minimum. Both environment-selected
-  and app-selected models use the same policy. `VINXA_ENCODER_CONTEXT_SECONDS=30`
+  and app-selected models use the same policy. `VOXORA_ENCODER_CONTEXT_SECONDS=30`
   restores full padding for an optional controlled comparison; default is 6.
 - Python regression coverage checks retained feature values, long-window growth,
   lazy execution, restoration, language policy and unchanged WAV behavior.
@@ -50,7 +50,7 @@ the application still offers the first snapshot around 0.6 seconds.
 ## User-run validation
 
 No tests, builds, dependency installs or model inference were run by the agent.
-Quit Vinxa from its tray, then run these commands from the project directory,
+Quit Voxora from its tray, then run these commands from the project directory,
 stopping at any failure:
 
 ```powershell
@@ -64,8 +64,8 @@ Select small + Hinglish + your hotwords in Tools, save, and fully quit. To test
 the saved settings without per-launch overrides:
 
 ```powershell
-Remove-Item Env:VINXA_SPEECH_MODEL, Env:VINXA_SPEECH_LANGUAGE, Env:VINXA_SPEECH_HOTWORDS, Env:VINXA_ENCODER_CONTEXT_SECONDS -ErrorAction SilentlyContinue
-$env:VINXA_DIAGNOSTICS_DIR = Join-Path $env:TEMP ('vinxa-latency-' + [guid]::NewGuid())
+Remove-Item Env:VOXORA_SPEECH_MODEL, Env:VOXORA_SPEECH_LANGUAGE, Env:VOXORA_SPEECH_HOTWORDS, Env:VOXORA_ENCODER_CONTEXT_SECONDS -ErrorAction SilentlyContinue
+$env:VOXORA_DIAGNOSTICS_DIR = Join-Path $env:TEMP ('voxora-latency-' + [guid]::NewGuid())
 pnpm dev
 ```
 
@@ -79,7 +79,7 @@ finals, must appear within three seconds to pass the requested live test.
 Stop, Quit from the tray, then run:
 
 ```powershell
-node scripts/report-transcript-latency.cjs "$env:VINXA_DIAGNOSTICS_DIR"
+node scripts/report-transcript-latency.cjs "$env:VOXORA_DIAGNOSTICS_DIR"
 ```
 
 `workerEncoderContext` should be 6000 ms for short snapshots and grow with audio

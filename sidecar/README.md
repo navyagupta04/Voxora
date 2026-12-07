@@ -60,7 +60,7 @@ final-transcript and error events.
 
 ## Model policy
 
-Use `base.en` int8 for the first performance baseline. Test `small` int8 for Indian-English accents and Hindi-English code-switching. Models are machine-local assets: configure their location with `VINXA_MODEL_DIR`, keep them out of Git, and record the selected model plus real-time factor in the harness report.
+Use `base.en` int8 for the first performance baseline. Test `small` int8 for Indian-English accents and Hindi-English code-switching. Models are machine-local assets: configure their location with `VOXORA_MODEL_DIR`, keep them out of Git, and record the selected model plus real-time factor in the harness report.
 
 ## Protocol outline
 

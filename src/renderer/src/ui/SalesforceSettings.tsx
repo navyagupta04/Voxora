@@ -10,14 +10,14 @@ export function salesforceDeliveries(rows:Phase5Result['crm']) {
 }
 
 export function SalesforceSettings({meetingId,meetingPicker}:{meetingId:string;meetingPicker?:ReactNode}){
-  const [config,setConfig]=useState<SalesforceConfig>({origin:'',apiVersion:'v61.0',objectName:'Vinxa_Meeting__c',externalIdField:'Vinxa_Key__c',parentField:'Account__c',contentField:'Notes__c'})
+  const [config,setConfig]=useState<SalesforceConfig>({origin:'',apiVersion:'v61.0',objectName:'Voxora_Meeting__c',externalIdField:'Voxora_Key__c',parentField:'Account__c',contentField:'Notes__c'})
   const [view,setView]=useState<Phase5Result['salesforce']>(),[recordId,setRecordId]=useState(''),[consent,setConsent]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState(''),[message,setMessage]=useState('')
   const delivery=useToolMeeting(meetingId)
-  useEffect(()=>{let active=true;void window.vinxaPhase5.request({type:'salesforce-status'}).then(result=>{if(active){setView(result.salesforce);if(result.salesforce?.config)setConfig(result.salesforce.config)}}).catch(()=>{if(active)setError('Salesforce status could not be loaded.')});return()=>{active=false}},[])
+  useEffect(()=>{let active=true;void window.voxoraPhase5.request({type:'salesforce-status'}).then(result=>{if(active){setView(result.salesforce);if(result.salesforce?.config)setConfig(result.salesforce.config)}}).catch(()=>{if(active)setError('Salesforce status could not be loaded.')});return()=>{active=false}},[])
   useEffect(()=>{setConsent(false)},[meetingId])
   async function run(request:Phase5Request){
     if(busy)return;setBusy(true);setError('');setMessage('')
-    try{const result=await window.vinxaPhase5.request(request);if(result.salesforce)setView(result.salesforce);setMessage(result.message);if(request.type==='salesforce-send')await delivery.refresh()}catch(error){setError((error instanceof Error?error.message:'Salesforce operation failed.').replace(/^Error invoking remote method '[^']+': Error: /,''));if(request.type==='salesforce-send')await delivery.refresh()}finally{setBusy(false)}
+    try{const result=await window.voxoraPhase5.request(request);if(result.salesforce)setView(result.salesforce);setMessage(result.message);if(request.type==='salesforce-send')await delivery.refresh()}catch(error){setError((error instanceof Error?error.message:'Salesforce operation failed.').replace(/^Error invoking remote method '[^']+': Error: /,''));if(request.type==='salesforce-send')await delivery.refresh()}finally{setBusy(false)}
   }
   const history=salesforceDeliveries(delivery.detail?.crm)
   return <section className="panel tool-card salesforce-tool" aria-label="Salesforce CRM">

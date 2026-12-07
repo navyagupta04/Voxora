@@ -1,6 +1,6 @@
 # Diagnose one-speaker cloud results
 
-Cloud streams now collect a content-free summary before and after Vinxa's speaker
+Cloud streams now collect a content-free summary before and after Voxora's speaker
 mapping. It records final/interim provider IDs, emitted IDs, missing labels,
 duplicate finals with changed timing/speaker data, and the provider's diarizer
 metadata when available. It does not retain words, transcript text, audio, API
@@ -56,7 +56,7 @@ The replay checks the provider-to-parser path, not rendering or database edits.
 
 | Verdict | Meaning |
 | --- | --- |
-| `provider-produced-one-speaker` | This replay returned only one final provider identity. Vinxa preserved it. |
+| `provider-produced-one-speaker` | This replay returned only one final provider identity. Voxora preserved it. |
 | `provider-separated-speakers-and-client-preserved-them` | Multiple final provider IDs reached the emitted transcript segments. |
 | `provider-speaker-ids-not-emitted-review-client` | At least one observed provider ID was not emitted. Inspect changed final responses and any filtering before attributing the cause. |
 | `personal-microphone-override` | This meeting used personal-mic mode, which intentionally maps microphone voices to You. |

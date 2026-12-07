@@ -12,7 +12,7 @@ const native=vi.hoisted(()=>({openPath:vi.fn(async(_path:string)=>''),showMessag
 vi.mock('electron',()=>({shell:{openPath:native.openPath},dialog:{showMessageBox:native.showMessageBox}}))
 
 it('keeps an active spool in its original folder and finalizes readable exclusive WAV names with trusted path references',async()=>{
-  const folder=mkdtempSync(join(tmpdir(),'vinxa-storage-')),second=mkdtempSync(join(tmpdir(),'vinxa-storage-next-')),store=new MeetingStore(folder),id=randomUUID()
+  const folder=mkdtempSync(join(tmpdir(),'voxora-storage-')),second=mkdtempSync(join(tmpdir(),'voxora-storage-next-')),store=new MeetingStore(folder),id=randomUUID()
   let active=true
   const manager=new SettingsManager(()=>active,()=>{});useSettingsManager(manager)
   const storage=new RecordingStorage(store,()=>{}),config={title:'CON',microphoneEnabled:true,systemAudioEnabled:false,microphoneDeviceId:null}
@@ -36,7 +36,7 @@ it('keeps an active spool in its original folder and finalizes readable exclusiv
   }finally{store.close();rmSync(folder,{recursive:true,force:true});rmSync(second,{recursive:true,force:true})}
 })
 it('validates directories, sanitizes Windows names, and opens only the persisted path with native errors checked',async()=>{
-  const folder=mkdtempSync(join(tmpdir(),'vinxa-open-folder-')),store=new MeetingStore(folder)
+  const folder=mkdtempSync(join(tmpdir(),'voxora-open-folder-')),store=new MeetingStore(folder)
   useSettingsManager(new SettingsManager(()=>false,()=>{}));const storage=new RecordingStorage(store,()=>{})
   try {
     await expect(validateRecordingFolder(join(folder,'missing'))).rejects.toThrow()

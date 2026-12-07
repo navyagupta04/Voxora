@@ -14,7 +14,7 @@ import { discoverMeetingAudio, reconnectMeetingTarget } from './meeting-targets'
 import { MeetingProcessCapture } from './meeting-process-capture'
 import { publishMeetingAudio } from './meeting-audio-state'
 import type { MeetingTarget } from '../../shared/meeting-audio'
-import { vinxaMicrophone } from './microphone-state'
+import { voxoraMicrophone } from './microphone-state'
 import { AudioQuality } from './quality'
 import type { MicrophoneState } from '../../shared/microphone'
 
@@ -81,15 +81,15 @@ export class RecordingCapture {
   async start(config: RecordingConfig, sessionStartMs = performance.now()): Promise<void> {
     if (this.run || this.config) throw new Error('Audio capture is already initialized.')
     this.config = config
-    vinxaMicrophone.recording(true)
+    voxoraMicrophone.recording(true)
     this.epoch = sessionStartMs
-    this.gain = config.microphoneEnabled ? parseMicrophoneGain(process.env.VINXA_MIC_GAIN) : 1
+    this.gain = config.microphoneEnabled ? parseMicrophoneGain(process.env.VOXORA_MIC_GAIN) : 1
     await this.open()
   }
 
   async resume(): Promise<void> {
     if (!this.config || this.run) throw new Error('Audio capture cannot resume in this state.')
-    vinxaMicrophone.recording(true)
+    voxoraMicrophone.recording(true)
     await this.open()
   }
 
@@ -152,7 +152,7 @@ export class RecordingCapture {
       })
       ipcMain.handle(ipcChannels.captureMicState, event => {
         if (this.authorize(run, event).name !== 'mic') throw new Error('Only microphone capture may request its gate.')
-        return vinxaMicrophone.snapshot()
+        return voxoraMicrophone.snapshot()
       })
       ipcMain.handle(ipcChannels.captureMicAck, (event, epoch: unknown, blocked: unknown) => {
         if (this.authorize(run, event).name !== 'mic' || !Number.isSafeInteger(epoch) || typeof blocked !== 'boolean') throw new Error('Invalid microphone gate acknowledgement.')
@@ -163,8 +163,8 @@ export class RecordingCapture {
         run.micCheck?.(available)
       })
       run.micAcks = new Map()
-      run.micOff = vinxaMicrophone.bind(state => this.applyMicPolicy(run, state))
-      run.micCheckOff = vinxaMicrophone.availabilityCheck(async () => {
+      run.micOff = voxoraMicrophone.bind(state => this.applyMicPolicy(run, state))
+      run.micCheckOff = voxoraMicrophone.availabilityCheck(async () => {
         const source = run.sources.find(item => item.name === 'mic' && item.ready && !item.finished && !item.window.isDestroyed())
         if (!source || run.cleaned || run.stopping) return false
         return new Promise<boolean>(resolve => {
@@ -180,8 +180,8 @@ export class RecordingCapture {
         source.ready = true
         this.received.set(source.name,performance.now())
         if (source.name === 'mic') {
-          vinxaMicrophone.available(true)
-          await vinxaMicrophone.synchronize()
+          voxoraMicrophone.available(true)
+          await voxoraMicrophone.synchronize()
         }
         source.started?.resolve()
         if (source.name === 'system') run.fallbackReady?.resolve()
@@ -190,7 +190,7 @@ export class RecordingCapture {
       ipcMain.handle(ipcChannels.captureFrame, (event, value: unknown, timing: unknown, diagnostics?: unknown) => {
         const receivedAt = performance.now()
         const source = this.authorize(run, event)
-        if (source.name === 'mic' && (!timing || !vinxaMicrophone.accepts((timing as AudioFrameMetadata).micEpoch!))) return
+        if (source.name === 'mic' && (!timing || !voxoraMicrophone.accepts((timing as AudioFrameMetadata).micEpoch!))) return
         if (source.finished || run.error) throw new Error('Audio source has ended.')
         validatePcmFrame(value, sourceIds[source.name])
         const metadata = audioFrameMetadataSchema.parse(timing)
@@ -230,9 +230,9 @@ export class RecordingCapture {
         source.padding = result.error ? 0 : result.paddedSamples
         if(this.recovery&&!run.stopping&&source.name==='mic'&&source.ready&&(run.nativeSystem||run.sources.some(other=>other.name==='system'&&other.ready&&!other.finished))&&
           result.error&&/mic audio track ended|Microphone was disconnected/i.test(result.error)){
-          vinxaMicrophone.available(false)
+          voxoraMicrophone.available(false)
           this.recovery.notice('Microphone disconnected. System audio continues. Reconnect the microphone, then Pause and Resume; or select another microphone in Settings while paused.')
-          try{await this.recovery.sourceLost('mic',source.padding)}catch{this.recovery.notice('Vinxa Microphone could not be finalized. Remote audio continues.')}
+          try{await this.recovery.sourceLost('mic',source.padding)}catch{this.recovery.notice('Voxora Microphone could not be finalized. Remote audio continues.')}
         }
         else if (result.error && !source.restarting) this.failSource(run, source, result.error)
         else if (!run.stopping && !source.restarting) this.fail(run, 'An audio source ended unexpectedly. Start a new session.')
@@ -258,7 +258,7 @@ export class RecordingCapture {
       run.startupTimer = setTimeout(() => {
         const mic = run.sources.find(source => source.name === 'mic' && !source.ready && !source.finished)
         if (mic && run.sources.filter(source => source !== mic).every(source => source.ready || source.finished))
-          this.failSource(run, mic, 'Vinxa Microphone startup timed out.')
+          this.failSource(run, mic, 'Voxora Microphone startup timed out.')
         else this.fail(run, 'Audio startup timed out. Check audio permissions and devices.')
       }, 20000)
       const loadSource = (source: Source): Promise<void> => {
@@ -266,7 +266,7 @@ export class RecordingCapture {
         if (source.name === 'mic') query.micPolicy = '1'
         if(this.recovery)query.liveDeviceRecovery='1'
         if (source.name === 'mic' && config.microphoneDeviceId) query.microphoneDeviceId = config.microphoneDeviceId
-        if (process.env.VINXA_DIAGNOSTICS_DIR) query.diagnostics = '1'
+        if (process.env.VOXORA_DIAGNOSTICS_DIR) query.diagnostics = '1'
         return process.env.ELECTRON_RENDERER_URL
           ? source.window.loadURL(`${process.env.ELECTRON_RENDERER_URL}/capture/index.html?${new URLSearchParams(query)}`)
           : source.window.loadFile(join(__dirname, '../renderer/capture/index.html'), { query })
@@ -353,7 +353,7 @@ export class RecordingCapture {
         for(const source of run.sources){
           if(!source.ready||source.finished||source.restarting)continue
           if(source.name==='mic'){
-            const mic=vinxaMicrophone.snapshot()
+            const mic=voxoraMicrophone.snapshot()
             if(mic.micMuted||mic.blocked||!mic.micCaptureAvailable)continue
           }
           if(now-(this.received.get(source.name)??started)>2500)this.failSource(run,source,`${source.name==='mic'?'Microphone':'System audio'} capture stopped delivering frames. Reconnect or Pause/Resume; no healthy capture is claimed.`)
@@ -398,7 +398,7 @@ export class RecordingCapture {
   async abort(): Promise<void> {
     this.generation++
     const run = this.run
-    if (!run) { vinxaMicrophone.recording(false); return }
+    if (!run) { voxoraMicrophone.recording(false); return }
     run.error ??= 'Audio capture was interrupted.'
     run.ready.reject(new Error(run.error))
     run.done.resolve()
@@ -422,7 +422,7 @@ export class RecordingCapture {
     source.window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
     source.window.webContents.on('will-navigate', event => event.preventDefault())
     source.window.webContents.on('render-process-gone', () => this.failSource(run, source, `${name} capture process stopped. Start a new session.`))
-    source.window.webContents.on('preload-error', () => this.failSource(run, source, 'The capture bridge could not load. Rebuild and restart Vinxa.'))
+    source.window.webContents.on('preload-error', () => this.failSource(run, source, 'The capture bridge could not load. Rebuild and restart Voxora.'))
     let navigated = false
     source.window.webContents.on('did-start-navigation', (_event, _url, _inPlace, mainFrame) => {
       if (!mainFrame) return
@@ -444,7 +444,7 @@ export class RecordingCapture {
     run.micAcks!.set(key, pending)
     source.window.webContents.send(ipcChannels.captureMicState, state)
     try { await this.withTimeout(pending.promise, 2000) }
-    catch { this.failSource(run, source, 'Vinxa Microphone gate did not acknowledge. Remote audio continues.'); throw new Error('Vinxa Microphone capture is unavailable.') }
+    catch { this.failSource(run, source, 'Voxora Microphone gate did not acknowledge. Remote audio continues.'); throw new Error('Voxora Microphone capture is unavailable.') }
     finally { if (run.micAcks?.get(key) === pending) run.micAcks.delete(key) }
   }
 
@@ -452,12 +452,12 @@ export class RecordingCapture {
     if (run.cleaned || run.stopping) return
     if (source.name !== 'mic') { this.fail(run, message); return }
     source.ready = false
-    vinxaMicrophone.available(false)
+    voxoraMicrophone.available(false)
     run.micAcks?.forEach(ack => ack.resolve())
     source.finished = true; source.padding = 0; source.ended?.resolve()
     if (!source.window.isDestroyed()) source.window.destroy()
     this.level('mic', 0)
-    this.recovery?.notice(`${message} Vinxa Microphone is unavailable. Remote audio continues; reconnect, then Pause and Resume.`)
+    this.recovery?.notice(`${message} Voxora Microphone is unavailable. Remote audio continues; reconnect, then Pause and Resume.`)
     if (run.sources.every(item => item.ready || item.finished)) { clearTimeout(run.startupTimer); run.ready.resolve() }
   }
 
@@ -492,7 +492,7 @@ export class RecordingCapture {
     run.partition.setDisplayMediaRequestHandler(null)
     await run.meeting?.stop()
     await run.monitor?.stop()
-    vinxaMicrophone.available(false, false); vinxaMicrophone.recording(false)
+    voxoraMicrophone.available(false, false); voxoraMicrophone.recording(false)
     publishMeetingAudio({ state: 'stopped', label: '', message: 'No meeting audio capture' })
   }
 }

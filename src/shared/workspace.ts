@@ -11,7 +11,7 @@ export const workspaceRequestSchema=z.discriminatedUnion('action',[
   z.object({action:z.literal('cancel-notes'),id:z.string().uuid()}).strict(),
   z.object({action:z.literal('retention-preview'),days:z.number().int().min(1).max(3650)}).strict(),
   z.object({action:z.literal('retention-save'),days:z.number().int().min(0).max(3650),token:z.string().uuid().optional()}).strict(),
-  z.object({action:z.literal('reset'),confirmation:z.literal('DELETE ALL VINXA DATA')}).strict()
+  z.object({action:z.literal('reset'),confirmation:z.literal('DELETE ALL VOXORA DATA')}).strict()
 ])
 export type WorkspaceRequest=z.infer<typeof workspaceRequestSchema>
 export const workspaceViewSchema=z.object({

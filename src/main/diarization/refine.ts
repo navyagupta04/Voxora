@@ -53,7 +53,7 @@ export async function refineSpeakers(store:MeetingStore,id:string,root:string,si
   const manualTurns=store.db.prepare("SELECT source,startMs,endMs,speakerId,confidence,status FROM speaker_turns WHERE meetingId=? AND status='manual'").all(id) as SpeakerTurn[]
   turns.push(...cloudTurns,...manualTurns)
   const runtime=offlineRuntime(root,process.resourcesPath)
-  const modelIdentity=await Promise.all([runtime.env.VINXA_DIARIZATION_SEGMENTATION!,runtime.env.VINXA_DIARIZATION_EMBEDDING!].map(async path=>{
+  const modelIdentity=await Promise.all([runtime.env.VOXORA_DIARIZATION_SEGMENTATION!,runtime.env.VOXORA_DIARIZATION_EMBEDDING!].map(async path=>{
     const info=await stat(path);return [path,info.size,info.mtimeMs]
   }))
   for(const [source,path] of sources){

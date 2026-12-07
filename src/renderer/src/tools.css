@@ -1,4 +1,4 @@
-/* Tools reuse Vinxa's root aqua/ink tokens. Capture, settings and library layout are unchanged. */
+/* Tools reuse Voxora's root aqua/ink tokens. Capture, settings and library layout are unchanged. */
 .app-shell:has(.tools-content) { background:#f6fafa; }
 .app-content:has(.tools-content) { max-width:none; padding:24px 32px; }
 .app-content:has(.tools-content) > .page-heading { margin-bottom:24px; }

@@ -19,8 +19,8 @@ performance result is claimed. `git diff --check` was the only command-level che
 ## Stage results and deliberate adjustments
 
 1. **Instrumentation:** bounded rotating JSONL files under
-   `%LOCALAPPDATA%\Vinxa\diagnostics\live-performance.jsonl` (1 MiB plus three
-   backups), or `VINXA_PERFORMANCE_DIR`. Logs contain configuration, model-load/
+   `%LOCALAPPDATA%\Voxora\diagnostics\live-performance.jsonl` (1 MiB plus three
+   backups), or `VOXORA_PERFORMANCE_DIR`. Logs contain configuration, model-load/
    warm-up timing, source, chunk bounds, queue wait, inference wall time, RTF,
    backlog, filtering and deferred spans. No recognized text, glossary strings,
    audio or private paths. Per-segment language probabilities are unavailable in
@@ -40,7 +40,7 @@ performance result is claimed. `git diff --check` was the only command-level che
    soft backlog (3s), stale work deferred at hard backlog (8s). Adjacent waiting
    chunks can coalesce to four seconds before queue capacity drops work; neither
    source lane is suspended wholesale. Original audio is unaffected.
-   `VINXA_LIVE_SOFT_BACKLOG_SECONDS` and `VINXA_LIVE_HARD_BACKLOG_SECONDS` tune
+   `VOXORA_LIVE_SOFT_BACKLOG_SECONDS` and `VOXORA_LIVE_HARD_BACKLOG_SECONDS` tune
    these thresholds. There is no silent model switch or automatic download.
 5. **Language:** keep the current constrained English/Hindi behavior and glossary
    hints in both base and small. Benchmark `en`, `hi`, and `en-hi` before changing
@@ -63,7 +63,7 @@ must be compared against the saved audio. Post-meeting quality checks still appl
 
 ## Commands to run
 
-Fully Quit Vinxa from the tray before these commands. In the repository:
+Fully Quit Voxora from the tray before these commands. In the repository:
 
 ```powershell
 pnpm typecheck
@@ -97,7 +97,7 @@ window. The encoder's minimum context remains separate (default 6s padding).
    if it is not already serving the configured model.
 5. Interrupt refinement by starting a new recording, then stop it. Return to the
    prior meeting. Completed decoder windows should be reused. To test crash
-   recovery, terminate only your Vinxa process during a disposable refinement,
+   recovery, terminate only your Voxora process during a disposable refinement,
    then reopen. Preparation/VAD may repeat; completed native decode windows should
    not. Do not terminate unrelated Python processes.
 6. Delete that disposable meeting. Check that its audio and checkpoint rows are
@@ -105,8 +105,8 @@ window. The encoder's minimum context remains separate (default 6s padding).
 
 ## Reproducible replay benchmark
 
-Close Vinxa and other inference workloads. Plug the laptop into power. Replace
-the WAV path with an existing saved Vinxa 16 kHz mono recording containing speech.
+Close Voxora and other inference workloads. Plug the laptop into power. Replace
+the WAV path with an existing saved Voxora 16 kHz mono recording containing speech.
 The benchmark uses cached models only and runs one lane followed by two lanes.
 
 ```powershell

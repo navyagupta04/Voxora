@@ -6,7 +6,7 @@ import { randomUUID } from 'node:crypto'
 import { MeetingStore } from './repository'
 import { searchMeetings } from './search'
 it('searches persisted categories, accents and prefixes with safe highlighted snippets and synchronized mutations', () => {
- const dir=mkdtempSync(join(tmpdir(),'vinxa-search-')), store=new MeetingStore(dir), id=randomUUID()
+ const dir=mkdtempSync(join(tmpdir(),'voxora-search-')), store=new MeetingStore(dir), id=randomUUID()
  try {
  store.create(id,{title:'Review',microphoneEnabled:true,systemAudioEnabled:false,microphoneDeviceId:null},100)
  store.saveFinal({id:'segment',meetingId:id,source:'mic',speakerId:null,text:'Café planning',startMs:5000,endMs:6000,isFinal:true})

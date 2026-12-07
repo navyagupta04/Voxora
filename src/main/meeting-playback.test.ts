@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { audioResponse } from './meeting-playback'
 
 it('streams seekable saved audio with exact lengths and bounded byte ranges',async()=>{
-  const folder=await mkdtemp(join(tmpdir(),'vinxa-playback-')),path=join(folder,'audio.wav')
+  const folder=await mkdtemp(join(tmpdir(),'voxora-playback-')),path=join(folder,'audio.wav')
   try {
     await writeFile(path,'0123456789')
     const request=(range?:string)=>new Request('https://fixture/audio',{headers:range?{range}:{}})

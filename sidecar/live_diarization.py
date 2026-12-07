@@ -16,7 +16,7 @@ import numpy as np
 
 def local_scorer():
     from sidecar.vad import SileroScorer
-    path = os.environ.get('VINXA_LIVE_DIARIZATION_VAD')
+    path = os.environ.get('VOXORA_LIVE_DIARIZATION_VAD')
     if not path:
         return SileroScorer()
     import onnxruntime as ort
@@ -106,7 +106,7 @@ def main():
             psutil.Process().nice(psutil.BELOW_NORMAL_PRIORITY_CLASS)
     except (ImportError, OSError):
         pass
-    model = Path(os.environ['VINXA_LIVE_DIARIZATION_MODEL'])
+    model = Path(os.environ['VOXORA_LIVE_DIARIZATION_MODEL'])
     analyzer = Analyzer(Embeddings(model))
     try:
         import psutil

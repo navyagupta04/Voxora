@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { installPrivateLogging } from './private-logging'
 it('never persists console speech/secret arguments and rotates bounded files',()=>{
-  const root=mkdtempSync(join(tmpdir(),'vinxa-private-logs-'));mkdirSync(join(root,'logs'));writeFileSync(join(root,'logs','app.log'),'0'.repeat(1024*1024))
+  const root=mkdtempSync(join(tmpdir(),'voxora-private-logs-'));mkdirSync(join(root,'logs'));writeFileSync(join(root,'logs','app.log'),'0'.repeat(1024*1024))
   const restore=installPrivateLogging(root)
   try{
     console.warn('TRANSCRIPT_CANARY',{apiKey:'SECRET_CANARY'},new Error('ERROR_CONTAINING_SPEECH_CANARY'))

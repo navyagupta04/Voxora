@@ -1,4 +1,4 @@
-# Meeting intelligence and Ask Vinxa
+# Meeting intelligence and Ask Voxora
 
 This implements the workflows in section 3.4 of the supplied improvement
 roadmap. Scope is INT-01 through INT-08 and ASK-01 through ASK-04. The document's
@@ -52,7 +52,7 @@ English is the default, including for Hinglish. Prompts preserve names,
 technical terms and quoted phrases as spoken. These are generation rules;
 actual language quality still needs evaluation with a configured model.
 
-Tools contains Ask Vinxa. Select all saved meetings or a particular meeting,
+Tools contains Ask Voxora. Select all saved meetings or a particular meeting,
 ask a question, and use follow-ups. The last three turns are sent for context.
 Only retrieved transcript evidence can support an answer. Structured
 citations contain the real meeting, speaker, segment and timestamp; clicking

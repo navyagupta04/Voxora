@@ -6,11 +6,11 @@ import { getAppSpeech } from './speech-service'
 import type { SpeechServiceEvent } from './speech-service'
 import { RecordingCapture } from './audio/recording-capture'
 import { speechDiagnostics } from './speech-diagnostics'
-import { vinxaMicrophone } from './audio/microphone-state'
+import { voxoraMicrophone } from './audio/microphone-state'
 
 export function createSpeechBackend(window: BrowserWindow, speech = getAppSpeech()): RecordingBackend {
-  const unsubscribeMic = vinxaMicrophone.bind(state => speech?.manager.setMicrophoneState(state))
-  void speech?.manager.setMicrophoneState(vinxaMicrophone.snapshot())
+  const unsubscribeMic = voxoraMicrophone.bind(state => speech?.manager.setMicrophoneState(state))
+  void speech?.manager.setMicrophoneState(voxoraMicrophone.snapshot())
   let owner: RecordingOwner | undefined
   let bridge: RecordingSpeechBridge | undefined
   let capture: RecordingCapture | undefined
@@ -30,7 +30,7 @@ export function createSpeechBackend(window: BrowserWindow, speech = getAppSpeech
   let lastGeneration: number | undefined
   const listeners = new Set<(engine: RecordingEngine) => void>()
   let engine: RecordingEngine = { ready: speech?.manager.ready ?? false, captureWhilePreparing: saveWhilePreparing,
-    message: speech ? 'Loading and warming the cached local speech model…' : 'Local speech is unavailable. Check the Python runtime and cached model, then restart Vinxa.' }
+    message: speech ? 'Loading and warming the cached local speech model…' : 'Local speech is unavailable. Check the Python runtime and cached model, then restart Voxora.' }
 
   const setEngine = (next: RecordingEngine): void => {
     if (next.ready === engine.ready && next.message === engine.message && next.captureWhilePreparing === engine.captureWhilePreparing) return
@@ -48,7 +48,7 @@ export function createSpeechBackend(window: BrowserWindow, speech = getAppSpeech
     if (event.type === 'status') {
       const ready = speech?.manager.ready ?? false
       setEngine({ ready, captureWhilePreparing: saveWhilePreparing && event.status !== 'error', message: ready ? 'Local speech is ready. Audio is processed on this laptop.'
-        : event.status === 'error' ? 'Local speech failed. Check the runtime/model and restart Vinxa.'
+        : event.status === 'error' ? 'Local speech failed. Check the runtime/model and restart Voxora.'
           : event.status === 'restarting' ? 'Restarting local speech. Some unfinalized words may be missing.'
             : 'Loading and warming the cached local speech model…' })
       if (active && (event.status === 'restarting' || (lastGeneration !== undefined && lastGeneration !== event.generation))) {
@@ -59,7 +59,7 @@ export function createSpeechBackend(window: BrowserWindow, speech = getAppSpeech
       if (event.metrics?.droppedSamples) callbacks?.notice(`Live transcription reported ${event.metrics.droppedSamples} samples of missing coverage. The separately saved audio may still contain them. Check system load and use a lighter multilingual model if needed.`)
       if (event.status === 'error') {
         if (saveWhilePreparing && active && !connected) callbacks?.notice('Speech preparation failed. Audio is still being saved for small refinement after Stop.')
-        else fail('Local speech is unavailable. Capture has stopped; restart Vinxa after checking the runtime.')
+        else fail('Local speech is unavailable. Capture has stopped; restart Voxora after checking the runtime.')
       }
     } else if (event.type === 'error') {
       if (event.code === 'DIAGNOSTICS_FAILED') callbacks?.notice(event.message)
@@ -188,7 +188,7 @@ export function createSpeechBackend(window: BrowserWindow, speech = getAppSpeech
           }).catch(() => {
             if (active && !stopping && generation === attachmentGeneration) events.notice('Live speech could not start. Recording continues; saved audio will be refined after Stop.')
           })
-        } else events.notice('Live local transcription. Meeting-app mute does not mute Vinxa. Enabled audio sources are saved with this meeting.')
+        } else events.notice('Live local transcription. Meeting-app mute does not mute Voxora. Enabled audio sources are saved with this meeting.')
       } catch (error) {
         active = false
         await capture.abort().catch(() => undefined)

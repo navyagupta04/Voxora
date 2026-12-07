@@ -8,14 +8,14 @@ export function App() {
   const transcriptEnd = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    if (!window.vinxa) { setError('Desktop bridge unavailable. Restart Vinxa.'); return }
-    const unsubscribeTranscript = window.vinxa.onTranscript((segment) => {
+    if (!window.voxora) { setError('Desktop bridge unavailable. Restart Voxora.'); return }
+    const unsubscribeTranscript = window.voxora.onTranscript((segment) => {
       setSegments((previous) => {
         const existing = previous.findIndex((entry) => entry.id === segment.id)
         return existing < 0 ? [...previous, segment] : previous.map((entry, index) => index === existing ? segment : entry)
       })
     })
-    const unsubscribeStatus = window.vinxa.onFixtureStatus(setStatus)
+    const unsubscribeStatus = window.voxora.onFixtureStatus(setStatus)
     return () => { unsubscribeTranscript(); unsubscribeStatus() }
   }, [])
 
@@ -25,16 +25,16 @@ export function App() {
     try {
       setError('')
       if (command === 'play' && status !== 'paused') setSegments([])
-      await window.vinxa.fixtureCommand(command)
+      await window.voxora.fixtureCommand(command)
       if (command === 'stop') setSegments([])
     } catch {
-      setError('Could not control the sample transcript. Restart Vinxa and try again.')
+      setError('Could not control the sample transcript. Restart Voxora and try again.')
     }
   }
 
   return (
     <main className="shell">
-      <header><p className="eyebrow">VINXA DESKTOP / PHASE 1</p><span className="badge">Not recording</span></header>
+      <header><p className="eyebrow">VOXORA DESKTOP / PHASE 1</p><span className="badge">Not recording</span></header>
       <h1>Your meetings, remembered.</h1>
       <p className="copy">Preview a sample conversation. No microphone, system audio, or cloud service is used.</p>
       <section className="panel" aria-label="Sample transcript">
@@ -43,7 +43,7 @@ export function App() {
           <span role="status">{status}</span>
         </div>
         <div className="controls">
-          <button disabled={status === 'playing' || !window.vinxa} onClick={() => void controlFixture('play')}>
+          <button disabled={status === 'playing' || !window.voxora} onClick={() => void controlFixture('play')}>
             {status === 'paused' ? 'Resume sample' : 'Play sample'}
           </button>
           <button disabled={status !== 'playing'} onClick={() => void controlFixture('pause')}>Pause sample</button>
@@ -64,7 +64,7 @@ export function App() {
           <div ref={transcriptEnd} />
         </div>
       </section>
-      <footer>Close the window to keep Vinxa in the tray. Use Open Library to return or Quit to exit.
+      <footer>Close the window to keep Voxora in the tray. Use Open Library to return or Quit to exit.
         Recording controls become available when the capture pipeline is connected.</footer>
     </main>
   )

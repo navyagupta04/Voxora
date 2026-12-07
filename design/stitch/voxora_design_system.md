@@ -1,11 +1,11 @@
 ---
-name: "Vinxa — Offline Meeting Memory Design System"
-description: "Calm, practical light-mode Windows desktop design system for Vinxa, an offline-first meeting transcription and meeting-memory application."
+name: "Voxora — Offline Meeting Memory Design System"
+description: "Calm, practical light-mode Windows desktop design system for Voxora, an offline-first meeting transcription and meeting-memory application."
 ---
 
 ## Overview
 
-Vinxa is a calm, polished, practical Windows desktop interface for offline-first meeting transcription and meeting memory. Inspired by Velloe's airy, low-glare aesthetic, it pairs warm off-white backgrounds (`#F5F5F0`) and crisp white surfaces (`#FFFFFF`) with soft mint accents (`#DFF6EE`), deep teal typography (`#113032`, `#1C3B3D`), and selective cyan (`#07D2E0`) reserved strictly for primary actions and active selection states.
+Voxora is a calm, polished, practical Windows desktop interface for offline-first meeting transcription and meeting memory. Inspired by Velloe's airy, low-glare aesthetic, it pairs warm off-white backgrounds (`#F5F5F0`) and crisp white surfaces (`#FFFFFF`) with soft mint accents (`#DFF6EE`), deep teal typography (`#113032`, `#1C3B3D`), and selective cyan (`#07D2E0`) reserved strictly for primary actions and active selection states.
 
 The interface avoids visual clutter, decorative imagery near transcript reading areas, and heavy shadows—relying instead on an 8px spacing grid, thin neutral borders (`#E8E8E4`), generous whitespace, and clear semantic status indicators for recording, paused, and error states.
 
@@ -136,7 +136,7 @@ typography:
 
 ## Layout & Spacing
 
-Vinxa uses a strict **8px spacing system** (with a 4px micro-step for compact badge padding and icon gaps). Desktop windows use clean CSS Grid and Flexbox layouts with generous breathing room and restrained density, keeping the primary session action immediately visible above the fold.
+Voxora uses a strict **8px spacing system** (with a 4px micro-step for compact badge padding and icon gaps). Desktop windows use clean CSS Grid and Flexbox layouts with generous breathing room and restrained density, keeping the primary session action immediately visible above the fold.
 
 ```yaml
 spacing:

@@ -6,14 +6,14 @@ import { SpeechConnection } from './speech-connection'
 import { speechTuning } from './phase5/speech'
 import { DeepgramStream, deepgramUrl } from './deepgram-stream'
 import { networkGuard } from './network-guard'
-import { vinxaMicrophone } from './audio/microphone-state'
+import { voxoraMicrophone } from './audio/microphone-state'
 import { BaseFallback } from './base-fallback'
 
 type FallbackPort = Pick<BaseFallback, 'prepare'|'frame'|'sourceEnd'|'beginDrain'|'pause'|'resume'|'stop'>
 
 export function createDeepgramBackend(window?: BrowserWindow,
   makeFallback: (engine: (value: RecordingEngine) => void) => FallbackPort = engine => {
-    if (!window) throw new Error('Local Base fallback needs the main window. Restart Vinxa.')
+    if (!window) throw new Error('Local Base fallback needs the main window. Restart Voxora.')
     return new BaseFallback(window, engine)
   }): RecordingBackend {
   const settings = new SpeechConnection(app.getPath('userData'))
@@ -28,9 +28,9 @@ export function createDeepgramBackend(window?: BrowserWindow,
   const engineListeners = new Set<(value: RecordingEngine) => void>()
   const setEngine = (value: RecordingEngine) => { engine = value; engineListeners.forEach(listener => listener({...value})) }
   const streams = new Map<AudioSourceName, DeepgramStream>()
-  let microphoneEpoch = vinxaMicrophone.snapshot().epoch
-  const unsubscribeMicrophone = vinxaMicrophone.subscribe(() => {
-    const state = vinxaMicrophone.snapshot()
+  let microphoneEpoch = voxoraMicrophone.snapshot().epoch
+  const unsubscribeMicrophone = voxoraMicrophone.subscribe(() => {
+    const state = voxoraMicrophone.snapshot()
     if (state.epoch !== microphoneEpoch) {
       microphoneEpoch = state.epoch
       streams.get('mic')?.discardPending()
@@ -79,7 +79,7 @@ export function createDeepgramBackend(window?: BrowserWindow,
         networkGuard.authorizeDeepgram(settings.mode === 'online')
         const stream = new DeepgramStream({ source, meetingId: id, key,
           personalMic: source === 'mic' && config!.microphoneMode !== 'shared',
-          ...(source === 'mic' ? { permitsMicrophoneEpoch: (epoch: number) => vinxaMicrophone.permitsEpoch(epoch) } : {}),
+          ...(source === 'mic' ? { permitsMicrophoneEpoch: (epoch: number) => voxoraMicrophone.permitsEpoch(epoch) } : {}),
               url: deepgramUrl(tuning.language, tuning.hotwords),
           transcript: segment => { if(generation===cloudGeneration)events?.transcript(segment) },
           diagnostics: value => { if(generation===cloudGeneration)events?.cloudSpeakerDiagnostics?.(value) },
@@ -123,7 +123,7 @@ export function createDeepgramBackend(window?: BrowserWindow,
         catch(error) { beginFallback(error instanceof Error?error.message:'Deepgram could not connect.') }
         if(!owner?.hasConsent(sessionId) || owner.getState()!=='recording')throw new Error('Recording startup was cancelled.')
         capture = new RecordingCapture(async (source, pcm, metadata) => {
-          if (source === 'mic' && !vinxaMicrophone.permitsEpoch(metadata.micEpoch!)) return
+          if (source === 'mic' && !voxoraMicrophone.permitsEpoch(metadata.micEpoch!)) return
           const saved = events?.audioFrame?.(source, pcm, metadata)
           try {
             if(fallback)fallback.frame(source,pcm,metadata)

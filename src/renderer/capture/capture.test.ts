@@ -35,7 +35,7 @@ function setup(source = 'mic') {
     disconnect = disconnect
     constructor(_context: unknown, _name: string, readonly options: AudioWorkletNodeOptions) { node = this }
   }
-  vi.stubGlobal('window', { vinxaCapture: {
+  vi.stubGlobal('window', { voxoraCapture: {
     onStop: (listener: () => void) => { stop = listener; return vi.fn() },
     ready: vi.fn().mockResolvedValue(undefined), frame: vi.fn().mockResolvedValue(undefined), finished
   } })
@@ -54,7 +54,7 @@ describe('hidden microphone capture lifecycle', () => {
     const test = setup()
     test.contextOptions.mockImplementationOnce(() => { throw new DOMException('unsupported', 'NotSupportedError') })
     await import('./capture')
-    await vi.waitFor(() => expect(window.vinxaCapture.ready).toHaveBeenCalled())
+    await vi.waitFor(() => expect(window.voxoraCapture.ready).toHaveBeenCalled())
     expect(test.contextOptions.mock.calls).toEqual([
       [{ sampleRate: 16000, latencyHint: 'interactive' }], [{ latencyHint: 'interactive' }]
     ])
@@ -65,7 +65,7 @@ describe('hidden microphone capture lifecycle', () => {
   it.each(['PCM_QUEUE_FULL', 'AUDIO_CLOCK_RESET', 'INVALID_PCM'])('preserves the specific worklet failure %s', async (code) => {
     const test = setup()
     await import('./capture')
-    await vi.waitFor(() => expect(window.vinxaCapture.ready).toHaveBeenCalled())
+    await vi.waitFor(() => expect(window.voxoraCapture.ready).toHaveBeenCalled())
     expect(test.contextOptions).toHaveBeenCalledWith({ sampleRate: 16000, latencyHint: 'interactive' })
     test.node().port.onmessage({ data: { type: 'error', code } })
     await vi.waitFor(() => expect(test.finished).toHaveBeenCalledWith({ error: expect.stringContaining(code), paddedSamples: 0 }))
@@ -73,19 +73,19 @@ describe('hidden microphone capture lifecycle', () => {
   })
   it('translates worklet sample timing into the main clock and preserves it through IPC calls', async () => {
     const test = setup()
-    window.vinxaCapture.clockSync = vi.fn(async (sent) => ({ mainReceiveMs: sent + 1000,
+    window.voxoraCapture.clockSync = vi.fn(async (sent) => ({ mainReceiveMs: sent + 1000,
       mainSendMs: sent + 1000, sessionStartMs: 0 }))
     Object.defineProperty(AudioContext.prototype, 'currentTime', { configurable: true, value: 0 })
     await import('./capture')
-    await vi.waitFor(() => expect(window.vinxaCapture.ready).toHaveBeenCalled())
-    expect(window.vinxaCapture.clockSync).toHaveBeenCalledTimes(3)
+    await vi.waitFor(() => expect(window.voxoraCapture.ready).toHaveBeenCalled())
+    expect(window.voxoraCapture.clockSync).toHaveBeenCalledTimes(3)
     expect(test.node().options.processorOptions.timed).toBe(true)
     for (let sequence = 0; sequence < 2; sequence++) test.node().port.onmessage({ data: {
       type: 'frame', frame: new ArrayBuffer(3201), timing: { sequence, audioTime: sequence / 10,
         sampleCount: 1600, errorMs: 5 }
     } })
-    await vi.waitFor(() => expect(window.vinxaCapture.frame).toHaveBeenCalledTimes(2))
-    const calls = vi.mocked(window.vinxaCapture.frame).mock.calls
+    await vi.waitFor(() => expect(window.voxoraCapture.frame).toHaveBeenCalledTimes(2))
+    const calls = vi.mocked(window.voxoraCapture.frame).mock.calls
     expect(calls[0][1]).toMatchObject({ sequence: 0, sampleCount: 1600, captureKind: 'render-estimate' })
     expect(calls[1][1]!.startSample - calls[0][1]!.startSample).toBe(1600)
     expect(calls[1][1]!.captureTimeMs! - calls[0][1]!.captureTimeMs!).toBeCloseTo(100)
@@ -96,7 +96,7 @@ describe('hidden microphone capture lifecycle', () => {
   it('passes configured gain to mic worklet and ignores it for system capture', async () => {
     const test = setup('mic&micGain=0.5')
     await import('./capture')
-    await vi.waitFor(() => expect(window.vinxaCapture.ready).toHaveBeenCalled())
+    await vi.waitFor(() => expect(window.voxoraCapture.ready).toHaveBeenCalled())
     expect(test.node().options.processorOptions).toEqual({ source: 0, micGain: 0.5 })
     test.stop()
     await vi.waitFor(() => expect(test.finished).toHaveBeenCalled())
@@ -104,11 +104,11 @@ describe('hidden microphone capture lifecycle', () => {
 
   it('keeps recording after a graph gap and preserves acquisition time across the IPC boundary', async () => {
     const test = setup()
-    window.vinxaCapture.clockSync = vi.fn(async (sent) => ({ mainReceiveMs: sent + 1000,
+    window.voxoraCapture.clockSync = vi.fn(async (sent) => ({ mainReceiveMs: sent + 1000,
       mainSendMs: sent + 1000, sessionStartMs: 0 }))
     Object.defineProperty(AudioContext.prototype, 'currentTime', { configurable: true, value: 0 })
     await import('./capture')
-    await vi.waitFor(() => expect(window.vinxaCapture.ready).toHaveBeenCalled())
+    await vi.waitFor(() => expect(window.voxoraCapture.ready).toHaveBeenCalled())
     const sendFrame = (sequence: number, audioTime: number) => test.node().port.onmessage({ data: {
       type: 'frame', frame: new ArrayBuffer(3201), timing: { sequence, audioTime, sampleCount: 1600, errorMs: 5 }
     } })
@@ -116,8 +116,8 @@ describe('hidden microphone capture lifecycle', () => {
     test.node().port.onmessage({ data: { type: 'gap', missingInputFrames: 14400, sampleRate: 16000, recovery: 'reanchor' } })
     sendFrame(1, 3)
     sendFrame(2, 3.1)
-    await vi.waitFor(() => expect(window.vinxaCapture.frame).toHaveBeenCalledTimes(3))
-    const calls = vi.mocked(window.vinxaCapture.frame).mock.calls
+    await vi.waitFor(() => expect(window.voxoraCapture.frame).toHaveBeenCalledTimes(3))
+    const calls = vi.mocked(window.voxoraCapture.frame).mock.calls
     expect(calls.map((call) => call[1]!.sequence)).toEqual([0, 1, 2])
     expect(calls[1][1]!.startSample - calls[0][1]!.startSample).toBe(16000)
     expect(calls[2][1]!.startSample - calls[1][1]!.startSample).toBe(1600)
@@ -140,7 +140,7 @@ describe('hidden microphone capture lifecycle', () => {
   it('uses the microphone selected by the consent-owning recording flow', async () => {
     const test = setup('mic&microphoneDeviceId=selected-input')
     await import('./capture')
-    await vi.waitFor(() => expect(window.vinxaCapture.ready).toHaveBeenCalled())
+    await vi.waitFor(() => expect(window.voxoraCapture.ready).toHaveBeenCalled())
     expect(test.getUserMedia).toHaveBeenCalledWith({ audio: { deviceId: { exact: 'selected-input' } }, video: false })
     test.stop()
     await vi.waitFor(() => expect(test.finished).toHaveBeenCalled())
@@ -152,11 +152,11 @@ describe('hidden microphone capture lifecycle', () => {
     try {
       const test = setup()
       await import('./capture')
-      await vi.waitFor(() => expect(window.vinxaCapture.ready).toHaveBeenCalled())
+      await vi.waitFor(() => expect(window.voxoraCapture.ready).toHaveBeenCalled())
       const levels = { gain: 0.75, inputPeak: 1, inputFullScaleSamples: 3, outputFullScaleSamples: 0 }
       test.node().port.onmessage({ data: { type: 'finished', paddedSamples: 0, levels } })
       await vi.waitFor(() => expect(test.finished).toHaveBeenCalledWith({ error: null, paddedSamples: 0 }))
-      expect(info).toHaveBeenCalledWith('[vinxa-capture] levels ' + JSON.stringify(levels))
+      expect(info).toHaveBeenCalledWith('[voxora-capture] levels ' + JSON.stringify(levels))
       expect(warning).toHaveBeenCalledWith(expect.stringContaining('Attenuation cannot restore clipped speech'))
     } finally { info.mockRestore(); warning.mockRestore() }
   })
@@ -164,11 +164,11 @@ describe('hidden microphone capture lifecycle', () => {
   it('writes frames then closes the track, context, and port before reporting completion', async () => {
     const test = setup()
     await import('./capture')
-    await vi.waitFor(() => expect(window.vinxaCapture.ready).toHaveBeenCalled())
+    await vi.waitFor(() => expect(window.voxoraCapture.ready).toHaveBeenCalled())
     test.node().port.onmessage({ data: { type: 'frame', frame: new ArrayBuffer(3201) } })
     test.stop()
     await vi.waitFor(() => expect(test.finished).toHaveBeenCalledWith({ error: null, paddedSamples: 200 }))
-    expect(window.vinxaCapture.frame).toHaveBeenCalledTimes(1)
+    expect(window.voxoraCapture.frame).toHaveBeenCalledTimes(1)
     expect(test.stopTrack).toHaveBeenCalled()
     expect(test.closeContext).toHaveBeenCalled()
     expect(test.disconnect).toHaveBeenCalled()
@@ -198,7 +198,7 @@ describe('hidden microphone capture lifecycle', () => {
   it('captures display audio and discards video immediately without opening the microphone', async () => {
     const test = setup('system')
     await import('./capture')
-    await vi.waitFor(() => expect(window.vinxaCapture.ready).toHaveBeenCalled())
+    await vi.waitFor(() => expect(window.voxoraCapture.ready).toHaveBeenCalled())
     expect(test.getDisplayMedia).toHaveBeenCalledWith({ audio: true, video: true })
     expect(test.node().options.processorOptions).toEqual({ source: 1, micGain: 1 })
     expect(test.getUserMedia).not.toHaveBeenCalled()
@@ -230,7 +230,7 @@ describe('hidden microphone capture lifecycle', () => {
   it('stops and warns when audio devices change during system recording', async () => {
     const test = setup('system')
     await import('./capture')
-    await vi.waitFor(() => expect(window.vinxaCapture.ready).toHaveBeenCalled())
+    await vi.waitFor(() => expect(window.voxoraCapture.ready).toHaveBeenCalled())
     const listener = vi.mocked(navigator.mediaDevices.addEventListener).mock.calls[0][1] as () => Promise<void>
     await listener()
     await vi.waitFor(() => expect(test.finished).toHaveBeenCalledWith({
@@ -243,7 +243,7 @@ describe('hidden microphone capture lifecycle', () => {
     const test = setup('system')
     vi.mocked(navigator.mediaDevices.enumerateDevices).mockReturnValue(new Promise(() => {}))
     await import('./capture')
-    await vi.waitFor(() => expect(window.vinxaCapture.ready).toHaveBeenCalled())
+    await vi.waitFor(() => expect(window.voxoraCapture.ready).toHaveBeenCalled())
     const listener = vi.mocked(navigator.mediaDevices.addEventListener).mock.calls[0][1] as () => Promise<void>
     await listener()
     await vi.waitFor(() => expect(test.finished).toHaveBeenCalledWith({

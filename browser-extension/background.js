@@ -1,7 +1,7 @@
 let creating
 async function ensureOffscreen() {
   if (await chrome.offscreen.hasDocument()) return
-  creating ??= chrome.offscreen.createDocument({ url: 'offscreen.html', reasons: ['USER_MEDIA'], justification: 'Capture the user-selected tab audio for a consented local Vinxa session.' }).finally(() => { creating = undefined })
+  creating ??= chrome.offscreen.createDocument({ url: 'offscreen.html', reasons: ['USER_MEDIA'], justification: 'Capture the user-selected tab audio for a consented local Voxora session.' }).finally(() => { creating = undefined })
   await creating
 }
 chrome.runtime.onMessage.addListener((message, sender, respond) => {

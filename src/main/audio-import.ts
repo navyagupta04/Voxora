@@ -31,7 +31,7 @@ export class AudioImport {
     private runner=runSavedAudioWorker){}
   private configuration(){
     const connection=new SpeechConnection(this.store.userData),tuning=speechTuning(this.store.userData),active=getAppSpeech()
-    const model=active?.selectedModel ?? process.env.VINXA_SPEECH_MODEL ?? (tuning.twoStage?'base':tuning.model)
+    const model=active?.selectedModel ?? process.env.VOXORA_SPEECH_MODEL ?? (tuning.twoStage?'base':tuning.model)
     return {connection,mode:connection.mode,model,language:active ? active.selectedLanguage : resolveSpeechLanguage(model,tuning.language),hotwords:active?.configuration.hotwords ?? tuning.hotwords,tuning}
   }
   async command(input:unknown):Promise<AudioImportView>{
@@ -72,7 +72,7 @@ export class AudioImport {
     this.state={...this.state,status:'processing',message:config.mode==='online'?'Sending audio to Deepgram using Online speech settings.':'Transcribing locally using '+config.model+'.',processedSeconds:0,mode:config.mode,model:config.mode==='online'?'Deepgram (configured speech model)':config.model}
     this.work=this.background(async backgroundSignal=>{
       const signal=AbortSignal.any([controller.signal,backgroundSignal]);signal.throwIfAborted()
-      const directory=await mkdtemp(join(tmpdir(),'vinxa-audio-import-'))
+      const directory=await mkdtemp(join(tmpdir(),'voxora-audio-import-'))
       try{
         const path=join(directory,'source.wav');await copyFile(this.path,path)
         if(await digest(path)!==this.hash)throw new Error('The selected file changed. Upload it again before processing.')

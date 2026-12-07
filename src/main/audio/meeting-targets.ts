@@ -13,8 +13,8 @@ export function supportsProcessLoopback(platform = process.platform, version = r
   return platform === 'win32' && parts[0] >= 10 && parts[2] >= 20348
 }
 export function meetingHelperPath(): string {
-  return app.isPackaged ? join(process.resourcesPath, 'meeting-audio/vinxa-meeting-audio.exe')
-    : join(app.getAppPath(), 'build/meeting-audio/vinxa-meeting-audio.exe')
+  return app.isPackaged ? join(process.resourcesPath, 'meeting-audio/voxora-meeting-audio.exe')
+    : join(app.getAppPath(), 'build/meeting-audio/voxora-meeting-audio.exe')
 }
 // Evaluated during main-process startup, before recording can be requested.
 const windowsSupported = supportsProcessLoopback()
@@ -49,7 +49,7 @@ export function meetingCandidates(processes: ProcessInfo[], dedicated: ReadonlyS
     // Existing browsers remain selectable before a call or audio session starts.
     candidates.push({ id: `${root.name}:${pid}:${root.created}`, pid, name: root.name, title,
       active: group.some(p => p.active), dedicated: isolated,
-      label: `${labels[root.name]}${browser ? isolated ? ' (Vinxa profile — all tabs)' : ' (all tabs)' : ''}` })
+      label: `${labels[root.name]}${browser ? isolated ? ' (Voxora profile — all tabs)' : ' (all tabs)' : ''}` })
   }
   return candidates.slice(0, 256)
 }
@@ -62,7 +62,7 @@ export function reconnectMeetingTarget(selected: MeetingTarget, candidates: Meet
 }
 export async function discoverMeetingAudio(): Promise<MeetingAudioDiscovery> {
   if (!windowsSupported) return { supported: false, reason: 'Meeting app capture requires Windows build 20348 or later. All system audio is available.', candidates: [] }
-  if (!existsSync(meetingHelperPath())) return { supported: false, reason: 'Meeting audio helper is missing. Build or reinstall Vinxa. All system audio is available.', candidates: [] }
+  if (!existsSync(meetingHelperPath())) return { supported: false, reason: 'Meeting audio helper is missing. Build or reinstall Voxora. All system audio is available.', candidates: [] }
   const output = await new Promise<string>((resolve, reject) => {
     execFile(meetingHelperPath(), ['--list'], { windowsHide: true, timeout: 5000, maxBuffer: 1024 * 1024 },
       (error, stdout) => error ? reject(new Error('Meeting app detection failed. Refresh or choose All system audio.')) : resolve(stdout))

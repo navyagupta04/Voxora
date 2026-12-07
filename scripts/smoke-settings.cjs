@@ -7,16 +7,16 @@ const {_electron}=require('playwright-core')
 const {MeetingStore}=require('../src/main/db/repository.ts')
 
 async function main(){
-  const profile=mkdtempSync(join(tmpdir(),'vinxa-settings-ui-')),artifacts=resolve('release/settings-ui')
+  const profile=mkdtempSync(join(tmpdir(),'voxora-settings-ui-')),artifacts=resolve('release/settings-ui')
   mkdirSync(artifacts,{recursive:true})
   const canary='SAVED_KEY_CANARY_NEVER_RENDER_294638',store=new MeetingStore(profile)
   // Opaque credential fixtures test configured/hidden UI, not encryption validity.
   store.setSetting('ai-key-openai',Buffer.from(canary).toString('base64'));store.close()
   writeFileSync(join(profile,'speech-connection.json'),JSON.stringify({mode:'offline',encryptedKey:Buffer.from(canary).toString('base64')}))
   writeFileSync(join(profile,'phase2-hotkeys.json'),JSON.stringify({start:'Ctrl+Alt+7',pause:'Ctrl+Alt+8',stop:'Ctrl+Alt+9'}))
-  const env={...process.env,VINXA_BACKEND:'local',VINXA_SMOKE_USER_DATA:profile,HF_HUB_OFFLINE:'1'}
-  if(process.env.VINXA_SMOKE_DOWNLOAD_MODEL==='1')env.VINXA_MODEL_DIR=join(profile,'model-download-cache')
-  for(const name of ['ELECTRON_RUN_AS_NODE','ELECTRON_RENDERER_URL','VINXA_CAPTURE_TEST'])delete env[name]
+  const env={...process.env,VOXORA_BACKEND:'local',VOXORA_SMOKE_USER_DATA:profile,HF_HUB_OFFLINE:'1'}
+  if(process.env.VOXORA_SMOKE_DOWNLOAD_MODEL==='1')env.VOXORA_MODEL_DIR=join(profile,'model-download-cache')
+  for(const name of ['ELECTRON_RUN_AS_NODE','ELECTRON_RENDERER_URL','VOXORA_CAPTURE_TEST'])delete env[name]
   const checks=[],errors=[];let desktop
   const select=async(page,name)=>{await page.getByRole('tab',{name,exact:true}).click();await page.locator('.module-loading-overlay').waitFor({state:'hidden'});await page.getByRole('tabpanel',{name,exact:true}).waitFor()}
   try{
@@ -24,7 +24,7 @@ async function main(){
     const page=await desktop.firstWindow();page.on('pageerror',error=>errors.push(error.message))
     await page.getByRole('button',{name:'Settings',exact:true}).click()
     const nav=page.getByRole('navigation',{name:'Main navigation'})
-    assert.deepEqual((await nav.getByRole('button').allTextContents()).map(text=>text.trim()),['Home','Meetings','Actions','Teams','Ask Vinxa','Tools','Settings','Help'])
+    assert.deepEqual((await nav.getByRole('button').allTextContents()).map(text=>text.trim()),['Home','Meetings','Actions','Teams','Ask Voxora','Tools','Settings','Help'])
     const tabs=page.getByRole('tablist',{name:'Settings categories'})
     assert.deepEqual(await tabs.getByRole('tab').allTextContents(),['General','Transcription','AI & Notes','Notifications','Storage & Privacy'])
     await page.getByRole('heading',{name:'Recording folder',exact:true}).waitFor()
@@ -35,20 +35,20 @@ async function main(){
     await page.getByRole('button',{name:'Save shortcuts',exact:true}).click()
     await page.getByText('Shortcuts saved.',{exact:true}).waitFor()
     const detection=page.getByRole('switch',{name:'Offer to record when a meeting is detected'})
-    await detection.check();await page.waitForFunction(async()=>Boolean((await window.vinxaPhase5.request({type:'overview'})).detecting))
-    await detection.uncheck();await page.waitForFunction(async()=>!(await window.vinxaPhase5.request({type:'overview'})).detecting)
+    await detection.check();await page.waitForFunction(async()=>Boolean((await window.voxoraPhase5.request({type:'overview'})).detecting))
+    await detection.uncheck();await page.waitForFunction(async()=>!(await window.voxoraPhase5.request({type:'overview'})).detecting)
     await page.getByRole('heading',{name:'Global keyboard shortcuts',exact:true}).scrollIntoViewIfNeeded()
     await page.screenshot({path:join(artifacts,'general.png')})
     checks.push('Six sidebar destinations, four accessible tabs, retained drafts, shortcuts, General detection toggle and recording folder')
     await select(page,'Transcription')
     await page.getByRole('heading',{name:'Local model library',exact:true}).waitFor()
-    if(process.env.VINXA_SMOKE_DOWNLOAD_MODEL==='1'){
+    if(process.env.VOXORA_SMOKE_DOWNLOAD_MODEL==='1'){
       const download=page.getByRole('button',{name:'Download Tiny English',exact:true})
       await download.click();await page.getByRole('button',{name:'Cancel download',exact:true}).click()
       await page.getByText('Download cancelled. Retry to reuse cached files.',{exact:true}).waitFor()
       await download.click()
       await page.getByText('Model installed. Select it and save your speech configuration.',{exact:true}).waitFor({timeout:240000})
-      assert.equal((await page.evaluate(()=>window.vinxaPhase5.request({type:'speech-model-status'}))).modelInstallation.status,'installed')
+      assert.equal((await page.evaluate(()=>window.voxoraPhase5.request({type:'speech-model-status'}))).modelInstallation.status,'installed')
       checks.push('Real Tiny download: cancellation, retry, isolated cache installation and refreshed availability')
     }
     await page.getByLabel('Speech mode',{exact:true}).selectOption('online')
@@ -65,7 +65,7 @@ async function main(){
     await page.getByRole('tooltip').getByText(/Generally more capable than Small/).waitFor()
     await modelLibrary.getByRole('button',{name:'About Medium multilingual',exact:true}).press('Escape')
     assert.equal(await page.getByRole('tooltip').count(),0)
-    const models=(await page.evaluate(()=>window.vinxaPhase5.request({type:'overview'}))).speechModels
+    const models=(await page.evaluate(()=>window.voxoraPhase5.request({type:'overview'}))).speechModels
     for(const model of models)assert.equal(await page.locator(`input[name="local-speech-model"][value="${model.id}"]`).isDisabled(),!model.installed)
     assert.equal(await page.getByLabel('VAD onset',{exact:true}).isVisible(),false)
     await page.screenshot({path:join(artifacts,'transcription.png')})
@@ -77,7 +77,7 @@ async function main(){
     await select(page,'Storage & Privacy')
     await page.getByRole('heading',{name:'Storage usage',exact:true}).waitFor()
     assert.equal(await page.getByRole('button',{name:'Copy diagnostics',exact:true}).count(),0)
-    assert.equal(await page.getByLabel('Type DELETE ALL VINXA DATA',{exact:true}).isVisible(),false)
+    assert.equal(await page.getByLabel('Type DELETE ALL VOXORA DATA',{exact:true}).isVisible(),false)
     await page.screenshot({path:join(artifacts,'storage-privacy.png')})
     const general=page.getByRole('tab',{name:'General',exact:true});await general.focus();await general.press('ArrowRight')
     assert.equal(await page.getByRole('tab',{name:'Transcription',exact:true}).getAttribute('aria-selected'),'true')

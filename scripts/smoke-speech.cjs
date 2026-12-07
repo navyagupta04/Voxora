@@ -15,15 +15,15 @@ async function main() {
   assert.ok(argumentsList.length <= 1, 'Provide at most one report path')
   const reportPath = argumentsList[0] ? resolve(argumentsList[0]) : undefined
   const environment = { ...process.env }
-  environment.VINXA_BACKEND = 'local'
-  if (reportPath) { await mkdir(dirname(reportPath), { recursive: true }); environment.VINXA_DIAGNOSTICS_DIR = dirname(reportPath) }
+  environment.VOXORA_BACKEND = 'local'
+  if (reportPath) { await mkdir(dirname(reportPath), { recursive: true }); environment.VOXORA_DIAGNOSTICS_DIR = dirname(reportPath) }
   delete environment.ELECTRON_RUN_AS_NODE
-  delete environment.VINXA_CAPTURE_TEST
-  delete environment.VINXA_CAPTURE_SPEECH
+  delete environment.VOXORA_CAPTURE_TEST
+  delete environment.VOXORA_CAPTURE_SPEECH
   if (packagedExecutable) {
-    delete environment.VINXA_SIDECAR_SOURCE
-    delete environment.VINXA_SIDECAR_PYTHON
-    delete environment.VINXA_SPEECH_MODEL_PATH
+    delete environment.VOXORA_SIDECAR_SOURCE
+    delete environment.VOXORA_SIDECAR_PYTHON
+    delete environment.VOXORA_SPEECH_MODEL_PATH
   }
   const desktop = await _electron.launch({ executablePath: packagedExecutable || join(process.cwd(), 'node_modules/electron/dist/electron.exe'),
     args: packagedExecutable ? [] : ['.'], env: environment, timeout: 30000 })
@@ -35,7 +35,7 @@ async function main() {
     const result = await page.evaluate(() => new Promise((resolve, reject) => {
       const statuses = []
       const timer = setTimeout(() => { unsubscribe(); reject(new Error('Readiness deadline')) }, 60000)
-      const unsubscribe = window.vinxa.onEngineStatus((event) => {
+      const unsubscribe = window.voxora.onEngineStatus((event) => {
         statuses.push(event.status)
         if (event.status === 'error') { clearTimeout(timer); unsubscribe(); reject(new Error('Engine unavailable')) }
         if (event.status === 'ready' && !event.requestId) {

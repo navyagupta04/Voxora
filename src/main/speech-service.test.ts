@@ -41,8 +41,8 @@ it('ignores a retired service status after a live settings swap', async () => {
 })
 
 it('does not let the legacy notes model override resolved speech preferences', async () => {
-  vi.stubEnv('VINXA_SPEECH_MODEL', 'base')
-  vi.stubEnv('VINXA_SPEECH_LANGUAGE', 'hinglish')
+  vi.stubEnv('VOXORA_SPEECH_MODEL', 'base')
+  vi.stubEnv('VOXORA_SPEECH_LANGUAGE', 'hinglish')
   const service = await import('./speech-service')
   await service.initializeAppSpeech({ isDestroyed: () => false, webContents: { send: vi.fn(), mainFrame: {} } } as any, 'small')
   expect(service.getAppSpeech()?.configuration).toMatchObject({ model: 'base', language: 'hinglish', twoStage: false })
@@ -50,51 +50,51 @@ it('does not let the legacy notes model override resolved speech preferences', a
 
 it('uses multilingual base and beam one in two-stage mode despite a saved or environment small preference', async () => {
   fake.twoStage = true
-  vi.stubEnv('VINXA_SPEECH_MODEL', 'small')
-  vi.stubEnv('VINXA_SPEECH_MODEL_PATH', 'D:/models/small')
-  vi.stubEnv('VINXA_BEAM_SIZE', '5')
-  vi.stubEnv('VINXA_SPEECH_LANGUAGE', 'hinglish')
+  vi.stubEnv('VOXORA_SPEECH_MODEL', 'small')
+  vi.stubEnv('VOXORA_SPEECH_MODEL_PATH', 'D:/models/small')
+  vi.stubEnv('VOXORA_BEAM_SIZE', '5')
+  vi.stubEnv('VOXORA_SPEECH_LANGUAGE', 'hinglish')
   const service = await import('./speech-service')
   await service.initializeAppSpeech({ isDestroyed: () => false, webContents: { send: vi.fn(), mainFrame: {} } } as any, 'small')
   expect(service.getAppSpeech()?.configuration).toMatchObject({ model: 'base', twoStage: true, beamSize: '1', language: 'hinglish' })
   expect(fake.managers[0].prewarm).toHaveBeenCalledWith('base', 'en-hi')
-  expect(fake.managers[0].options.runtime.env.VINXA_SPEECH_MODEL_PATH).toBe('D:/models/base')
-  expect(fake.managers[0].options.runtime.env.VINXA_POST_RECORDING_REFINEMENT).toBe('1')
-  expect(fake.managers[0].options.runtime.env.VINXA_LIVE_TEXT_ONLY).toBe('1')
+  expect(fake.managers[0].options.runtime.env.VOXORA_SPEECH_MODEL_PATH).toBe('D:/models/base')
+  expect(fake.managers[0].options.runtime.env.VOXORA_POST_RECORDING_REFINEMENT).toBe('1')
+  expect(fake.managers[0].options.runtime.env.VOXORA_LIVE_TEXT_ONLY).toBe('1')
   expect(fake.managers[0].options.finalizationMs).toBe(60000)
 })
 
 it('warms large-v3 for Hinglish with enough time for its first CPU load', async () => {
-  vi.stubEnv('VINXA_SPEECH_MODEL', 'large-v3')
-  vi.stubEnv('VINXA_SPEECH_LANGUAGE', 'hinglish')
+  vi.stubEnv('VOXORA_SPEECH_MODEL', 'large-v3')
+  vi.stubEnv('VOXORA_SPEECH_LANGUAGE', 'hinglish')
   const service = await import('./speech-service')
   await service.initializeAppSpeech({ isDestroyed: () => false, webContents: { send: vi.fn(), mainFrame: {} } } as any, 'large-v3')
   expect(service.getAppSpeech()?.configuration).toMatchObject({ model: 'large-v3', language: 'hinglish', twoStage: false })
   expect(fake.managers[0].prewarm).toHaveBeenCalledWith('large-v3', 'en-hi')
   expect(fake.managers[0].options.readyMs).toBe(180000)
-  expect(fake.managers[0].options.runtime.env.VINXA_SPEECH_MODEL_PATH).toBe('D:/models/large-v3')
+  expect(fake.managers[0].options.runtime.env.VOXORA_SPEECH_MODEL_PATH).toBe('D:/models/large-v3')
 })
 
 it('shows the active startup settings independently of later environment changes', async () => {
-  vi.stubEnv('VINXA_SPEECH_HOTWORDS', 'Navya, Devansh, Aniket')
-  vi.stubEnv('VINXA_CPU_THREADS', '6')
+  vi.stubEnv('VOXORA_SPEECH_HOTWORDS', 'Navya, Devansh, Aniket')
+  vi.stubEnv('VOXORA_CPU_THREADS', '6')
   const { SpeechService } = await import('./speech-service')
   const window = { isDestroyed: () => false, webContents: { send: vi.fn(), mainFrame: {} } } as any
-  const service = new SpeechService({ command: 'test', args: [], env: { VINXA_BEAM_SIZE: '2' } }, window, 'small', 'en-hi')
+  const service = new SpeechService({ command: 'test', args: [], env: { VOXORA_BEAM_SIZE: '2' } }, window, 'small', 'en-hi')
   expect(service.configuration).toMatchObject({ model: 'small', language: 'hinglish', ready: true,
     hotwords: 'Navya, Devansh, Aniket', cpuThreads: '6', beamSize: '2', intervalSeconds: '1', windowSeconds: '6', encoderContextSeconds: '6' })
-  vi.stubEnv('VINXA_SPEECH_HOTWORDS', 'Changed after startup')
+  vi.stubEnv('VOXORA_SPEECH_HOTWORDS', 'Changed after startup')
   expect(service.configuration.hotwords).toBe('Navya, Devansh, Aniket')
   expect(fake.managers[0].options.runtime.env).toMatchObject({
-    VINXA_SPEECH_HOTWORDS: 'Navya, Devansh, Aniket', VINXA_CPU_THREADS: '6', VINXA_BEAM_SIZE: '2',
-    VINXA_ENCODER_CONTEXT_SECONDS: '6'
+    VOXORA_SPEECH_HOTWORDS: 'Navya, Devansh, Aniket', VOXORA_CPU_THREADS: '6', VOXORA_BEAM_SIZE: '2',
+    VOXORA_ENCODER_CONTEXT_SECONDS: '6'
   })
-  expect(fake.managers[0].options.runtime.env.VINXA_POST_RECORDING_REFINEMENT).toBe('0')
+  expect(fake.managers[0].options.runtime.env.VOXORA_POST_RECORDING_REFINEMENT).toBe('0')
 })
 
 it('warms the multilingual model with nullable language for automatic mixed speech', async () => {
-  vi.stubEnv('VINXA_SPEECH_MODEL', 'small')
-  vi.stubEnv('VINXA_SPEECH_LANGUAGE', 'auto')
+  vi.stubEnv('VOXORA_SPEECH_MODEL', 'small')
+  vi.stubEnv('VOXORA_SPEECH_LANGUAGE', 'auto')
   const service = await import('./speech-service')
   const window = { isDestroyed: () => false, webContents: { send: vi.fn(), mainFrame: {} } } as any
   await service.initializeAppSpeech(window)

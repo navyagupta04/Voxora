@@ -56,9 +56,9 @@ def test_uploaded_audio_uses_selected_model_and_preserves_text_and_global_times(
             return iter([SimpleNamespace(start=i, end=i+.8, text=f' Original {i}.  ', words=[])
                          for i in (0, 30, 64)]), None
     result = enhance(dict(model='base', modelPath='selected-base', importAudio=True,
-                          inputs={'system': str(path)}, language='hi', hotwords='Vinxa'), Model,
+                          inputs={'system': str(path)}, language='hi', hotwords='Voxora'), Model,
                      lambda done, total: events.append((done, total)))
-    assert calls[0]['language'] == 'hi' and calls[0]['hotwords'] == 'Vinxa'
+    assert calls[0]['language'] == 'hi' and calls[0]['hotwords'] == 'Voxora'
     assert [s['startMs'] for s in result['segments']] == [0, 30000, 64000]
     assert result['segments'][-1]['text'] == ' Original 64.  '
     assert events[-1] == (65, 65)

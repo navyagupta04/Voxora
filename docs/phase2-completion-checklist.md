@@ -52,17 +52,17 @@ All earlier uncommitted Developer A/B integration changes remain in the worktree
 
 ## 1. Development checks: user to run
 
-Quit Vinxa through the tray and stop existing development terminals. Run commands
+Quit Voxora through the tray and stop existing development terminals. Run commands
 one at a time and resolve failures before continuing. Reuse the existing .venv.
 
 ```powershell
-cd "D:\Python Workspace\Vinxa"
+cd "D:\Python Workspace\Voxora"
 if (!(Test-Path .venv\Scripts\python.exe)) { py -3.11 -m venv .venv }
 .\.venv\Scripts\python.exe -m pip install -r sidecar/requirements-package.txt
-Remove-Item Env:VINXA_CAPTURE_TEST -ErrorAction SilentlyContinue
-$env:VINXA_BACKEND = 'local'
-$env:VINXA_SPEECH_MODEL = 'base.en'
-$env:VINXA_SPEECH_LANGUAGE = 'en'
+Remove-Item Env:VOXORA_CAPTURE_TEST -ErrorAction SilentlyContinue
+$env:VOXORA_BACKEND = 'local'
+$env:VOXORA_SPEECH_MODEL = 'base.en'
+$env:VOXORA_SPEECH_LANGUAGE = 'en'
 pnpm typecheck
 pnpm test
 .\.venv\Scripts\python.exe -m pytest sidecar harness -q
@@ -83,8 +83,8 @@ Then start the development app with pnpm dev and perform the real-call gate belo
 
 ```powershell
 pnpm package:win
-node scripts/smoke-speech.cjs tmp/phase2-packaged-speech.json --executable "release/win-unpacked/Vinxa Desktop.exe"
-pnpm smoke:win "D:\Python Workspace\Vinxa\release\win-unpacked\Vinxa Desktop.exe"
+node scripts/smoke-speech.cjs tmp/phase2-packaged-speech.json --executable "release/win-unpacked/Voxora Desktop.exe"
+pnpm smoke:win "D:\Python Workspace\Voxora\release\win-unpacked\Voxora Desktop.exe"
 ```
 
 Use a new report filename if the existing one is already present. The first smoke
@@ -93,7 +93,7 @@ Python and converted-model overrides. The second smoke uses fixtures to check
 the UI, consent, controls and app lifecycle. Neither substitutes for a real call.
 
 pnpm package:win calls pnpm sidecar:build before building Electron. The helper
-uses VINXA_SIDECAR_PYTHON if set, otherwise .venv\Scripts\python.exe. It requires
+uses VOXORA_SIDECAR_PYTHON if set, otherwise .venv\Scripts\python.exe. It requires
 Windows and a cached model. To select an explicit converted model directory:
 
 ```powershell
@@ -102,7 +102,7 @@ pnpm sidecar:build --model base.en --model-path "D:\Models\base.en"
 
 This manual runtime build can be followed by pnpm build and pnpm exec
 electron-builder --win nsis portable. The normal package:win command repeats the
-runtime build using the chosen VINXA_SPEECH_MODEL cache. Model files must include
+runtime build using the chosen VOXORA_SPEECH_MODEL cache. Model files must include
 model.bin, config.json and tokenizer.json. Only named model files are copied;
 local recordings, transcript text and credentials are not packaged.
 

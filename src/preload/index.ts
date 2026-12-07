@@ -1,7 +1,7 @@
 import { audioImportChannel,audioImportCommandSchema,audioImportViewSchema } from '../shared/audio-import'
 import { contextBridge, ipcRenderer } from 'electron'
 import { localTeamChannel, localTeamCommand } from '../shared/local-team'
-contextBridge.exposeInMainWorld('vinxaLocalTeam', { command: (input:unknown) => ipcRenderer.invoke(localTeamChannel, localTeamCommand.parse(input)) })
+contextBridge.exposeInMainWorld('voxoraLocalTeam', { command: (input:unknown) => ipcRenderer.invoke(localTeamChannel, localTeamCommand.parse(input)) })
 import type { CaptureBridge, DesktopApi } from '../shared/contracts'
 import { createPhase2Api } from './phase2'
 import { createMeetingsApi } from './meetings'
@@ -50,12 +50,12 @@ const desktopApi: DesktopApi = {
     return () => ipcRenderer.removeListener(ipcChannels.fixtureStatus, handler)
   }
 }
-contextBridge.exposeInMainWorld('vinxaAudioImport',{command:async(input:unknown)=>audioImportViewSchema.parse(await ipcRenderer.invoke(audioImportChannel,audioImportCommandSchema.parse(input)))})
-contextBridge.exposeInMainWorld('vinxaMeetings', createMeetingsApi())
-contextBridge.exposeInMainWorld('vinxaPhase5', createPhase5Api())
+contextBridge.exposeInMainWorld('voxoraAudioImport',{command:async(input:unknown)=>audioImportViewSchema.parse(await ipcRenderer.invoke(audioImportChannel,audioImportCommandSchema.parse(input)))})
+contextBridge.exposeInMainWorld('voxoraMeetings', createMeetingsApi())
+contextBridge.exposeInMainWorld('voxoraPhase5', createPhase5Api())
 
-contextBridge.exposeInMainWorld('vinxa', desktopApi)
-contextBridge.exposeInMainWorld('vinxaPhase2', createPhase2Api())
+contextBridge.exposeInMainWorld('voxora', desktopApi)
+contextBridge.exposeInMainWorld('voxoraPhase2', createPhase2Api())
 
 const captureBridge: CaptureBridge = {
   microphoneState: async () => microphoneStateSchema.parse(await ipcRenderer.invoke(ipcChannels.captureMicState)),
@@ -87,5 +87,5 @@ const captureBridge: CaptureBridge = {
     return () => ipcRenderer.removeListener(ipcChannels.captureStop, handler)
   }
 }
-contextBridge.exposeInMainWorld('vinxaCapture', captureBridge)
+contextBridge.exposeInMainWorld('voxoraCapture', captureBridge)
 
